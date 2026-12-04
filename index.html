@@ -155,7 +155,7 @@ const sizeName = ml => ml >= 1000 ? (ml / 1000) + " L" : ml + " ml";
 Promise.all([fetch("model.json").then(r=>r.json()), fetch("catalog.json").then(r=>r.json())])
   .then(([m, c]) => { MODEL = m; CATALOG = c;
     AKA = {};
-    CATALOG.forEach(p => { p._s = (p.name + " " + (p.brand||"") + " " + (p.aka_names || []).join(" ")).toLowerCase();
+    CATALOG.forEach(p => { p._simple = simple(p.name); p._s = (p.name + " " + (p.brand||"") + " " + (p.aka_names || []).join(" ")).toLowerCase();
       (p.aka || []).forEach(k => AKA[k] = p.key);
       Object.entries(p.upcs || {}).forEach(([u, ml]) => SEED[u] = [p.key, ml]); });
     fillRegions();
@@ -167,9 +167,13 @@ const simple = n => n.toLowerCase().replace(/\b(the|year|yr|years|old|single|mal
 function search(q) {
   const toks = q.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
   if (!toks.length) return [];
-  return CATALOG.filter(p => toks.every(t => p._s.includes(t)))
-    .sort((a, b) => (b.shelf ? 1 : 0) - (a.shelf ? 1 : 0) || a.name.length - b.name.length)
-    .filter((p, i, arr) => arr.findIndex(q => simple(q.name) === simple(p.name)) === i).slice(0, 8);
+  // one pass over the catalog, then sort only the matches; dedupe with a Set (was O(n^2): seconds on short queries)
+  const hits = [];
+  for (const p of CATALOG) if (toks.every(t => p._s.includes(t))) hits.push(p);
+  hits.sort((a, b) => (b.shelf ? 1 : 0) - (a.shelf ? 1 : 0) || a.name.length - b.name.length);
+  const seen = new Set(), out = [];
+  for (const p of hits) { if (seen.has(p._simple)) continue; seen.add(p._simple); out.push(p); if (out.length === 8) break; }
+  return out;
 }
 function showHits(list, linkUpc) {
   $("hits").innerHTML = list.length ? "" : '<div class="mute" style="margin-top:8px">No matches. Covers scotch, Irish, Japanese, bourbon, rye, cognac, brandy, vermouth, amaro and aperitivo.</div>';
@@ -180,7 +184,10 @@ function showHits(list, linkUpc) {
     $("hits").appendChild(d);
   });
 }
-$("q").addEventListener("input", e => { if (CATALOG) showHits(search(e.target.value), lastUpc && !upcMap[lastUpc] && !SEED[lastUpc] ? lastUpc : null); });
+let qTimer = null;   // wait for a 100 ms pause in typing, so fast typists don't search on every letter
+$("q").addEventListener("input", e => { clearTimeout(qTimer); const v = e.target.value;
+  qTimer = setTimeout(() => { if (!CATALOG) return; if (v.trim().length < 2) { $("hits").innerHTML = ""; return; }
+    showHits(search(v), lastUpc && !upcMap[lastUpc] && !SEED[lastUpc] ? lastUpc : null); }, 100); });
 
 // ---------- the two answers ----------
 function select(p, ml) {
