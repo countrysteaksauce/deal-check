@@ -1,0 +1,847 @@
+{
+ "updated": "2026-12-04",
+ "sections": [
+  {
+   "id": "under",
+   "kind": "qp",
+   "tone": "green",
+   "title": "Criminally underpriced",
+   "sub": "Drinks far above its price.",
+   "rows": [
+    {
+     "key": "us old grand dad 100 bourbon",
+     "name": "Old Grand Dad 100 Bourbon",
+     "price": 26.99,
+     "why": "Better-rated than 91%, pricier than only 13%",
+     "q": 0.909,
+     "p": 0.13
+    },
+    {
+     "key": "us evan williams white bottled in bond 100 proof bourbon",
+     "name": "Evan Williams White Bottled in Bond 100 Proof Bourbon",
+     "price": 15.07,
+     "why": "Better-rated than 77%, pricier than only 3%",
+     "q": 0.772,
+     "p": 0.027
+    },
+    {
+     "key": "us makers mark bespoke",
+     "name": "Makers Mark Bespoke",
+     "price": 41.1,
+     "why": "Better-rated than 96%, pricier than only 31%",
+     "q": 0.957,
+     "p": 0.307
+    },
+    {
+     "key": "us elijah craig",
+     "name": "Elijah Craig",
+     "price": 24.99,
+     "why": "Better-rated than 74%, pricier than only 10%",
+     "q": 0.735,
+     "p": 0.101
+    },
+    {
+     "key": "us basil hayden",
+     "name": "Basil Hayden",
+     "price": 29.99,
+     "why": "Better-rated than 75%, pricier than only 16%",
+     "q": 0.753,
+     "p": 0.163,
+     "hist": [
+      42.99,
+      42.99,
+      40.8,
+      40.8,
+      40.8,
+      42.12,
+      43.87,
+      46.99,
+      42.99,
+      42.99,
+      42.99
+     ],
+     "hype_pct": -11,
+     "off": -11
+    },
+    {
+     "key": "laphroaig quarter cask",
+     "name": "Laphroaig Quarter Cask",
+     "price": 74.99,
+     "why": "Better-rated than 98%, pricier than only 47%",
+     "q": 0.978,
+     "p": 0.467,
+     "hist": [
+      59.99,
+      59.99,
+      59.99,
+      62.99,
+      74.99,
+      74.99,
+      74.99,
+      77.99,
+      77.99,
+      77.99,
+      77.99
+     ],
+     "hype_pct": 16,
+     "off": -4
+    }
+   ]
+  },
+  {
+   "id": "over",
+   "kind": "pct",
+   "tone": "red",
+   "title": "Most overpriced for what it is",
+   "sub": "Priced far above comparable bottles.",
+   "rows": [
+    {
+     "key": "dalmore 17 year single malt scotch whisky",
+     "name": "Dalmore 17 Year Single Malt Scotch Whisky",
+     "price": 264.99,
+     "why": "195% above 17-yr single malts",
+     "pct": 195,
+     "age": 17.0
+    },
+    {
+     "key": "macallan 18 year double cask",
+     "name": "Macallan 18 Year Double Cask",
+     "price": 379.99,
+     "why": "173% above 18-yr single malts",
+     "q": 0.638,
+     "p": 0.943,
+     "pct": 173,
+     "hist": [
+      329.99,
+      379.99,
+      379.99,
+      379.99,
+      379.99,
+      379.99
+     ],
+     "hype_pct": 6,
+     "off": -6,
+     "age": 18.0
+    },
+    {
+     "key": "courvoisier xo royal",
+     "name": "Courvoisier XO Royal",
+     "price": 309.35,
+     "why": "152% above cognac of the same grade",
+     "q": 0.861,
+     "p": 0.979,
+     "pct": 152,
+     "hist": [
+      301.41,
+      301.41,
+      301.41,
+      301.41
+     ],
+     "hype_pct": 0,
+     "off": 0,
+     "age": 10.0
+    },
+    {
+     "key": "glenfiddich gran reserva 21 year",
+     "name": "Glenfiddich Gran Reserva 21 Year",
+     "price": 299.99,
+     "why": "148% above 21-yr single malts",
+     "q": 0.81,
+     "p": 0.908,
+     "pct": 148,
+     "hist": [
+      179.99,
+      179.99,
+      179.99,
+      179.99,
+      199.99,
+      209.99,
+      219.99,
+      249.99,
+      299.99,
+      299.99,
+      299.99
+     ],
+     "hype_pct": 48,
+     "off": 0,
+     "age": 21.0
+    },
+    {
+     "key": "glendronach 18 year single malt scotch whisky",
+     "name": "Glendronach 18 Year Single Malt Scotch Whisky",
+     "price": 307.61,
+     "why": "143% above 18-yr single malts",
+     "q": 0.93,
+     "p": 0.916,
+     "pct": 143,
+     "age": 18.0
+    },
+    {
+     "key": "the glenlivet 21 year single malt scotch",
+     "name": "The Glenlivet 21 Year Single Malt Scotch",
+     "price": 349.99,
+     "why": "141% above 21-yr single malts",
+     "q": 0.921,
+     "p": 0.932,
+     "pct": 141,
+     "hist": [
+      149.99,
+      159.99,
+      159.99,
+      169.99,
+      179.99,
+      199.99,
+      299.99,
+      349.99,
+      349.99,
+      349.99,
+      349.99
+     ],
+     "hype_pct": 107,
+     "off": 0,
+     "age": 21.0
+    }
+   ]
+  },
+  {
+   "id": "every",
+   "kind": "qp",
+   "tone": "green",
+   "title": "Everyday buys under $40",
+   "sub": "Sweet spot: good quality, low price.",
+   "rows": [
+    {
+     "key": "vermouth noilly prat extra dry vermouth",
+     "name": "Noilly Prat Extra Dry Vermouth",
+     "price": 18.99,
+     "why": "Better-rated than 96% of vermouth",
+     "q": 0.96,
+     "p": 0.48,
+     "pct": -19
+    },
+    {
+     "key": "us old grand dad 100 bourbon",
+     "name": "Old Grand Dad 100 Bourbon",
+     "price": 26.99,
+     "why": "Better-rated than 91% of american whiskey",
+     "q": 0.909,
+     "p": 0.13
+    },
+    {
+     "key": "us elijah craig 94 proof private barrel buy the barrel",
+     "name": "Elijah Craig 94 proof Private Barrel Buy the Barrel",
+     "price": 35.96,
+     "why": "Better-rated than 80% of american whiskey",
+     "q": 0.803,
+     "p": 0.223
+    },
+    {
+     "key": "us evan williams 1783 small batch",
+     "name": "Evan Williams 1783 Small Batch",
+     "price": 17.08,
+     "why": "Better-rated than 78% of american whiskey",
+     "q": 0.779,
+     "p": 0.044,
+     "hist": [
+      19.99,
+      19.99,
+      21.04,
+      21.04,
+      21.54,
+      22.04
+     ],
+     "hype_pct": 2,
+     "off": 0
+    },
+    {
+     "key": "us basil hayden",
+     "name": "Basil Hayden",
+     "price": 29.99,
+     "why": "Better-rated than 75% of american whiskey",
+     "q": 0.753,
+     "p": 0.163,
+     "hist": [
+      42.99,
+      42.99,
+      40.8,
+      40.8,
+      40.8,
+      42.12,
+      43.87,
+      46.99,
+      42.99,
+      42.99,
+      42.99
+     ],
+     "hype_pct": -11,
+     "off": -11
+    },
+    {
+     "key": "aperitif cocchi americano",
+     "name": "Cocchi Americano",
+     "price": 26.42,
+     "why": "Better-rated than 74% of amaro & aperitif",
+     "q": 0.743,
+     "p": 0.486,
+     "pct": -7
+    }
+   ]
+  },
+  {
+   "id": "splurge",
+   "kind": "qp",
+   "tone": "amber",
+   "title": "Worth the splurge",
+   "sub": "Expensive, but the ratings back it up.",
+   "rows": [
+    {
+     "key": "us four roses small batch 2021 limited edition",
+     "name": "Four Roses Small Batch 2021 Limited Edition",
+     "price": 191.81,
+     "why": "Top 1% rated in american whiskey",
+     "q": 0.998,
+     "p": 0.953,
+     "age": 12.0
+    },
+    {
+     "key": "us russells reserve 13yr barrel proof",
+     "name": "Russells Reserve 13YR Barrel Proof",
+     "price": 205.5,
+     "why": "Top 1% rated in american whiskey",
+     "q": 0.995,
+     "p": 0.965,
+     "hist": [
+      149.99,
+      149.99,
+      149.99,
+      149.99
+     ],
+     "hype_pct": 0,
+     "off": 0,
+     "age": 13.0
+    },
+    {
+     "key": "us blantons straight from the barrel bourbon",
+     "name": "Blantons Straight From the Barrel Bourbon",
+     "price": 184.95,
+     "why": "Top 1% rated in american whiskey",
+     "q": 0.99,
+     "p": 0.949
+    },
+    {
+     "key": "dalmore 14 year single malt scotch",
+     "name": "Dalmore 14 Year Single Malt Scotch",
+     "price": 114.49,
+     "why": "Top 1% rated in whisky",
+     "q": 0.989,
+     "p": 0.7,
+     "pct": 30,
+     "age": 14.0
+    },
+    {
+     "key": "us stagg bourbon",
+     "name": "Stagg Bourbon",
+     "price": 66.79,
+     "why": "Top 2% rated in american whiskey",
+     "q": 0.978,
+     "p": 0.606
+    },
+    {
+     "key": "us old rip van winkle 10yr pappy",
+     "name": "Old Rip Van Winkle 10YR (Pappy)",
+     "price": 174.68,
+     "why": "Top 3% rated in american whiskey",
+     "q": 0.971,
+     "p": 0.942,
+     "hist": [
+      89.99,
+      129.99,
+      129.99,
+      169.99
+     ],
+     "hype_pct": 89,
+     "off": 0,
+     "age": 10.0
+    }
+   ]
+  },
+  {
+   "id": "skip",
+   "kind": "qp",
+   "tone": "red",
+   "title": "Skip: paying for the label",
+   "sub": "Priced high, rated low.",
+   "rows": [
+    {
+     "key": "us elijah craig 18yr single barrel",
+     "name": "Elijah Craig 18YR Single Barrel",
+     "price": 199.99,
+     "why": "Pricier than 96%, better-rated than only 22%",
+     "q": 0.215,
+     "p": 0.958,
+     "hist": [
+      199.99,
+      199.99,
+      209.99,
+      212.99,
+      212.99
+     ],
+     "hype_pct": -2,
+     "off": -2,
+     "age": 18.0
+    },
+    {
+     "key": "macallan rare cask single malt scotch",
+     "name": "Macallan Rare Cask Single Malt Scotch",
+     "price": 339.99,
+     "why": "Pricier than 93%, better-rated than only 22%",
+     "q": 0.221,
+     "p": 0.927,
+     "hist": [
+      299.99,
+      299.99,
+      299.99,
+      299.99,
+      324.99,
+      324.99,
+      359.99,
+      359.99,
+      359.99,
+      359.99,
+      359.99
+     ],
+     "hype_pct": 7,
+     "off": -6
+    },
+    {
+     "key": "us old forester 1924 10 year old straight bourbon",
+     "name": "Old Forester 1924 10 Year Old Straight Bourbon",
+     "price": 129.99,
+     "why": "Pricier than 90%, better-rated than only 21%",
+     "q": 0.206,
+     "p": 0.898,
+     "age": 10.0
+    },
+    {
+     "key": "remy martin tercet cognac",
+     "name": "Remy Martin Tercet Cognac",
+     "price": 99.99,
+     "why": "Pricier than 83%, better-rated than only 21%",
+     "q": 0.208,
+     "p": 0.826,
+     "pct": 71,
+     "age": 4.0
+    },
+    {
+     "key": "glenfiddich 19yr bourbon cask",
+     "name": "Glenfiddich 19yr Bourbon Cask",
+     "price": 194.98,
+     "why": "Pricier than 86%, better-rated than only 30%",
+     "q": 0.3,
+     "p": 0.855,
+     "pct": 48,
+     "age": 19.0
+    },
+    {
+     "key": "courvoisier xo cognac",
+     "name": "Courvoisier XO Cognac",
+     "price": 174.99,
+     "why": "Pricier than 90%, better-rated than only 46%",
+     "q": 0.458,
+     "p": 0.903,
+     "pct": 43,
+     "age": 10.0
+    }
+   ]
+  },
+  {
+   "id": "hot",
+   "kind": "hist",
+   "tone": "red",
+   "title": "Hype: don't chase",
+   "sub": "Allocated bottles running well ahead of inflation, still rising.",
+   "rows": [
+    {
+     "key": "us pappy van winkle family reserve 15 year bourbon",
+     "name": "Pappy Van Winkle Family Reserve 15 Year Bourbon",
+     "price": 299.99,
+     "why": "+100% over inflation since 2023",
+     "q": 0.993,
+     "p": 0.987,
+     "hist": [
+      149.99,
+      199.99,
+      199.99,
+      299.99
+     ],
+     "hype_pct": 100,
+     "off": 0,
+     "age": 15.0
+    },
+    {
+     "key": "us george t stagg",
+     "name": "George T Stagg",
+     "price": 154.12,
+     "why": "+41% over inflation since 2023",
+     "hist": [
+      109.99,
+      149.99,
+      149.99,
+      154.99
+     ],
+     "hype_pct": 41,
+     "off": 0
+    },
+    {
+     "key": "us eagle rare 17 year kentucky straight bourbon whiskey",
+     "name": "Eagle Rare 17 Year Kentucky Straight Bourbon Whiskey",
+     "price": 154.98,
+     "why": "+41% over inflation since 2023",
+     "hist": [
+      109.99,
+      149.99,
+      149.99,
+      154.99
+     ],
+     "hype_pct": 41,
+     "off": 0,
+     "age": 17.0
+    },
+    {
+     "key": "us william larue weller kentucky straight bourbon whiskey",
+     "name": "William Larue Weller Kentucky Straight Bourbon Whiskey",
+     "price": 154.98,
+     "why": "+41% over inflation since 2023",
+     "hist": [
+      109.99,
+      149.99,
+      149.99,
+      154.99
+     ],
+     "hype_pct": 41,
+     "off": 0
+    }
+   ]
+  },
+  {
+   "id": "creep",
+   "kind": "hist",
+   "tone": "amber",
+   "title": "Price creep",
+   "sub": "Not scarce; the producer just keeps raising the price.",
+   "rows": [
+    {
+     "key": "us henry mckenna single barrel 10yr",
+     "name": "Henry Mckenna Single Barrel 10YR",
+     "price": 68.39,
+     "why": "+78% over inflation since 2016",
+     "q": 0.546,
+     "p": 0.631,
+     "hist": [
+      34.99,
+      29.99,
+      39.99,
+      49.99,
+      49.99,
+      67.99,
+      67.99,
+      69.99,
+      69.99
+     ],
+     "hype_pct": 78,
+     "off": 0,
+     "age": 10.0
+    },
+    {
+     "key": "macallan 12 year sherry oak",
+     "name": "Macallan 12 Year Sherry Oak",
+     "price": 99.99,
+     "why": "+63% over inflation since 2016",
+     "q": 0.46,
+     "p": 0.641,
+     "pct": 35,
+     "hist": [
+      59.99,
+      59.99,
+      64.99,
+      66.99,
+      74.99,
+      74.99,
+      84.99,
+      99.99,
+      99.99,
+      99.99,
+      109.99
+     ],
+     "hype_pct": 63,
+     "off": 0,
+     "age": 12.0
+    },
+    {
+     "key": "glenfiddich 18 year old single malt scotch whisky",
+     "name": "Glenfiddich 18 Year Old Single Malt Scotch Whisky",
+     "price": 164.99,
+     "why": "+54% over inflation since 2016",
+     "q": 0.607,
+     "p": 0.81,
+     "pct": 29,
+     "hist": [
+      109.99,
+      109.99,
+      109.99,
+      114.99,
+      124.99,
+      124.99,
+      144.99,
+      179.99,
+      184.99,
+      189.99,
+      189.99
+     ],
+     "hype_pct": 54,
+     "off": 0,
+     "age": 18.0
+    },
+    {
+     "key": "hennessy paradis",
+     "name": "Hennessy Paradis",
+     "price": 1499.99,
+     "why": "+52% over inflation since 2016",
+     "q": 0.99,
+     "p": 0.997,
+     "hist": [
+      839.99,
+      839.99,
+      999.99,
+      999.99,
+      1199.99,
+      1399.99,
+      1440.32,
+      1440.32
+     ],
+     "hype_pct": 52,
+     "off": 0
+    },
+    {
+     "key": "glenmorangie 18 yr",
+     "name": "Glenmorangie 18 Yr",
+     "price": 149.99,
+     "why": "+33% over inflation since 2017",
+     "q": 0.826,
+     "p": 0.784,
+     "pct": 42,
+     "hist": [
+      114.99,
+      114.99,
+      119.99,
+      119.99,
+      119.99,
+      129.99,
+      139.99,
+      139.99,
+      139.99,
+      149.99
+     ],
+     "hype_pct": 33,
+     "off": 0,
+     "age": 18.0
+    },
+    {
+     "key": "vermouth martini  rossi sweet vermouth",
+     "name": "Martini & Rossi Sweet Vermouth",
+     "price": 11.99,
+     "why": "+33% over inflation since 2016",
+     "q": 0.44,
+     "p": 0.08,
+     "pct": -52,
+     "hist": [
+      7.12,
+      7.4,
+      7.4,
+      7.91,
+      7.91,
+      7.91,
+      7.91,
+      8.7,
+      9.49,
+      9.89,
+      10.68
+     ],
+     "hype_pct": 33,
+     "off": 0
+    }
+   ]
+  },
+  {
+   "id": "cool",
+   "kind": "hist",
+   "tone": "green",
+   "title": "Cooling: good time to buy",
+   "sub": "Price already cut from its peak, or supply catching up.",
+   "rows": [
+    {
+     "key": "bowmore 12 year single malt",
+     "name": "Bowmore 12 Year Single Malt",
+     "price": 69.99,
+     "why": "Cut 8% from peak",
+     "q": 0.214,
+     "p": 0.416,
+     "pct": 14,
+     "hist": [
+      44.99,
+      54.99,
+      67.99,
+      67.99,
+      67.99,
+      67.99,
+      67.99,
+      67.99
+     ],
+     "hype_pct": 34,
+     "off": -8,
+     "age": 12.0
+    },
+    {
+     "key": "us ezra brooks 99pr bourbon",
+     "name": "Ezra Brooks 99pr Bourbon",
+     "price": 24.15,
+     "why": "Cut 8% from peak",
+     "hist": [
+      12.52,
+      13.03,
+      13.28,
+      12.77,
+      13.03,
+      14.99,
+      14.99,
+      24.3,
+      24.3,
+      22.61,
+      22.61
+     ],
+     "hype_pct": 61,
+     "off": -8
+    },
+    {
+     "key": "us larceny barrel proof",
+     "name": "Larceny Barrel Proof",
+     "price": 66.99,
+     "why": "Cut 8% from peak",
+     "q": 0.701,
+     "p": 0.618,
+     "hist": [
+      49.99,
+      64.99,
+      70.99,
+      70.99,
+      64.99
+     ],
+     "hype_pct": 19,
+     "off": -8
+    },
+    {
+     "key": "yamazaki single 12 year malt whisky",
+     "name": "Yamazaki Single 12 Year Malt Whisky",
+     "price": 174.99,
+     "why": "Cut 7% from peak",
+     "q": 0.494,
+     "p": 0.817,
+     "pct": -6,
+     "hist": [
+      84.99,
+      99.99,
+      124.99,
+      124.99,
+      149.99,
+      149.99,
+      189.99,
+      174.99,
+      174.99
+     ],
+     "hype_pct": 83,
+     "off": -7,
+     "age": 12.0
+    },
+    {
+     "key": "hibiki harmony japanese",
+     "name": "Hibiki Harmony Japanese",
+     "price": 99.99,
+     "why": "Cut 6% from peak",
+     "q": 0.196,
+     "p": 0.641,
+     "pct": 62,
+     "hist": [
+      64.99,
+      64.99,
+      64.99,
+      74.99,
+      84.99,
+      84.99,
+      99.99,
+      99.99,
+      99.99,
+      99.99,
+      99.99
+     ],
+     "hype_pct": 37,
+     "off": -6
+    },
+    {
+     "key": "redbreast 15 yr single pot still whiskey 750ml",
+     "name": "Redbreast 15 yr Single Pot Still Whiskey 750ml",
+     "price": 139.99,
+     "why": "Cut 6% from peak",
+     "pct": -24,
+     "hist": [
+      104.99,
+      109.99,
+      109.99,
+      114.99,
+      114.99,
+      114.99,
+      114.99,
+      141.99,
+      149.99,
+      139.99,
+      139.99
+     ],
+     "hype_pct": 19,
+     "off": -6,
+     "age": 15.0
+    }
+   ]
+  }
+ ],
+ "findings": [
+  [
+   "+11\u201315%",
+   "per year of age",
+   "Age is what you pay for: each extra year adds about 11% (scotch) to 15% (Irish) to the price."
+  ],
+  [
+   "\u22480",
+   "bourbon price vs. store ratings",
+   "A $25 bourbon is rated as well as a $90 one by store customers. Enthusiasts disagree, partly because they know what they paid."
+  ],
+  [
+   "1 in 15",
+   "bottles in a hype run-up",
+   "Hype is rare and sticky: official prices almost never come back down."
+  ],
+  [
+   "\u221215%",
+   "per drink, 1.75 L vs 750 ml",
+   "Bigger bottles win in every category (except vermouth, which fades once opened)."
+  ],
+  [
+   "5 of 25",
+   "tariff points reached the shelf",
+   "Producers ate most of the 2019\u201321 single-malt tariff, and the rise never reversed."
+  ],
+  [
+   "2\u20134\u00d7",
+   "same-age scotch",
+   "Sourced 'Japanese' brands, which bottle imported whisky in Japan, price like the real thing."
+  ]
+ ]
+}

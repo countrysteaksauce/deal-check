@@ -21,7 +21,7 @@
   video { width:100%; border-radius:12px; background:#000; display:none; margin-top:10px; }
   .hit { padding:10px 4px; border-bottom:1px solid var(--line); } .hit:last-child { border:0; }
   .mute, .hit small { color:var(--mute); font-size:13px; }
-  .hidden { display:none; }
+  .hidden { display:none !important; }
   .badge { display:inline-block; border-radius:999px; padding:6px 12px; font-weight:600; font-size:15px; margin-top:10px; }
   .b-green { background:var(--green); color:#fff } .b-red { background:var(--red); color:#fff }
   .b-grey { background:#3a312b; color:var(--ink) } .b-amber { background:var(--amber); color:#1a120a }
@@ -55,6 +55,32 @@
   .tile b { display:block; font-size:19px; line-height:1.15; margin-bottom:6px; }
   .tile span { color:var(--mute); font-size:13px; line-height:1.35; }
   #startBtn { font-size:19px; padding:16px; border-radius:12px; }
+  #digest h2 { font-size:28px; margin:8px 0 2px; letter-spacing:-.3px; }
+  .dnav { position:sticky; top:0; z-index:5; background:var(--bg); display:flex; gap:6px; overflow-x:auto; padding:10px 0; margin:6px 0 2px; scrollbar-width:none; }
+  .dnav::-webkit-scrollbar { display:none; }
+  .dnav a { flex:0 0 auto; font-size:12px; padding:6px 10px; border-radius:999px; border:1px solid var(--line); color:var(--ink); text-decoration:none; }
+  .dnav a i { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0 4px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .stat .big { font-size:26px; font-weight:800; color:var(--amber); line-height:1.05; letter-spacing:-.5px; }
+  .stat .lbl { font-size:12px; color:var(--ink); margin:3px 0 6px; font-weight:600; }
+  .stat .txt { font-size:12px; color:var(--mute); line-height:1.35; }
+  .dsec { margin-top:22px; scroll-margin-top:52px; }
+  .dsec h4 { margin:0; font-size:19px; display:flex; align-items:center; gap:8px; }
+  .dsec h4 i { width:10px; height:10px; border-radius:3px; display:inline-block; }
+  .dsec .mute { margin-top:2px; }
+  .rail { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; padding:10px 0 6px; margin-right:-14px; scrollbar-width:none; }
+  .rail::-webkit-scrollbar { display:none; }
+  .dcard { flex:0 0 68%; scroll-snap-align:start; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; cursor:pointer;
+           display:flex; flex-direction:column; gap:8px; min-height:150px; }
+  .dcard .nm { font-weight:600; font-size:15px; line-height:1.25; min-height:38px; }
+  .dcard .pr { font-size:22px; font-weight:800; }
+  .dcard .why { font-size:12px; color:var(--mute); margin-top:auto; }
+  .meter { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--mute); }
+  .meter .tr { flex:1; height:7px; background:#2c2521; border-radius:4px; overflow:hidden; }
+  .meter .tr b { display:block; height:100%; border-radius:4px; }
+  .meter span:first-child { width:44px; } .meter span:last-child { width:28px; text-align:right; color:var(--ink); }
+  .bigpct { font-size:26px; font-weight:800; line-height:1; }
   #landing .fine { color:var(--mute); font-size:12px; text-align:center; margin-top:12px; }
   h3 { margin:16px 0 0; font-size:14px; color:var(--mute); font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
 </style>
@@ -71,11 +97,21 @@
     <div class="tile"><b>No account</b><span>No sign-up, no email, nothing tied to you.</span></div>
   </div>
   <button id="startBtn">Start scanning</button>
+  <button id="digestBtn" class="ghost" style="margin-top:10px">See what we found</button>
   <div class="fine">Built on public state price data and thousands of enthusiast reviews.</div>
 </section>
 
+<section id="digest" class="hidden">
+  <a href="#" id="digestBack" class="mute" style="font-size:14px">← Back</a>
+  <h2>What we found</h2>
+  <div class="mute" id="digestDate"></div>
+  <div class="dnav" id="digestNav"></div>
+  <div id="digestBody"></div>
+  <button id="digestScan" style="margin-top:18px">Start scanning</button>
+</section>
+
 <div id="app" class="hidden">
-<h1>Spirits Deal Check <a href="#" id="aboutLink" style="float:right;font-size:13px;font-weight:500;color:var(--mute);margin-top:4px">About</a></h1>
+<h1>Spirits Deal Check <span style="float:right;font-size:13px;font-weight:500;margin-top:4px"><a href="#" id="digestLink" style="color:var(--mute)">Digest</a> · <a href="#" id="aboutLink" style="color:var(--mute)">About</a></span></h1>
 <div class="pledge"><span><b>✕</b>No ads</span><span><b>✕</b>No sponsored picks</span><span><b>✕</b>No paid placement</span><span><b>✕</b>No account</span></div>
 
 <div class="card">
@@ -136,7 +172,7 @@
   </div>
 </div>
 
-<div class="mute" style="text-align:center;font-size:11px;margin-top:14px;line-height:1.5"><b>Independent.</b> No store or brand pays us, and none ever will. Verdicts are the same no matter who's selling.<br>Prices before tax, adjusted to your area. Taps are anonymous. Data: Iowa ABD (CC BY 4.0), Michigan LCC, Pennsylvania LCB, Virginia ABC. Not advice. · <a href="#" id="exportBtn" style="color:inherit">Copy my scans</a></div>
+<div class="mute" style="text-align:center;font-size:11px;margin-top:14px;line-height:1.5"><b>Independent.</b> No store or brand pays us, and none ever will. Verdicts are the same no matter who's selling.<br>Prices before tax, adjusted to your area. Taps are anonymous. Data: Iowa ABD (CC BY 4.0), Open Food Facts (ODbL), Michigan LCC, Pennsylvania LCB, Virginia ABC. Not advice. · <a href="#" id="exportBtn" style="color:inherit">Copy my scans</a></div>
 
 </div><!-- /app -->
 
@@ -316,6 +352,7 @@ function render() {
       plateau: ["b-grey", "Hype: plateau", `+${hy.hype_pct}% over inflation since ${hy.since}; stalled.`],
       cooling: ["b-green", "Hype: cooling", hy.reach_override ? `Iowa stores ×${hy.iowa_reach} since 2023. Don't pay hype.`
                 : `Cut ${-hy.off_peak_pct}% from peak; second cuts are rare. Good time to buy.`],
+      creep: ["b-amber", "Price creep", `+${hy.hype_pct}% over inflation since ${hy.since}. Not scarce: the producer keeps raising it. Check the alternatives.`],
       none: ["b-grey", "No hype", `Tracks inflation since ${hy.since}.`] }[hy.phase];
     const sale = hy && hy.sale_qtrs >= 2 ? ` Often on sale (${hy.sale_qtrs} of 4 qtrs): wait.` : "";
     const note = HY ? `<div style="margin-top:8px"><span class="badge ${HY[0]}">${HY[1]}</span><div class="mute" style="margin-top:6px">${HY[2]}${sale}</div></div>` : "";
@@ -398,11 +435,47 @@ $("wrongBtn").onclick = () => { if (lastUpc) { delete upcMap[lastUpc]; store.set
   $("productCard").classList.add("hidden"); $("q").focus();
   if (lastUpc) { $("linkUpc").textContent = lastUpc; $("linkBox").classList.remove("hidden"); } };
 
-// ---------- landing: shown on first visit; "About" brings it back ----------
-function showApp(on) { $("landing").classList.toggle("hidden", on); $("app").classList.toggle("hidden", !on); window.scrollTo(0, 0); }
-showApp(store.get("seenLanding", false));
-$("startBtn").onclick = () => { store.set("seenLanding", true); showApp(true); };
-$("aboutLink").onclick = e => { e.preventDefault(); showApp(false); };
+// ---------- views: landing (first visit), digest, app ----------
+function show(view) { ["landing", "digest", "app"].forEach(v => $(v).classList.toggle("hidden", v !== view)); window.scrollTo(0, 0); }
+show(store.get("seenLanding", false) ? "app" : "landing");
+$("startBtn").onclick = $("digestScan").onclick = () => { store.set("seenLanding", true); show("app"); };
+$("aboutLink").onclick = e => { e.preventDefault(); show("landing"); };
+let DIGEST = null, digestFrom = "app";
+async function openDigest(from) {
+  digestFrom = from; show("digest");
+  if (!DIGEST) try { DIGEST = await (await fetch("digest.json")).json(); } catch (e) { $("digestBody").textContent = "Couldn't load the digest."; return; }
+  $("digestDate").textContent = "Updated " + DIGEST.updated + " · swipe the rows, tap a bottle to open it";
+  const rf = (MODEL?.regions?.[REGION] || { factor: 1 }).factor;
+  const TONE = { green: "var(--green)", red: "var(--red)", amber: "var(--amber)" };
+  const meter = (lab, v, col) => `<div class="meter"><span>${lab}</span><span class="tr"><b style="width:${Math.max(3, v * 100)}%;background:${col}"></b></span><span>${Math.round(v * 100)}</span></div>`;
+  const spark = (h, col) => { if (!h || h.length < 2) return ""; const W = 160, H = 40, lo = Math.min(...h) * .97, hi = Math.max(...h) * 1.03;
+    const pts = h.map((v, i) => `${(i / (h.length - 1) * (W - 4) + 2).toFixed(1)},${(H - 3 - (v - lo) / ((hi - lo) || 1) * (H - 6)).toFixed(1)}`);
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:40px"><polyline points="${pts.join(" ")}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="${pts.at(-1).split(",")[0]}" cy="${pts.at(-1).split(",")[1]}" r="3.5" fill="${col}"/></svg>`; };
+  const viz = (s, r) => {
+    const col = TONE[s.tone];
+    if (s.kind === "qp" && r.q != null) return meter("Quality", r.q, "var(--green)") + meter("Price", r.p, "#8a7b6d");
+    if (s.kind === "pct" && r.pct != null) return `<div><span class="bigpct" style="color:${col}">+${r.pct}%</span></div>`;
+    if (s.kind === "hist") return spark(r.hist, col) + `<div style="font-size:13px;font-weight:700;color:${col}">${(s.id === "hot" || s.id === "creep") ? "+" + r.hype_pct + "% over inflation" : (r.off ? r.off + "% from peak" : "supply rising")}</div>`;
+    return "";
+  };
+  const whyTxt = (s, r) => s.kind === "qp" ? r.why : s.kind === "pct" ? r.why.replace(/^\d+% /, "") : r.why.replace(/^[+−-]?\d+% over inflation /, "").replace(/^Cut \d+% from peak$/, "");
+  $("digestNav").innerHTML = `<a href="#dg-stats"><i style="background:var(--amber)"></i>Big picture</a>` +
+    DIGEST.sections.map(s => `<a href="#dg-${s.id}"><i style="background:${TONE[s.tone]}"></i>${s.title.replace(/:.*/, "")}</a>`).join("");
+  $("digestBody").innerHTML =
+    `<div class="dsec" id="dg-stats"><h4><i style="background:var(--amber)"></i>The big picture</h4><div class="stats">` +
+      DIGEST.findings.map(([big, lbl, txt]) => `<div class="stat"><div class="big">${big}</div><div class="lbl">${lbl}</div><div class="txt">${txt}</div></div>`).join("") + `</div></div>` +
+    DIGEST.sections.map(s => `<div class="dsec" id="dg-${s.id}"><h4><i style="background:${TONE[s.tone]}"></i>${s.title}</h4><div class="mute">${s.sub}</div>
+      <div class="rail">${s.rows.map(r => `<div class="dcard dg" data-key="${r.key}" style="border-top:3px solid ${TONE[s.tone]}">
+          <div class="nm">${shortName(r.name)}${r.age ? ` <span class="mute" style="font-weight:400">· ${r.age} yr</span>` : ""}</div>
+          <div class="pr">${fmt(r.price * rf)}</div>${viz(s, r)}<div class="why">${whyTxt(s, r)}</div></div>`).join("")}</div></div>`).join("");
+  document.querySelectorAll("#digestNav a").forEach(a => a.onclick = e => { e.preventDefault(); document.querySelector(a.getAttribute("href")).scrollIntoView({ behavior: "smooth" }); });
+  document.querySelectorAll(".dg").forEach(el => el.onclick = () => { const o = CATALOG?.find(c => c.key === el.dataset.key);
+    if (o) { store.set("seenLanding", true); show("app"); lastUpc = null; select(o); } });
+}
+$("digestBtn").onclick = () => openDigest("landing");
+$("digestLink").onclick = e => { e.preventDefault(); openDigest("app"); };
+$("digestBack").onclick = e => { e.preventDefault(); show(digestFrom); };
 
 // ---------- export (until scans sync to the server): links, missed barcodes, price taps ----------
 $("exportBtn").onclick = async e => { e.preventDefault();
