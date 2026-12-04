@@ -26,6 +26,14 @@
   .b-green { background:var(--green); color:#fff } .b-red { background:var(--red); color:#fff }
   .b-grey { background:#3a312b; color:var(--ink) } .b-amber { background:var(--amber); color:#1a120a }
   .bands { display:flex; gap:6px; margin-top:8px; }
+  table.alts { width:100%; border-collapse:collapse; margin-top:8px; font-size:13px; }
+  table.alts th { text-align:left; font-weight:500; opacity:.7; font-size:11px; padding:4px 4px; border-bottom:1px solid var(--line); }
+  table.alts td { padding:7px 4px; border-bottom:1px solid var(--line); vertical-align:top; }
+  table.alts td.n, table.alts th.n { text-align:right; white-space:nowrap; }
+  table.alts tr.alt { cursor:pointer; } table.alts tr.me td { font-weight:600; background:rgba(255,255,255,.04); }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; }
+  .taps { display:flex; gap:6px; margin-top:8px; } .taps button { flex:1; padding:10px 4px; font-size:14px; }
+  .taps button.on { outline:2px solid var(--amber); }
   .band { flex:1; border-radius:10px; padding:10px 8px; text-align:center; }
   .band b { display:block; font-size:19px; } .band span { font-size:12px; opacity:.9 }
   .g { background:var(--green); color:#fff } .y { background:var(--yellow); color:#1a120a } .r { background:var(--red); color:#fff }
@@ -34,11 +42,15 @@
   .crow .bar i { position:absolute; top:0; height:10px; border-radius:3px; }
   .crow .val { flex:0 0 58px; text-align:right; font-variant-numeric:tabular-nums; }
   .row { display:flex; gap:8px; } .row > * { flex:1; }
+  .pledge { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:-4px 0 12px; }
+  .pledge span { font-size:11px; padding:4px 9px; border-radius:999px; border:1px solid var(--line); color:var(--mute); }
+  .pledge span b { color:var(--green); margin-right:3px; }
   h3 { margin:16px 0 0; font-size:14px; color:var(--mute); font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
 </style>
 </head>
 <body>
 <h1>Spirits Deal Check</h1>
+<div class="pledge"><span><b>✕</b>No ads</span><span><b>✕</b>No sponsored picks</span><span><b>✕</b>No paid placement</span><span><b>✕</b>No account</span></div>
 
 <div class="card">
   <div class="row"><button id="scanBtn">Scan barcode</button><button id="stopBtn" class="ghost hidden">Stop</button></div>
@@ -46,7 +58,7 @@
   <div id="scanMsg" class="mute" style="margin-top:8px"></div>
   <div id="linkBox" class="hidden" style="margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--amber);background:#2a1f12">
     <b style="color:var(--amber)">New barcode <span id="linkUpc"></span></b><br>
-    <span style="font-size:14px">Not in our list yet. Type the name (e.g. <i>aber 12</i>) and tap the match. It's remembered after that.</span>
+    <span style="font-size:14px">Search the name, tap the match. Remembered after that.</span>
   </div>
   <label id="searchLabel">Or search by name</label>
   <input id="q" placeholder="e.g. lagavulin 16, buffalo trace" autocomplete="off">
@@ -57,20 +69,40 @@
   <div id="pName" style="font-weight:600;font-size:19px"></div>
   <div id="pMeta" class="mute"></div>
 
-  <h3>Is this bottle overpriced?</h3>
+  <h3>Verdict</h3>
   <div id="peer"></div>
 
   <h3>Price vs quality</h3>
   <div id="quad"></div>
 
-  <h3>What makes up the price</h3>
+  <h3>Price breakdown</h3>
   <div id="comp"></div>
 
   <div id="histWrap" style="display:none"><h3>Price over time</h3><div id="hist"></div></div>
 
-  <h3>What's a good price? <span id="sizeLbl" style="text-transform:none"></span></h3>
+  <h3>Good price <span id="sizeLbl" style="text-transform:none"></span></h3>
   <div id="bands"></div>
   <div id="basis" class="mute" style="margin-top:8px"></div>
+  <div id="local" class="mute" style="margin-top:6px"></div>
+
+  <h3>Price here?</h3>
+  <div class="taps">
+    <button class="ghost" data-b="below">Below <span id="tLo"></span></button>
+    <button class="ghost" data-b="in">In range</button>
+    <button class="ghost" data-b="above">Above <span id="tHi"></span></button>
+  </div>
+  <div class="row" style="margin-top:6px;align-items:center">
+    <a href="#" id="typeLink" class="mute" style="font-size:13px;flex:0 0 auto">Exact price</a>
+    <input id="priceIn" type="number" inputmode="decimal" placeholder="$" class="hidden" style="flex:0 0 90px">
+    <button id="priceOk" class="ghost hidden" style="flex:0 0 70px">Save</button>
+    <span id="tapMsg" class="mute" style="font-size:13px"></span>
+  </div>
+
+  <div class="row" style="margin-top:12px;align-items:center">
+    <span class="mute" style="font-size:13px;flex:0 0 auto">Area</span>
+    <select id="region" aria-label="Your area" style="flex:1"></select>
+    <button id="locBtn" class="ghost" title="Use my location" style="flex:0 0 48px">📍</button>
+  </div>
 
   <div class="row" style="margin-top:12px">
     <select id="size" aria-label="Bottle size"><option value="375">375 ml</option><option value="500">500 ml</option><option value="700">700 ml</option><option value="750" selected>750 ml</option><option value="1000">1 L</option><option value="1750">1.75 L</option></select>
@@ -78,14 +110,14 @@
   </div>
 </div>
 
-<div class="mute" style="text-align:center;font-size:11px;margin-top:14px">Estimates from DC/MD/VA shelf prices, before sales tax. Barcodes and list prices include data from the Iowa Alcoholic Beverages Division (CC BY 4.0), the Michigan Liquor Control Commission, the Pennsylvania Liquor Control Board and Virginia ABC. Not advice.</div>
+<div class="mute" style="text-align:center;font-size:11px;margin-top:14px;line-height:1.5"><b>Independent.</b> No store or brand pays us, and none ever will. Verdicts are the same no matter who's selling.<br>Prices before tax, adjusted to your area. Taps are anonymous. Data: Iowa ABD (CC BY 4.0), Michigan LCC, Pennsylvania LCB, Virginia ABC. Not advice.</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } },
                 set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
-let MODEL, CATALOG, current = null, lastUpc = null, reader = null, controls = null;
+let AKA = {}, MODEL, CATALOG, current = null, lastUpc = null, reader = null, controls = null;
 const SEED = {};                                   // barcode (no leading zeros) -> [catalog key, size ml]
 const upcMap = store.get("upcMap", {});            // barcodes linked on this phone -> catalog key
 const nz = c => String(c).replace(/^0+/, "");
@@ -94,8 +126,11 @@ const sizeName = ml => ml >= 1000 ? (ml / 1000) + " L" : ml + " ml";
 
 Promise.all([fetch("model.json").then(r=>r.json()), fetch("catalog.json").then(r=>r.json())])
   .then(([m, c]) => { MODEL = m; CATALOG = c;
-    CATALOG.forEach(p => { p._s = (p.name + " " + (p.brand||"")).toLowerCase();
+    AKA = {};
+    CATALOG.forEach(p => { p._s = (p.name + " " + (p.brand||"") + " " + (p.aka_names || []).join(" ")).toLowerCase();
+      (p.aka || []).forEach(k => AKA[k] = p.key);
       Object.entries(p.upcs || {}).forEach(([u, ml]) => SEED[u] = [p.key, ml]); });
+    fillRegions();
     $("scanMsg").textContent = `${c.length.toLocaleString()} bottles · ${Object.keys(SEED).length.toLocaleString()} barcodes`; })
   .catch(e => $("scanMsg").textContent = "Couldn't load data: " + e);
 
@@ -133,8 +168,27 @@ function renderStyle(pr) {
   const k = Math.pow(+$("size").value / 750, 1 + MODEL.size_elasticity);
     const cls = pr.pct > 25 ? "b-red" : pr.pct < -15 ? "b-green" : "b-grey";
     $("peer").innerHTML = `<span class="badge ${cls}">${pr.label}</span>
-      <div class="mute" style="margin-top:6px">Typically ${Math.abs(pr.pct)}% ${pr.pct >= 0 ? "above" : "below"} the median ${pr.family === "Vermouth" ? pr.style.toLowerCase() + " vermouth" : pr.style.toLowerCase()} we track (about ${fmt(pr.style_median * k)}).${pr.family === "Vermouth" || pr.style === "Aperitif wine" ? " It's wine: once opened it fades within a few weeks even refrigerated, so a 375 ml often beats a liter on value." : ""}</div>`;
+      <div class="mute" style="margin-top:6px">${Math.abs(pr.pct)}% ${pr.pct >= 0 ? "above" : "below"} typical ${pr.family === "Vermouth" ? pr.style.toLowerCase() + " vermouth" : pr.style.toLowerCase()} (~${fmt(pr.style_median * k)}).${pr.family === "Vermouth" || pr.style === "Aperitif wine" ? " Fades weeks after opening: 375 ml often wins." : ""}</div>`;
 }
+// Similar bottles as a compact table: this bottle first, then the alternatives (tap a row to open it).
+const SHORT = { "Sweet spot: buy": "Buy", "Worth it if you want the best": "Splurge", "Everyday / mixing bottle": "Mixing", "Skip: paying for the label": "Skip" };
+const QCOL = { "Sweet spot: buy": "green", "Worth it if you want the best": "amber", "Everyday / mixing bottle": "grey", "Skip: paying for the label": "red" };
+const shortName = n => n.replace(/\b(single malt|scotch|whiske?y|irish|japanese|kentucky|straight|bourbon whiskey|750 ?ml|cognac)\b/gi, "")
+  .replace(/\b(\d+) ?(year old|years?|yrs?|yo)\b/gi, "$1").replace(/\s+/g, " ").trim();
+function altTable(p, k, cols) {
+  if (!(p.alts || []).length) return "";
+  const rf = (MODEL.regions[REGION] || MODEL.regions.dc).factor;
+  const dot = lab => cols && QCOL[lab] ? `<span class="dot" style="background:${cols[QCOL[lab]]}"></span>` : "";
+  const q = v => v == null ? "–" : `${Math.round(v * 100)}`;
+  const me = p.quad ? [{ key: p.key, name: p.name, age: p.age, typical: p.shelf?.typical, q: p.quad.q, label: p.quad.label, me: true }] : [];
+  const rows = me.concat(p.alts).map((a, i) => `<tr class="${a.me ? "me" : "alt"}" data-key="${a.key}">
+      <td>${a.me ? "This" : i + (me.length ? 0 : 1)}</td><td>${shortName(a.name)}</td><td class="n">${a.age ? a.age : "–"}</td>
+      <td class="n">${a.typical ? fmt(a.typical * k * rf) : "–"}</td><td class="n">${q(a.q)}</td><td style="white-space:nowrap">${dot(a.label)}${SHORT[a.label] || a.label || "–"}</td></tr>`).join("");
+  return `<div style="margin-top:12px;font-size:14px;font-weight:600">Similar bottles to consider</div>
+    <table class="alts"><thead><tr><th>#</th><th>Bottle</th><th class="n">Age</th><th class="n">Price</th><th class="n">Quality</th><th>Call</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="mute" style="font-size:11px;margin-top:4px">Quality: 100 = best rated. Tap to open.</div>`;
+}
+
 function render() {
   const p = current; if (!p) return;
   const ml = +$("size").value, k = Math.pow(ml / 750, 1 + MODEL.size_elasticity);   // handles cheaper per ml, halves dearer
@@ -147,23 +201,23 @@ function render() {
   } else if (pr && pr.pct != null) {
     const cls = pr.pct > 25 ? "b-red" : pr.pct < -15 ? "b-green" : "b-grey";
     const whisky = ["Scotch", "Irish", "Japanese"].includes(p.family);
-    const what = pr.what ? pr.what : p.us ? `${p.family.toLowerCase()} with similar proof, age and barrel type`
-      : whisky ? `${/blend/i.test(p.type || "") ? "blended" : "single malt"} scotch of the same age (${p.age} yr)`
-      : `${p.family.toLowerCase()} of the same grade/age`;
+    const what = pr.what ? pr.what.replace(/ of the same age \((\d+) yr\)/, " ($1 yr)").replace(/ \(most whisky.*\)/, " (it's imported whisky)")
+      : p.us ? `similar ${p.family.toLowerCase()}`
+      : whisky ? `${p.age}-yr ${/blend/i.test(p.type || "") ? "blends" : "single malts"}` : `similar ${p.family.toLowerCase()}`;
     $("peer").innerHTML = `<span class="badge ${cls}">${pr.label}</span>
-      <div class="mute" style="margin-top:6px">Typically sells ${Math.abs(pr.pct)}% ${pr.pct >= 0 ? "above" : "below"} ${what} (about ${fmt(pr.similar_p750 * k)}).${pr.vs_scotch ? ` Costs ${pr.vs_scotch.toFixed(1)}× a scotch of the same age${pr.vs_scotch >= 1.5 ? ": you're paying for the origin, not the age" : ""}.` : ""}${pr.cult ? " Cult distillery: priced on its following, not its specs, so it will usually read pricey here." : ""}</div>`;
+      <div class="mute" style="margin-top:6px">${Math.abs(pr.pct)}% ${pr.pct >= 0 ? "above" : "below"} ${what} (~${fmt(pr.similar_p750 * k)}).${pr.vs_scotch ? ` ${pr.vs_scotch.toFixed(1)}× same-age scotch.` : ""}${pr.cult ? " Cult distillery: hype pricing." : ""}</div>`;
   } else if (pr && pr.kind === "tier") {
     $("peer").innerHTML = `<span class="badge b-grey">${pr.label}</span>
-      <div class="mute" style="margin-top:6px">Bourbon is priced on brand more than age or proof, so it's judged against its own usual local price (about ${fmt(pr.p750 * k)}).</div>`;
+      <div class="mute" style="margin-top:6px">Bourbon prices on brand. Usual price ~${fmt(pr.p750 * k)}.</div>`;
   } else if (pr) {
     const t = p.trend;
-    const tline = !t ? "Allocated prices swing with hype. Secondary prices have been falling since 2024, so don't pay peak."
-      : t.state === "cooling" ? `Cooling: Iowa stores carrying it went from ${t.stores_2023} to ${t.stores_2025} (2023→2025)${t.list_change_pct != null ? `, and the official price rose ${t.list_change_pct}% since 2022` : ""}. Supply is catching up; don't pay hype prices.`
-      : t.state === "tight" ? `Still tight: carried by fewer Iowa stores than in 2023 (${t.stores_2023}→${t.stores_2025}). Expect to pay above list.`
-      : `Steady: distribution about flat since 2023 (${t.stores_2023}→${t.stores_2025} stores in Iowa).`;
+    const tline = !t ? "Allocated. Don't pay peak."
+      : t.state === "cooling" ? `Cooling: Iowa stores ${t.stores_2023}→${t.stores_2025} since 2023. Don't pay hype.`
+      : t.state === "tight" ? `Tight: Iowa stores ${t.stores_2023}→${t.stores_2025}. Expect over list.`
+      : `Steady supply (Iowa stores ${t.stores_2023}→${t.stores_2025}).`;
     $("peer").innerHTML = `<span class="badge b-amber">${pr.label}</span><div class="mute" style="margin-top:6px">${tline}</div>`;
   } else {
-    $("peer").innerHTML = `<div class="mute" style="margin-top:6px">No comparison: no age statement or not enough similar bottles.</div>`;
+    $("peer").innerHTML = `<div class="mute" style="margin-top:6px">No comparison yet.</div>`;
   }
 
   // 1b. price vs quality 2x2
@@ -183,14 +237,12 @@ function render() {
                   <text x="${ax}" y="${ay + 3.5}" font-size="8" fill="#e8dccf" text-anchor="middle">${i + 1}</text></g>`; }).join("")}
       <circle cx="${x}" cy="${y}" r="7" fill="${cols[qd.color]}" stroke="#fff" stroke-width="2"/></svg>
       <span class="badge" style="background:${cols[qd.color]};color:${qd.color === "amber" ? "#1a120a" : "#fff"}">${qd.label}</span>
-      <div class="mute" style="margin-top:6px">Pricier than ${Math.round(qd.p * 100)}% and better-rated than ${Math.round(qd.q * 100)}% of ${qd.n_group} ${qd.group.toLowerCase()} bottles we track.</div>
-      ${(p.alts || []).length ? `<div style="margin-top:10px;font-size:14px;font-weight:600">Similar bottles to consider</div>` + p.alts.map((a, i) =>
-        `<div class="hit alt" data-key="${a.key}" style="font-size:14px"><b>${i + 1}.</b> ${a.name}<br><small>${a.age ? a.age + " yr · " : ""}about ${fmt(a.typical * k)} · ${a.label}</small></div>`).join("") : ""}`;
+      <div class="mute" style="margin-top:6px">Pricier than ${Math.round(qd.p * 100)}%, better-rated than ${Math.round(qd.q * 100)}% of ${qd.n_group} ${qd.group.toLowerCase()} bottles.</div>
+      ${altTable(p, k, cols)}`;
     document.querySelectorAll(".alt").forEach(el => el.onclick = () => { const o = CATALOG.find(c => c.key === el.dataset.key); if (o) { lastUpc = null; select(o); } });
   } else {
-    $("quad").innerHTML = '<div class="mute" style="margin-top:6px">Not enough ratings for this bottle yet.</div>'
-      + ((p.alts || []).length ? `<div style="margin-top:10px;font-size:14px;font-weight:600">Similar bottles to consider</div>` + p.alts.map((a, i) =>
-        `<div class="hit alt" data-key="${a.key}" style="font-size:14px"><b>${i + 1}.</b> ${a.name}<br><small>about ${fmt(a.typical * k)}${a.label ? " · " + a.label : ""}</small></div>`).join("") : "");
+    $("quad").innerHTML = '<div class="mute" style="margin-top:6px">No ratings yet.</div>'
+      + altTable(p, k, null);
     document.querySelectorAll(".alt").forEach(el => el.onclick = () => { const o = CATALOG.find(c => c.key === el.dataset.key); if (o) { lastUpc = null; select(o); } });
   }
 
@@ -201,11 +253,14 @@ function render() {
     let acc = 0;
     $("comp").innerHTML = cp.rows.map((r, i) => { const v = r.usd * k, w = Math.abs(r.usd) / mx * 100, neg = r.usd < 0;
         const col = i === 0 ? "#7d7268" : /explained/.test(r.label) ? "#a89a8c" : neg ? "var(--red)" : "var(--green)";
-        return `<div class="crow"><span class="lab">${r.label}</span><span class="bar"><i style="left:0;width:${w}%;background:${col}"></i></span>
+        const lab = i === 0 ? "Base" : r.label.replace(/^Not explained.*/, "Unexplained").replace(/^Age statement/, "Age")
+          .replace(/^Peat, alcohol strength, cask type$/, "Peat / proof / cask").replace(/^Cask finish \/ cask strength \/ limited$/, "Finish / strength / limited")
+          .replace(/^No grade on label.*/, "No grade (VS–VSOP)");
+        return `<div class="crow"><span class="lab">${lab}</span><span class="bar"><i style="left:0;width:${w}%;background:${col}"></i></span>
           <span class="val">${i === 0 ? fmt(v) : (neg ? "−" : "+") + fmt(Math.abs(v))}</span></div>`; }).join("")
-      + `<div class="crow" style="border-top:1px solid var(--line);padding-top:6px"><span class="lab"><b>Typical local price</b></span><span class="bar"></span><span class="val"><b>${fmt(tot * k)}</b></span></div>
-         <div class="mute">Model predicts ${fmt(cp.model * k)}; the actual price is ${Math.abs(cp.resid_pct)}% ${cp.resid_pct >= 0 ? "higher" : "lower"} than the model explains.</div>`;
-  } else $("comp").innerHTML = '<div class="mute" style="margin-top:6px">No breakdown: no age statement, or not enough data.</div>';
+      + `<div class="crow" style="border-top:1px solid var(--line);padding-top:6px"><span class="lab"><b>Typical price</b></span><span class="bar"></span><span class="val"><b>${fmt(tot * k)}</b></span></div>
+         <div class="mute">Model: ${fmt(cp.model * k)} · actual ${Math.abs(cp.resid_pct)}% ${cp.resid_pct >= 0 ? "higher" : "lower"}.</div>`;
+  } else $("comp").innerHTML = '<div class="mute" style="margin-top:6px">No breakdown yet.</div>';
 
   // 2. price bands
   const s = p.shelf;
@@ -221,31 +276,89 @@ function render() {
     const ch = ph.chg_pct, word = Math.abs(ch) < 8 ? "Roughly flat" : ch > 0 ? `Up ${ch}%` : `Down ${-ch}%`;
     const hy = p.hype, risk = r => Math.round(100 * r);
     const HY = !hy ? null : {
-      hot: ["b-red", "Hype: hot", `Up ${hy.hype_pct}% beyond normal price increases since ${hy.since}, and still rising. Bottles like this got a 5%+ price cut within 2 years ${risk(hy.cut_risk)}% of the time (typical: ${risk(hy.base_risk)}%). Don't stock up.`],
-      climbing: ["b-amber", "Hype: climbing", `Up ${hy.hype_pct}% beyond normal price increases since ${hy.since}.`],
-      plateau: ["b-grey", "Hype: plateau", `Up ${hy.hype_pct}% beyond normal increases since ${hy.since}, but no longer rising.`],
-      cooling: ["b-green", "Hype: cooling", hy.reach_override ? `Iowa stores carrying it up ${hy.iowa_reach}× since 2023: supply is catching up. Don't pay hype prices.`
-                : `Price cut ${-hy.off_peak_pct}% from its peak. After a cut, another one within 2 years was rare (${risk(hy.cut_risk)}%), so today's price is likely as good as it gets.`],
-      none: ["b-grey", "No hype", `Price has tracked normal increases since ${hy.since}.`] }[hy.phase];
-    const sale = hy && hy.sale_qtrs >= 2 ? ` On sale in ${hy.sale_qtrs} of the last 4 quarters in PA: worth waiting for a sale.` : "";
+      hot: ["b-red", "Hype: hot", `+${hy.hype_pct}% over inflation since ${hy.since}, still rising. ${risk(hy.cut_risk)}% of these get cut within 2 yrs (typical ${risk(hy.base_risk)}%). Don't stock up.`],
+      climbing: ["b-amber", "Hype: climbing", `+${hy.hype_pct}% over inflation since ${hy.since}.`],
+      plateau: ["b-grey", "Hype: plateau", `+${hy.hype_pct}% over inflation since ${hy.since}; stalled.`],
+      cooling: ["b-green", "Hype: cooling", hy.reach_override ? `Iowa stores ×${hy.iowa_reach} since 2023. Don't pay hype.`
+                : `Cut ${-hy.off_peak_pct}% from peak; second cuts are rare. Good time to buy.`],
+      none: ["b-grey", "No hype", `Tracks inflation since ${hy.since}.`] }[hy.phase];
+    const sale = hy && hy.sale_qtrs >= 2 ? ` Often on sale (${hy.sale_qtrs} of 4 qtrs): wait.` : "";
     const note = HY ? `<div style="margin-top:8px"><span class="badge ${HY[0]}">${HY[1]}</span><div class="mute" style="margin-top:6px">${HY[2]}${sale}</div></div>` : "";
     $("hist").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:6px" role="img" aria-label="Price history">
         <path d="${path}" fill="none" stroke="var(--amber)" stroke-width="2"/>
         <g font-size="10" fill="#cfc4b8"><text x="8" y="${H-2}">${x0}</text><text x="${W-8}" y="${H-2}" text-anchor="end">${x1}</text></g></svg>
-      <div class="mute">${word} since ${ph.from_year} (${fmt(ph.first * k)} → ${fmt(ph.now * k)}${ph.peak > ph.now * 1.05 ? `, peak ${fmt(ph.peak * k)}` : ""}) at Pennsylvania state stores.</div>${note}`;
+      <div class="mute">${word} since ${ph.from_year}: ${fmt(ph.first * k)} → ${fmt(ph.now * k)}${ph.peak > ph.now * 1.05 ? ` (peak ${fmt(ph.peak * k)})` : ""} · PA state stores.</div>${note}`;
   }
 
-  if (!s) { $("bands").innerHTML = '<div class="mute">Not enough price data for this bottle yet.</div>'; $("basis").textContent = ""; return; }
-  const lo = s.deal_below * k, hi = s.over_above * k;
+  const R = MODEL.regions[REGION] || MODEL.regions.dc, rk = k * R.factor;
+  document.querySelectorAll(".taps button").forEach(b => b.classList.remove("on")); $("tapMsg").textContent = "";
+  if (!s) { $("bands").innerHTML = '<div class="mute">No price data yet.</div>'; $("basis").textContent = ""; $("local").textContent = ""; BANDS = null; return; }
+  const lo = s.deal_below * rk, hi = s.over_above * rk; BANDS = { lo, hi };
+  $("tLo").textContent = fmt(lo); $("tHi").textContent = fmt(hi);
+  // local line: state-store price where the state sets it, tax, calibration caveat
+  const st = R.control && p.ref_p750?.[R.control], mi = R.ref && p.ref_p750?.[R.ref];
+  const loc = [];
+  if (st) loc.push(`State store price: ${fmt(st * k)}.`);
+  if (mi) loc.push(`Michigan minimum: ${fmt(mi * k)}.`);
+  if (R.uncalibrated) loc.push("Not calibrated here yet: your taps help.");
+  if (R.tax) loc.push(`~${fmt(s.typical * rk * (1 + R.tax))} with tax.`);
+  $("local").textContent = loc.join(" ");
   $("bands").innerHTML = `<div class="bands">
       <div class="band g"><span>${s.allocated ? "Grab it" : "Deal"}</span><b>under ${fmt(lo)}</b></div>
       <div class="band y"><span>Fair</span><b>${fmt(lo)}–${fmt(hi)}</b></div>
       <div class="band r"><span>${s.allocated ? "Hype price" : "Overpriced"}</span><b>over ${fmt(hi)}</b></div></div>`;
-  const src = s.basis === "model estimate" ? "a model estimate (no local prices for this bottle yet)"
-            : p.us ? "the state list price, scaled to local prices" : `${s.sources} local price${s.sources > 1 ? "s" : ""}`;
-  $("basis").textContent = `Typical local price about ${fmt(s.typical * k)}, from ${src}.` + (s.allocated ? " Allocated: anything near list is a find." : "");
+  const src = s.basis === "model estimate" ? "model estimate" : p.us ? "state list price" : `${s.sources} local price${s.sources > 1 ? "s" : ""}`;
+  $("basis").textContent = `Typical ~${fmt(s.typical * rk)} · ${src}.` + (s.allocated ? " Allocated: near list is a find." : "");
 }
 $("size").addEventListener("change", render);
+
+// ---------- region (location-aware bands) ----------
+// Only the region code is kept on the phone; coordinates are rounded to ~1 km and only sent with a price tap.
+let REGION = store.get("region", "dc"), COARSE = null;
+function fillRegions() {
+  $("region").innerHTML = Object.entries(MODEL.regions).map(([k, r]) => `<option value="${k}">${r.label}</option>`).join("");
+  $("region").value = MODEL.regions[REGION] ? REGION : "dc";
+}
+$("region").onchange = () => { REGION = $("region").value; store.set("region", REGION); if (current) render(); };
+function regionFor(lat, lon) {
+  for (const [k, r] of Object.entries(MODEL.regions))
+    if (r.box && lat >= r.box[0] && lat <= r.box[2] && lon >= r.box[1] && lon <= r.box[3]) return k;
+  return "other";
+}
+$("locBtn").onclick = () => navigator.geolocation?.getCurrentPosition(pos => {
+  const { latitude: la, longitude: lo } = pos.coords;
+  COARSE = [Math.round(la * 100) / 100, Math.round(lo * 100) / 100];
+  REGION = regionFor(la, lo); store.set("region", REGION); $("region").value = REGION; if (current) render();
+}, () => { $("tapMsg").textContent = "No location. Pick an area."; }, { maximumAge: 600000, timeout: 8000 });
+
+// ---------- price feedback: one tap (below / in range / above), optional exact price ----------
+// Each tap is an interval observation (price < lo, lo..hi, > hi) for this bottle, size and area; pooled later
+// with interval regression to estimate real shelf prices by chain and region. No account, no exact location.
+const SUPABASE_URL = "", SUPABASE_ANON_KEY = "";    // fill in to send taps to the price_taps table; blank = kept on this phone
+let BANDS = null;
+async function sendTap(t) {
+  const q = store.get("tapQueue", []); q.push(t); store.set("tapQueue", q.slice(-500));
+  if (!SUPABASE_URL) return;
+  try {
+    const r = await fetch(SUPABASE_URL + "/rest/v1/price_taps", { method: "POST",
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify(store.get("tapQueue", [])) });
+    if (r.ok) store.set("tapQueue", []);
+  } catch (e) {}                                     // offline: stays queued, goes with the next tap
+}
+function tap(bucket, price = null) {
+  if (!current || !BANDS) return;
+  const t = { key: current.key, upc: lastUpc, size_ml: +$("size").value, bucket, lo: Math.round(BANDS.lo * 100) / 100,
+              hi: Math.round(BANDS.hi * 100) / 100, price, region: REGION, lat: COARSE?.[0] ?? null, lon: COARSE?.[1] ?? null,
+              model_version: MODEL.version, ts: new Date().toISOString() };
+  sendTap(t);
+  document.querySelectorAll(".taps button").forEach(b => b.classList.toggle("on", b.dataset.b === bucket));
+  $("tapMsg").textContent = "Thanks ✓";
+}
+document.querySelectorAll(".taps button").forEach(b => b.onclick = () => tap(b.dataset.b));
+$("typeLink").onclick = e => { e.preventDefault(); $("priceIn").classList.remove("hidden"); $("priceOk").classList.remove("hidden"); $("priceIn").focus(); };
+$("priceOk").onclick = () => { const v = +$("priceIn").value; if (!(v > 0 && v < 20000) || !BANDS) return;
+  tap(v < BANDS.lo ? "below" : v > BANDS.hi ? "above" : "in", v); $("priceIn").value = ""; };
 $("wrongBtn").onclick = () => { if (lastUpc) { delete upcMap[lastUpc]; store.set("upcMap", upcMap); }
   $("productCard").classList.add("hidden"); $("q").focus();
   if (lastUpc) { $("linkUpc").textContent = lastUpc; $("linkBox").classList.remove("hidden"); } };
@@ -256,7 +369,7 @@ $("scanBtn").onclick = async () => {
     reader ??= new ZXingBrowser.BrowserMultiFormatReader();
     $("video").style.display = "block"; $("stopBtn").classList.remove("hidden"); $("scanMsg").textContent = "Point at the barcode…";
     controls = await reader.decodeFromConstraints({ video:{ facingMode:"environment" } }, $("video"), res => { if (res) { stopScan(); onCode(res.getText()); } });
-  } catch (e) { $("scanMsg").textContent = "Camera unavailable (needs HTTPS and camera permission). Search by name instead."; stopScan(); }
+  } catch (e) { $("scanMsg").textContent = "No camera access. Search by name."; stopScan(); }
 };
 function stopScan() { controls?.stop(); controls = null; $("video").style.display = "none"; $("stopBtn").classList.add("hidden"); }
 $("stopBtn").onclick = stopScan;
@@ -265,6 +378,7 @@ function onCode(code) {
   const upc = nz(code); lastUpc = upc; navigator.vibrate?.(60);
   let key = upcMap[upc], ml = null;
   if (!key && SEED[upc]) [key, ml] = SEED[upc];
+  if (key && AKA[key]) key = AKA[key];             // merged duplicate: old key now points at the surviving entry
   const p = key && CATALOG.find(c => c.key === key);
   $("linkBox").classList.add("hidden"); $("searchLabel").textContent = "Or search by name";
   if (p) { $("scanMsg").textContent = ""; return select(p, ml); }
@@ -273,7 +387,7 @@ function onCode(code) {
   $("searchLabel").textContent = "Search to link this barcode"; $("q").focus();
 }
 function saveUpc(upc, p) { upcMap[upc] = p.key; store.set("upcMap", upcMap); $("linkBox").classList.add("hidden");
-  $("searchLabel").textContent = "Or search by name"; $("scanMsg").textContent = `Linked ✓ Next scan of this bottle is instant.`; }
+  $("searchLabel").textContent = "Or search by name"; $("scanMsg").textContent = `Linked ✓`; }
 </script>
 </body>
 </html>

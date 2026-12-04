@@ -7,6 +7,95 @@
   "MD": 0.09,
   "DC": 0.1025
  },
+ "regions": {
+  "dc": {
+   "label": "DC area",
+   "factor": 1.0,
+   "tax": 0.0925,
+   "box": [
+    38.79,
+    -77.12,
+    39.0,
+    -76.91
+   ]
+  },
+  "va": {
+   "label": "Virginia ABC",
+   "factor": 1.0,
+   "tax": 0.06,
+   "control": "va_abc",
+   "box": [
+    36.54,
+    -83.68,
+    39.47,
+    -75.24
+   ]
+  },
+  "md": {
+   "label": "Maryland",
+   "factor": 1.0,
+   "tax": 0.09,
+   "box": [
+    37.89,
+    -79.49,
+    39.72,
+    -75.05
+   ]
+  },
+  "pa": {
+   "label": "Pennsylvania",
+   "factor": 1.0,
+   "tax": 0.06,
+   "control": "pa",
+   "box": [
+    39.72,
+    -80.52,
+    42.27,
+    -74.69
+   ]
+  },
+  "mi": {
+   "label": "Michigan",
+   "factor": 1.0,
+   "tax": 0.06,
+   "ref": "michigan",
+   "box": [
+    41.7,
+    -90.42,
+    48.31,
+    -82.12
+   ]
+  },
+  "ca": {
+   "label": "California",
+   "factor": 1.1,
+   "tax": 0.0875,
+   "box": [
+    32.53,
+    -124.48,
+    42.01,
+    -114.13
+   ]
+  },
+  "ia": {
+   "label": "Iowa",
+   "factor": 1.0,
+   "tax": 0.06,
+   "uncalibrated": true,
+   "box": [
+    40.38,
+    -96.64,
+    43.5,
+    -90.14
+   ]
+  },
+  "other": {
+   "label": "Somewhere else",
+   "factor": 1.0,
+   "tax": 0.0,
+   "uncalibrated": true
+  }
+ },
  "size_elasticity": -0.188,
  "size_range_ml": [
   300,
