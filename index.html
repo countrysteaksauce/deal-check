@@ -41,7 +41,11 @@
   </div>
   <video id="video" playsinline muted></video>
   <div id="scanMsg" class="mute" style="margin-top:8px"></div>
-  <label>Or search by name</label>
+  <div id="linkBox" class="hidden" style="margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--amber);background:#2a1f12">
+    <b style="color:var(--amber)">New barcode <span id="linkUpc"></span></b><br>
+    <span class="mute" style="color:var(--ink)">This bottle isn't linked yet. Type its name below (e.g. <i>aber 12</i>) and tap the match. Next time it scans instantly.</span>
+  </div>
+  <label id="searchLabel">Or search by name</label>
   <input id="q" placeholder="e.g. aberlour 16" autocomplete="off">
   <div id="hits"></div>
 </div>
@@ -81,12 +85,16 @@
   </div>
 </div>
 
+<div class="mute" style="text-align:center;font-size:11px;margin-top:14px">Barcodes include data from the Iowa Alcoholic Beverages Division product list (CC BY 4.0). Prices are estimates, not advice.</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } },
                 set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
 let MODEL, CATALOG, current = null, lastUpc = null, reader = null, controls = null;
+const SEED = {};                                  // barcode (no leading zeros) -> [catalog key, size ml], from state lists
+const nz = c => String(c).replace(/^0+/, "");     // UPC-A vs EAN-13 with a leading 0 read the same
 const cfg = store.get("cfg", { lens:"adjusted", sbUrl:"", sbKey:"", showRetail:false });
 const upcMap = store.get("upcMap", {});          // upc -> catalog key, confirmed on this phone
 const fmt = n => "$" + Math.round(n).toLocaleString();
@@ -95,8 +103,9 @@ const fmt2 = n => "$" + n.toFixed(2);
 // ---------- data ----------
 Promise.all([fetch("model.json").then(r=>r.json()), fetch("catalog.json").then(r=>r.json())])
   .then(([m, c]) => { MODEL = m; CATALOG = c;
-    CATALOG.forEach(p => { p._s = (p.name + " " + (p.brand||"")).toLowerCase(); if (p.upc) upcMap[p.upc] ??= p.key; });
-    $("scanMsg").textContent = `${c.length} products loaded · model ${m.version}`;
+    CATALOG.forEach(p => { p._s = (p.name + " " + (p.brand||"")).toLowerCase();
+      Object.entries(p.upcs || {}).forEach(([u, ml]) => SEED[u] = [p.key, ml]); });
+    $("scanMsg").textContent = `${c.length} products · ${Object.keys(SEED).length} barcodes · model ${m.version}`;
     $("jur").innerHTML = Object.keys(m.sales_tax).map(k => `<option>${k}</option>`).join("");
     $("jur").value = store.get("lastJur", "VA - Northern Virginia"); refreshLogCount(); })
   .catch(e => $("scanMsg").textContent = "Couldn't load model.json / catalog.json: " + e);
@@ -185,24 +194,33 @@ function stopScan() { controls?.stop(); controls = null; $("video").style.displa
 $("stopBtn").onclick = stopScan;
 
 async function onCode(upc) {
-  lastUpc = upc; navigator.vibrate?.(60);
-  let key = upcMap[upc];
+  upc = nz(upc); lastUpc = upc; navigator.vibrate?.(60);
+  let key = upcMap[upc], seededMl = null;
+  if (!key && SEED[upc]) [key, seededMl] = SEED[upc];
   if (!key && cfg.sbUrl) {
     const rows = await sb(`barcodes?upc=eq.${encodeURIComponent(upc)}&select=products(key)`).catch(() => null);
     key = rows?.[0]?.products?.key;
     if (key) { upcMap[upc] = key; store.set("upcMap", upcMap); }
   }
   const p = key && CATALOG.find(c => c.key === key);
-  if (p) { $("scanMsg").textContent = `Scanned ${upc}`; return select(p); }
+  if (p) { $("linkBox").classList.add("hidden"); $("scanMsg").textContent = `Scanned ${upc} ✓`; select(p);
+    if (seededMl) { if (![...$("size").options].some(o => o.value == seededMl)) $("size").add(new Option(seededMl));
+      $("size").value = String(seededMl); render(); }
+    return; }
   $("productCard").classList.add("hidden");
-  $("scanMsg").textContent = `New barcode ${upc}. Pick the product below and it'll be remembered.`;
+  $("scanMsg").textContent = "";
+  $("linkUpc").textContent = upc; $("linkBox").classList.remove("hidden");
+  $("searchLabel").textContent = "Search to link this barcode";
   let guess = "";
   try { const j = await (await fetch(`https://api.upcitemdb.com/prod/trial/lookup?upc=${upc}`)).json(); guess = j.items?.[0]?.title || ""; } catch (e) {}
   const words = guess.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(w => w.length > 2 && !/scotch|whisky|whiskey|ml|bottle|liter/.test(w)).slice(0, 3).join(" ");
-  $("q").value = words; showHits(words ? search(words) : [], upc); $("q").focus();
+  $("q").value = words; showHits(words ? search(words) : [], upc);
+  $("q").focus(); $("q").scrollIntoView({ block:"center" });
 }
 function saveUpc(upc, p) {
   upcMap[upc] = p.key; store.set("upcMap", upcMap);
+  $("linkBox").classList.add("hidden"); $("searchLabel").textContent = "Or search by name";
+  $("scanMsg").textContent = `Linked ✓ ${upc} → ${p.name}. ${Object.keys(upcMap).length} barcodes linked on this phone.`;
   if (cfg.sbUrl) sb(`products?key=eq.${encodeURIComponent(p.key)}&select=id`).then(r => r?.[0] &&
     sb("barcodes", "POST", { upc, product_id: r[0].id, source: "user" })).catch(() => {});
 }
@@ -222,7 +240,11 @@ $("logBtn").onclick = () => {
 function alertMsg(t) { $("scanMsg").textContent = t; }
 function refreshLogCount() { $("logCount").textContent = `${store.get("log", []).length} prices logged on this phone`; }
 $("exportBtn").onclick = () => {
-  const log = store.get("log", []); if (!log.length) return alertMsg("Nothing logged yet");
+  const log = store.get("log", []);
+  const links = Object.entries(upcMap).map(([upc, key]) => ({ time:"", upc, product:(CATALOG.find(c => c.key === key) || {}).name || key,
+    key, store:"(barcode link)", price:"", size_ml:"", where:"", fair:"", verdict:"", lens:"" }));
+  log.push(...links.filter(l => !log.some(r => r.upc === l.upc)));
+  if (!log.length) return alertMsg("Nothing logged yet");
   const cols = Object.keys(log[0]), esc = v => `"${String(v).replace(/"/g, '""')}"`;
   const csv = [cols.join(","), ...log.map(r => cols.map(c => esc(r[c] ?? "")).join(","))].join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type:"text/csv" }));
