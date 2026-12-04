@@ -45,11 +45,37 @@
   .pledge { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:-4px 0 12px; }
   .pledge span { font-size:11px; padding:4px 9px; border-radius:999px; border:1px solid var(--line); color:var(--mute); }
   .pledge span b { color:var(--green); margin-right:3px; }
+  /* landing */
+  #landing { min-height:calc(100vh - 40px); display:flex; flex-direction:column; justify-content:center; padding:24px 4px 8px; }
+  #landing .eyebrow { color:var(--amber); font-weight:700; font-size:13px; letter-spacing:1.5px; text-transform:uppercase; }
+  #landing h2 { font-size:34px; line-height:1.1; margin:10px 0 12px; letter-spacing:-.5px; }
+  #landing .sub { color:var(--mute); font-size:17px; margin:0 0 22px; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:24px; }
+  .tile { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--amber); border-radius:12px; padding:14px 12px; }
+  .tile b { display:block; font-size:19px; line-height:1.15; margin-bottom:6px; }
+  .tile span { color:var(--mute); font-size:13px; line-height:1.35; }
+  #startBtn { font-size:19px; padding:16px; border-radius:12px; }
+  #landing .fine { color:var(--mute); font-size:12px; text-align:center; margin-top:12px; }
   h3 { margin:16px 0 0; font-size:14px; color:var(--mute); font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
 </style>
 </head>
 <body>
-<h1>Spirits Deal Check</h1>
+<section id="landing" class="hidden">
+  <div class="eyebrow">Spirits Deal Check</div>
+  <h2>Is this bottle worth the price?</h2>
+  <p class="sub">Scan a whiskey, bourbon or cognac in the store. See if it's fairly priced for what's in the bottle, what a good price is, and better buys nearby on the shelf.</p>
+  <div class="tiles">
+    <div class="tile"><b>No ads</b><span>Nothing to scroll past. Ever.</span></div>
+    <div class="tile"><b>No sponsored picks</b><span>No brand pays to be recommended.</span></div>
+    <div class="tile"><b>No paid placement</b><span>Verdicts are the same no matter who's selling.</span></div>
+    <div class="tile"><b>No account</b><span>No sign-up, no email, nothing tied to you.</span></div>
+  </div>
+  <button id="startBtn">Start scanning</button>
+  <div class="fine">Built on public state price data and thousands of enthusiast reviews.</div>
+</section>
+
+<div id="app" class="hidden">
+<h1>Spirits Deal Check <a href="#" id="aboutLink" style="float:right;font-size:13px;font-weight:500;color:var(--mute);margin-top:4px">About</a></h1>
 <div class="pledge"><span><b>✕</b>No ads</span><span><b>✕</b>No sponsored picks</span><span><b>✕</b>No paid placement</span><span><b>✕</b>No account</span></div>
 
 <div class="card">
@@ -110,7 +136,9 @@
   </div>
 </div>
 
-<div class="mute" style="text-align:center;font-size:11px;margin-top:14px;line-height:1.5"><b>Independent.</b> No store or brand pays us, and none ever will. Verdicts are the same no matter who's selling.<br>Prices before tax, adjusted to your area. Taps are anonymous. Data: Iowa ABD (CC BY 4.0), Michigan LCC, Pennsylvania LCB, Virginia ABC. Not advice.</div>
+<div class="mute" style="text-align:center;font-size:11px;margin-top:14px;line-height:1.5"><b>Independent.</b> No store or brand pays us, and none ever will. Verdicts are the same no matter who's selling.<br>Prices before tax, adjusted to your area. Taps are anonymous. Data: Iowa ABD (CC BY 4.0), Michigan LCC, Pennsylvania LCB, Virginia ABC. Not advice. · <a href="#" id="exportBtn" style="color:inherit">Copy my scans</a></div>
+
+</div><!-- /app -->
 
 <script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
 <script>
@@ -363,6 +391,21 @@ $("wrongBtn").onclick = () => { if (lastUpc) { delete upcMap[lastUpc]; store.set
   $("productCard").classList.add("hidden"); $("q").focus();
   if (lastUpc) { $("linkUpc").textContent = lastUpc; $("linkBox").classList.remove("hidden"); } };
 
+// ---------- landing: shown on first visit; "About" brings it back ----------
+function showApp(on) { $("landing").classList.toggle("hidden", on); $("app").classList.toggle("hidden", !on); window.scrollTo(0, 0); }
+showApp(store.get("seenLanding", false));
+$("startBtn").onclick = () => { store.set("seenLanding", true); showApp(true); };
+$("aboutLink").onclick = e => { e.preventDefault(); showApp(false); };
+
+// ---------- export (until scans sync to the server): links, missed barcodes, price taps ----------
+$("exportBtn").onclick = async e => { e.preventDefault();
+  const links = Object.entries(upcMap).map(([upc, key]) => ({ upc, key, name: CATALOG.find(c => c.key === key)?.name }));
+  const linked = new Set(Object.keys(upcMap));
+  const data = { links, missed: store.get("missed", []).filter(m => !linked.has(m.upc)), taps: store.get("tapQueue", []) };
+  const txt = JSON.stringify(data);
+  try { await navigator.clipboard.writeText(txt); alert(`Copied ${links.length} links, ${data.missed.length} unmatched barcodes, ${data.taps.length} price taps. Paste them to Claude.`); }
+  catch (err) { prompt("Copy this:", txt); } };
+
 // ---------- barcode ----------
 $("scanBtn").onclick = async () => {
   try {
@@ -382,6 +425,7 @@ function onCode(code) {
   const p = key && CATALOG.find(c => c.key === key);
   $("linkBox").classList.add("hidden"); $("searchLabel").textContent = "Or search by name";
   if (p) { $("scanMsg").textContent = ""; return select(p, ml); }
+  const missed = store.get("missed", []); if (!missed.some(m => m.upc === upc)) { missed.push({ upc, ts: new Date().toISOString() }); store.set("missed", missed.slice(-500)); }
   $("productCard").classList.add("hidden"); $("scanMsg").textContent = "";
   $("linkUpc").textContent = upc; $("linkBox").classList.remove("hidden");
   $("searchLabel").textContent = "Search to link this barcode"; $("q").focus();
