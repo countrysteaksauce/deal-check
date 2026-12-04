@@ -12,80 +12,71 @@
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.4 -apple-system, system-ui, sans-serif;
          padding:env(safe-area-inset-top) 14px 40px; }
-  h1 { font-size:20px; margin:14px 0 10px; color:var(--amber); letter-spacing:.3px; }
+  h1 { font-size:20px; margin:14px 0 10px; color:var(--amber); }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin:10px 0; }
-  button { font:inherit; border:0; border-radius:10px; padding:11px 14px; background:var(--amber); color:#1a120a; font-weight:600; }
+  button { font:inherit; border:0; border-radius:10px; padding:12px 14px; background:var(--amber); color:#1a120a; font-weight:600; width:100%; }
   button.ghost { background:transparent; color:var(--ink); border:1px solid var(--line); font-weight:500; }
-  input, select { font:inherit; width:100%; padding:11px; border-radius:10px; border:1px solid var(--line);
-                  background:#110e0c; color:var(--ink); }
+  input, select { font:inherit; width:100%; padding:11px; border-radius:10px; border:1px solid var(--line); background:#110e0c; color:var(--ink); }
   label { display:block; color:var(--mute); font-size:13px; margin:10px 0 4px; }
-  .row { display:flex; gap:8px; } .row > * { flex:1; }
   video { width:100%; border-radius:12px; background:#000; display:none; margin-top:10px; }
   .hit { padding:10px 4px; border-bottom:1px solid var(--line); } .hit:last-child { border:0; }
-  .hit small, .mute { color:var(--mute); font-size:13px; }
-  .verdict { border-radius:14px; padding:16px; margin-top:12px; color:#fff; }
-  .verdict b { font-size:22px; display:block; }
-  .green{background:var(--green)} .yellow{background:var(--yellow);color:#1a120a} .red{background:var(--red)} .grey{background:var(--grey)}
-  table { width:100%; border-collapse:collapse; font-size:14px; } td { padding:4px 0; } td:last-child { text-align:right; }
+  .mute, .hit small { color:var(--mute); font-size:13px; }
   .hidden { display:none; }
-  details summary { color:var(--mute); cursor:pointer; margin-top:10px; }
+  .badge { display:inline-block; border-radius:999px; padding:6px 12px; font-weight:600; font-size:15px; margin-top:10px; }
+  .b-green { background:var(--green); color:#fff } .b-red { background:var(--red); color:#fff }
+  .b-grey { background:#3a312b; color:var(--ink) } .b-amber { background:var(--amber); color:#1a120a }
+  .bands { display:flex; gap:6px; margin-top:8px; }
+  .band { flex:1; border-radius:10px; padding:10px 8px; text-align:center; }
+  .band b { display:block; font-size:19px; } .band span { font-size:12px; opacity:.9 }
+  .g { background:var(--green); color:#fff } .y { background:var(--yellow); color:#1a120a } .r { background:var(--red); color:#fff }
+  .crow { display:flex; align-items:center; gap:8px; font-size:13px; margin:5px 0; }
+  .crow .lab { flex:0 0 46%; } .crow .bar { flex:1; height:10px; position:relative; }
+  .crow .bar i { position:absolute; top:0; height:10px; border-radius:3px; }
+  .crow .val { flex:0 0 58px; text-align:right; font-variant-numeric:tabular-nums; }
+  .row { display:flex; gap:8px; } .row > * { flex:1; }
+  h3 { margin:16px 0 0; font-size:14px; color:var(--mute); font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
 </style>
 </head>
 <body>
 <h1>Spirits Deal Check</h1>
 
 <div class="card">
-  <div class="row">
-    <button id="scanBtn">Scan barcode</button>
-    <button id="stopBtn" class="ghost hidden">Stop</button>
-  </div>
+  <div class="row"><button id="scanBtn">Scan barcode</button><button id="stopBtn" class="ghost hidden">Stop</button></div>
   <video id="video" playsinline muted></video>
   <div id="scanMsg" class="mute" style="margin-top:8px"></div>
   <div id="linkBox" class="hidden" style="margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--amber);background:#2a1f12">
     <b style="color:var(--amber)">New barcode <span id="linkUpc"></span></b><br>
-    <span class="mute" style="color:var(--ink)">This bottle isn't linked yet. Type its name below (e.g. <i>aber 12</i>) and tap the match. Next time it scans instantly.</span>
+    <span style="font-size:14px">Not in our list yet. Type the name (e.g. <i>aber 12</i>) and tap the match. It's remembered after that.</span>
   </div>
   <label id="searchLabel">Or search by name</label>
-  <input id="q" placeholder="e.g. aberlour 16" autocomplete="off">
+  <input id="q" placeholder="e.g. lagavulin 16, buffalo trace" autocomplete="off">
   <div id="hits"></div>
 </div>
 
 <div id="productCard" class="card hidden">
-  <div id="pName" style="font-weight:600;font-size:18px"></div>
+  <div id="pName" style="font-weight:600;font-size:19px"></div>
   <div id="pMeta" class="mute"></div>
-  <div class="row">
-    <div><label>Shelf price ($)</label><input id="price" type="number" inputmode="decimal" step="0.01"></div>
-    <div><label>Size</label>
-      <select id="size"><option>375</option><option>700</option><option selected>750</option><option>1000</option><option>1750</option></select></div>
-  </div>
-  <div class="row">
-    <div><label>Store</label><input id="store" placeholder="e.g. VA ABC Belle View"></div>
-    <div><label>Where</label><select id="jur"></select></div>
-  </div>
-  <div id="verdict"></div>
-  <div id="refs"></div>
+
+  <h3>Is this bottle overpriced?</h3>
+  <div id="peer"></div>
+
+  <h3>Price vs quality</h3>
+  <div id="quad"></div>
+
+  <h3>What makes up the price</h3>
+  <div id="comp"></div>
+
+  <h3>What's a good price? <span id="sizeLbl" style="text-transform:none"></span></h3>
+  <div id="bands"></div>
+  <div id="basis" class="mute" style="margin-top:8px"></div>
+
   <div class="row" style="margin-top:12px">
-    <button id="logBtn">Log this price</button>
+    <select id="size" aria-label="Bottle size"><option value="375">375 ml</option><option value="700">700 ml</option><option value="750" selected>750 ml</option><option value="1000">1 L</option><option value="1750">1.75 L</option></select>
     <button id="wrongBtn" class="ghost">Wrong product</button>
   </div>
 </div>
 
-<div class="card">
-  <div class="row">
-    <button id="exportBtn" class="ghost">Export log (CSV)</button>
-    <button id="settingsBtn" class="ghost">Settings</button>
-  </div>
-  <div id="logCount" class="mute" style="margin-top:8px"></div>
-  <div id="settings" class="hidden">
-    <label>Fair-value lens</label>
-    <select id="lens"><option value="adjusted">Brand-adjusted (default)</option><option value="neutral">Brand-neutral</option></select>
-    <label>Supabase URL (optional)</label><input id="sbUrl" placeholder="https://xxxx.supabase.co">
-    <label>Supabase anon key (optional, never the service key)</label><input id="sbKey">
-    <button id="saveSettings" style="margin-top:10px">Save</button>
-  </div>
-</div>
-
-<div class="mute" style="text-align:center;font-size:11px;margin-top:14px">Barcodes include data from the Iowa Alcoholic Beverages Division product list (CC BY 4.0). Prices are estimates, not advice.</div>
+<div class="mute" style="text-align:center;font-size:11px;margin-top:14px">Estimates from DC/MD/VA shelf prices, before sales tax. Barcodes and list prices include data from the Iowa Alcoholic Beverages Division (CC BY 4.0) and Virginia ABC. Not advice.</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
 <script>
@@ -93,176 +84,149 @@ const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } },
                 set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
 let MODEL, CATALOG, current = null, lastUpc = null, reader = null, controls = null;
-const SEED = {};                                  // barcode (no leading zeros) -> [catalog key, size ml], from state lists
-const nz = c => String(c).replace(/^0+/, "");     // UPC-A vs EAN-13 with a leading 0 read the same
-const cfg = store.get("cfg", { lens:"adjusted", sbUrl:"", sbKey:"", showRetail:false });
-const upcMap = store.get("upcMap", {});          // upc -> catalog key, confirmed on this phone
+const SEED = {};                                   // barcode (no leading zeros) -> [catalog key, size ml]
+const upcMap = store.get("upcMap", {});            // barcodes linked on this phone -> catalog key
+const nz = c => String(c).replace(/^0+/, "");
 const fmt = n => "$" + Math.round(n).toLocaleString();
-const fmt2 = n => "$" + n.toFixed(2);
+const sizeName = ml => ml >= 1000 ? (ml / 1000) + " L" : ml + " ml";
 
-// ---------- data ----------
 Promise.all([fetch("model.json").then(r=>r.json()), fetch("catalog.json").then(r=>r.json())])
   .then(([m, c]) => { MODEL = m; CATALOG = c;
     CATALOG.forEach(p => { p._s = (p.name + " " + (p.brand||"")).toLowerCase();
       Object.entries(p.upcs || {}).forEach(([u, ml]) => SEED[u] = [p.key, ml]); });
-    $("scanMsg").textContent = `${c.length} products · ${Object.keys(SEED).length} barcodes · model ${m.version}`;
-    $("jur").innerHTML = Object.keys(m.sales_tax).map(k => `<option>${k}</option>`).join("");
-    $("jur").value = store.get("lastJur", "VA - Northern Virginia"); refreshLogCount(); })
-  .catch(e => $("scanMsg").textContent = "Couldn't load model.json / catalog.json: " + e);
-
-// ---------- scoring (same logic as app/verdict.ts) ----------
-function fairValue750(p) {
-  if (p.age == null) return null;
-  const c = MODEL[cfg.lens];
-  let lp = c.intercept + (c.family[p.family] ?? 0) + (c.age_slope[p.family] ?? 0) * p.age + (c.tier[p.tier] ?? 0)
-         + c.cask_finish * p.cask_finish + c.cask_strength * p.cask_strength + c.limited * p.limited;
-  if (cfg.lens === "adjusted") lp += c.brand?.[p.brand] ?? 0;
-  return Math.exp(lp);
-}
-function verdict(p, price, ml) {
-  const fv = fairValue750(p);
-  if (fv == null) return { color:"grey", label:"No age statement", note:"No model verdict. Compare with the reference prices below." };
-  const [lo, hi] = MODEL.size_range_ml;
-  if (ml < lo || ml > hi) return { color:"grey", label:"Size outside model range", note:`Verdicts cover ${lo}–${hi} ml bottles.` };
-  const fair = fv * Math.pow(ml / 750, 1 + MODEL.size_elasticity), ratio = price / fair;
-  const color = ratio <= MODEL.bands.green_below ? "green" : ratio > MODEL.bands.red_above ? "red" : "yellow";
-  const label = { green:"Good deal", yellow:"Fair price", red:"Overpriced" }[color];
-  const pct = Math.round((ratio - 1) * 100);
-  return { color, label, fair, note:`Fair value ${fmt(fair)} · this price is ${Math.abs(pct)}% ${pct < 0 ? "below" : "above"}` };
-}
+    $("scanMsg").textContent = `${c.length.toLocaleString()} bottles · ${Object.keys(SEED).length.toLocaleString()} barcodes`; })
+  .catch(e => $("scanMsg").textContent = "Couldn't load data: " + e);
 
 // ---------- search ----------
 const simple = n => n.toLowerCase().replace(/\b(the|year|yr|years|old|single|malt|scotch|whisky|whiskey|irish|cognac|750ml)\b|[^a-z0-9]/g, "");
 function search(q) {
   const toks = q.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
   if (!toks.length) return [];
-  return CATALOG.map(p => [p, toks.filter(t => p._s.includes(t)).length])
-    .filter(([, n]) => n === toks.length).map(([p]) => p)
-    .sort((a, b) => a.name.length - b.name.length)
-    .filter((p, i, arr) => arr.findIndex(q => q.brand === p.brand && q.age === p.age && q.size_ml === p.size_ml && q.cask_strength === p.cask_strength
-      && simple(q.name) === simple(p.name)) === i).slice(0, 8);
+  return CATALOG.filter(p => toks.every(t => p._s.includes(t)))
+    .sort((a, b) => (b.shelf ? 1 : 0) - (a.shelf ? 1 : 0) || a.name.length - b.name.length)
+    .filter((p, i, arr) => arr.findIndex(q => simple(q.name) === simple(p.name)) === i).slice(0, 8);
 }
-function showHits(list, confirmUpc) {
-  $("hits").innerHTML = list.length ? "" : '<div class="mute" style="margin-top:8px">No matches. v1 covers scotch, Irish, Japanese, cognac, Armagnac and other brandy; bourbon, rye and other spirits aren\'t in yet.</div>';
+function showHits(list, linkUpc) {
+  $("hits").innerHTML = list.length ? "" : '<div class="mute" style="margin-top:8px">No matches. Covers scotch, Irish, Japanese, bourbon, rye, cognac and brandy.</div>';
   list.forEach(p => {
     const d = document.createElement("div"); d.className = "hit";
-    d.innerHTML = `${p.name}<br><small>${p.family}${p.age ? " · " + p.age + " yr" : ""} · ${p.size_ml} ml</small>`;
-    d.onclick = () => { if (confirmUpc) saveUpc(confirmUpc, p); select(p); };
+    d.innerHTML = `${p.name}<br><small>${p.family}${p.age ? " · " + p.age + " yr" : ""}</small>`;
+    d.onclick = () => { if (linkUpc) saveUpc(linkUpc, p); select(p); };
     $("hits").appendChild(d);
   });
 }
-$("q").addEventListener("input", e => { if (CATALOG) showHits(search(e.target.value), lastUpc && !upcMap[lastUpc] ? lastUpc : null); });
+$("q").addEventListener("input", e => { if (CATALOG) showHits(search(e.target.value), lastUpc && !upcMap[lastUpc] && !SEED[lastUpc] ? lastUpc : null); });
 
-// ---------- product + verdict ----------
-function select(p) {
-  current = p; $("hits").innerHTML = ""; $("productCard").classList.remove("hidden");
+// ---------- the two answers ----------
+function select(p, ml) {
+  current = p; $("hits").innerHTML = ""; $("q").value = ""; $("productCard").classList.remove("hidden");
   $("pName").textContent = p.name;
-  $("pMeta").textContent = [p.family, p.type, p.grade, p.age ? p.age + " yr" : "NAS", p.tier].filter(Boolean).join(" · ");
-  $("size").value = String(Math.round(p.size_ml)); $("store").value = store.get("lastStore", "");
-  render(); $("price").focus();
+  $("pMeta").textContent = [p.family, p.grade, p.age ? p.age + " yr" : "No age statement", p.proof ? p.proof + " proof" : null].filter(Boolean).join(" · ");
+  const s = String(Math.round(ml || p.size_ml || 750));
+  if (![...$("size").options].some(o => o.value === s)) $("size").add(new Option(sizeName(+s), s));
+  $("size").value = s; render();
+  $("productCard").scrollIntoView({ behavior:"smooth", block:"start" });
 }
 function render() {
-  if (!current) return;
-  const price = parseFloat($("price").value), ml = parseFloat($("size").value);
-  const r = current.ref_p750 || {}, names = { va_abc:"Virginia ABC", tw_laurel:"Total Wine Laurel", macarthur:"MacArthur DC", tw_sacramento:"Total Wine Sacramento" };
-  const rows = Object.entries(r).filter(([k]) => k === "va_abc")
-    .map(([k, v]) => `<tr><td>${names[k]}</td><td>${fmt(v * Math.pow(ml / 750, 1 + MODEL.size_elasticity))}</td></tr>`).join("");
-  $("refs").innerHTML = rows ? `<details open><summary>Reference prices, scaled to ${ml} ml</summary><table>${rows}</table></details>` : "";
-  if (!(price > 0)) { $("verdict").innerHTML = ""; return; }
-  const v = verdict(current, price, ml);
-  const t = MODEL.sales_tax[$("jur").value] ?? 0;
-  $("verdict").innerHTML = `<div class="verdict ${v.color}"><b>${v.label}</b>${v.note}</div>
-    <div class="mute" style="margin-top:6px">Shelf prices compared before sales tax. At the register: ${fmt2(price * (1 + t))} (${(t * 100).toFixed(2).replace(/\.?0+$/, "")}% ${$("jur").value} tax)</div>`;
+  const p = current; if (!p) return;
+  const ml = +$("size").value, k = Math.pow(ml / 750, 1 + MODEL.size_elasticity);   // handles cheaper per ml, halves dearer
+  $("sizeLbl").textContent = "(" + sizeName(ml) + ")";
+
+  // 1. vs similar bottles
+  const pr = p.peer;
+  if (pr && pr.pct != null) {
+    const cls = pr.pct > 25 ? "b-red" : pr.pct < -15 ? "b-green" : "b-grey";
+    const whisky = ["Scotch", "Irish", "Japanese"].includes(p.family);
+    const what = p.us ? `${p.family.toLowerCase()} with similar proof, age and barrel type`
+      : whisky ? `${/blend/i.test(p.type || "") ? "blended" : "single malt"} scotch of the same age (${p.age} yr)`
+      : `${p.family.toLowerCase()} of the same grade/age`;
+    $("peer").innerHTML = `<span class="badge ${cls}">${pr.label}</span>
+      <div class="mute" style="margin-top:6px">Typically sells ${Math.abs(pr.pct)}% ${pr.pct >= 0 ? "above" : "below"} ${what} (about ${fmt(pr.similar_p750 * k)}).</div>`;
+  } else if (pr && pr.kind === "tier") {
+    $("peer").innerHTML = `<span class="badge b-grey">${pr.label}</span>
+      <div class="mute" style="margin-top:6px">Bourbon is priced on brand more than age or proof, so it's judged against its own usual local price (about ${fmt(pr.p750 * k)}).</div>`;
+  } else if (pr) {
+    const t = p.trend;
+    const tline = !t ? "Allocated prices swing with hype. Secondary prices have been falling since 2024, so don't pay peak."
+      : t.state === "cooling" ? `Cooling: Iowa stores carrying it went from ${t.stores_2023} to ${t.stores_2025} (2023→2025)${t.list_change_pct != null ? `, and the official price rose ${t.list_change_pct}% since 2022` : ""}. Supply is catching up; don't pay hype prices.`
+      : t.state === "tight" ? `Still tight: carried by fewer Iowa stores than in 2023 (${t.stores_2023}→${t.stores_2025}). Expect to pay above list.`
+      : `Steady: distribution about flat since 2023 (${t.stores_2023}→${t.stores_2025} stores in Iowa).`;
+    $("peer").innerHTML = `<span class="badge b-amber">${pr.label}</span><div class="mute" style="margin-top:6px">${tline}</div>`;
+  } else {
+    $("peer").innerHTML = `<div class="mute" style="margin-top:6px">No comparison: no age statement or not enough similar bottles.</div>`;
+  }
+
+  // 1b. price vs quality 2x2
+  const qd = p.quad;
+  if (qd) {
+    const W = 300, H = 200, x = 20 + qd.p * (W - 40), y = H - 20 - qd.q * (H - 40);
+    const cols = { green:"var(--green)", amber:"var(--amber)", grey:"#7d7268", red:"var(--red)" };
+    $("quad").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:8px" role="img" aria-label="Price versus quality">
+      <rect x="20" y="20" width="${(W-40)/2}" height="${(H-40)/2}" fill="#1e3326"/><rect x="${W/2}" y="20" width="${(W-40)/2}" height="${(H-40)/2}" fill="#33291b"/>
+      <rect x="20" y="${H/2}" width="${(W-40)/2}" height="${(H-40)/2}" fill="#26221f"/><rect x="${W/2}" y="${H/2}" width="${(W-40)/2}" height="${(H-40)/2}" fill="#3a1f1a"/>
+      <g font-size="10" fill="#cfc4b8"><text x="26" y="34">Sweet spot: buy</text><text x="${W/2+6}" y="34">Worth it for the best</text>
+      <text x="26" y="${H-26}">Everyday / mixing</text><text x="${W/2+6}" y="${H-26}">Skip: paying for label</text></g>
+      <g font-size="10" fill="#a89a8c"><text x="${W/2}" y="${H-4}" text-anchor="middle">Price → (vs other ${qd.group.toLowerCase()})</text>
+      <text x="10" y="${H/2}" transform="rotate(-90 10 ${H/2})" text-anchor="middle">Quality →</text></g>
+      <circle cx="${x}" cy="${y}" r="7" fill="${cols[qd.color]}" stroke="#fff" stroke-width="2"/></svg>
+      <span class="badge" style="background:${cols[qd.color]};color:${qd.color === "amber" ? "#1a120a" : "#fff"}">${qd.label}</span>
+      <div class="mute" style="margin-top:6px">Pricier than ${Math.round(qd.p * 100)}% and better-rated than ${Math.round(qd.q * 100)}% of ${qd.n_group} ${qd.group.toLowerCase()} bottles we track.</div>`;
+  } else $("quad").innerHTML = '<div class="mute" style="margin-top:6px">Not enough ratings for this bottle yet.</div>';
+
+  // 1c. price composition
+  const cp = p.comp;
+  if (cp) {
+    const tot = cp.rows.reduce((a, r) => a + r.usd, 0), mx = Math.max(...cp.rows.map(r => Math.abs(r.usd))) || 1;
+    let acc = 0;
+    $("comp").innerHTML = cp.rows.map((r, i) => { const v = r.usd * k, w = Math.abs(r.usd) / mx * 100, neg = r.usd < 0;
+        const col = i === 0 ? "#7d7268" : /explained/.test(r.label) ? "#a89a8c" : neg ? "var(--red)" : "var(--green)";
+        return `<div class="crow"><span class="lab">${r.label}</span><span class="bar"><i style="left:0;width:${w}%;background:${col}"></i></span>
+          <span class="val">${i === 0 ? fmt(v) : (neg ? "−" : "+") + fmt(Math.abs(v))}</span></div>`; }).join("")
+      + `<div class="crow" style="border-top:1px solid var(--line);padding-top:6px"><span class="lab"><b>Typical local price</b></span><span class="bar"></span><span class="val"><b>${fmt(tot * k)}</b></span></div>
+         <div class="mute">Model predicts ${fmt(cp.model * k)}; the actual price is ${Math.abs(cp.resid_pct)}% ${cp.resid_pct >= 0 ? "higher" : "lower"} than the specs and brand explain.</div>`;
+  } else $("comp").innerHTML = '<div class="mute" style="margin-top:6px">No breakdown: no age statement, or not enough data.</div>';
+
+  // 2. price bands
+  const s = p.shelf;
+  if (!s) { $("bands").innerHTML = '<div class="mute">Not enough price data for this bottle yet.</div>'; $("basis").textContent = ""; return; }
+  const lo = s.deal_below * k, hi = s.over_above * k;
+  $("bands").innerHTML = `<div class="bands">
+      <div class="band g"><span>${s.allocated ? "Grab it" : "Deal"}</span><b>under ${fmt(lo)}</b></div>
+      <div class="band y"><span>Fair</span><b>${fmt(lo)}–${fmt(hi)}</b></div>
+      <div class="band r"><span>${s.allocated ? "Hype price" : "Overpriced"}</span><b>over ${fmt(hi)}</b></div></div>`;
+  const src = s.basis === "model estimate" ? "a model estimate (no local prices for this bottle yet)"
+            : p.us ? "the state list price, scaled to local prices" : `${s.sources} local price${s.sources > 1 ? "s" : ""}`;
+  $("basis").textContent = `Typical local price about ${fmt(s.typical * k)}, from ${src}.` + (s.allocated ? " Allocated: anything near list is a find." : "");
 }
-["price", "size", "jur"].forEach(id => $(id).addEventListener("input", render));
-$("jur").addEventListener("change", () => { store.set("lastJur", $("jur").value); render(); });
+$("size").addEventListener("change", render);
 $("wrongBtn").onclick = () => { if (lastUpc) { delete upcMap[lastUpc]; store.set("upcMap", upcMap); }
-  $("productCard").classList.add("hidden"); $("q").value = ""; $("q").focus();
-  $("scanMsg").textContent = lastUpc ? `Search for the right product to re-link ${lastUpc}` : ""; };
+  $("productCard").classList.add("hidden"); $("q").focus();
+  if (lastUpc) { $("linkUpc").textContent = lastUpc; $("linkBox").classList.remove("hidden"); } };
 
 // ---------- barcode ----------
 $("scanBtn").onclick = async () => {
   try {
     reader ??= new ZXingBrowser.BrowserMultiFormatReader();
     $("video").style.display = "block"; $("stopBtn").classList.remove("hidden"); $("scanMsg").textContent = "Point at the barcode…";
-    controls = await reader.decodeFromConstraints({ video:{ facingMode:"environment" } }, $("video"), (res) => {
-      if (res) { stopScan(); onCode(res.getText()); }
-    });
-  } catch (e) { $("scanMsg").textContent = "Camera unavailable (needs HTTPS and camera permission): " + e.message; stopScan(); }
+    controls = await reader.decodeFromConstraints({ video:{ facingMode:"environment" } }, $("video"), res => { if (res) { stopScan(); onCode(res.getText()); } });
+  } catch (e) { $("scanMsg").textContent = "Camera unavailable (needs HTTPS and camera permission). Search by name instead."; stopScan(); }
 };
 function stopScan() { controls?.stop(); controls = null; $("video").style.display = "none"; $("stopBtn").classList.add("hidden"); }
 $("stopBtn").onclick = stopScan;
 
-async function onCode(upc) {
-  upc = nz(upc); lastUpc = upc; navigator.vibrate?.(60);
-  let key = upcMap[upc], seededMl = null;
-  if (!key && SEED[upc]) [key, seededMl] = SEED[upc];
-  if (!key && cfg.sbUrl) {
-    const rows = await sb(`barcodes?upc=eq.${encodeURIComponent(upc)}&select=products(key)`).catch(() => null);
-    key = rows?.[0]?.products?.key;
-    if (key) { upcMap[upc] = key; store.set("upcMap", upcMap); }
-  }
+function onCode(code) {
+  const upc = nz(code); lastUpc = upc; navigator.vibrate?.(60);
+  let key = upcMap[upc], ml = null;
+  if (!key && SEED[upc]) [key, ml] = SEED[upc];
   const p = key && CATALOG.find(c => c.key === key);
-  if (p) { $("linkBox").classList.add("hidden"); $("scanMsg").textContent = `Scanned ${upc} ✓`; select(p);
-    if (seededMl) { if (![...$("size").options].some(o => o.value == seededMl)) $("size").add(new Option(seededMl));
-      $("size").value = String(seededMl); render(); }
-    return; }
-  $("productCard").classList.add("hidden");
-  $("scanMsg").textContent = "";
-  $("linkUpc").textContent = upc; $("linkBox").classList.remove("hidden");
-  $("searchLabel").textContent = "Search to link this barcode";
-  let guess = "";
-  try { const j = await (await fetch(`https://api.upcitemdb.com/prod/trial/lookup?upc=${upc}`)).json(); guess = j.items?.[0]?.title || ""; } catch (e) {}
-  const words = guess.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(w => w.length > 2 && !/scotch|whisky|whiskey|ml|bottle|liter/.test(w)).slice(0, 3).join(" ");
-  $("q").value = words; showHits(words ? search(words) : [], upc);
-  $("q").focus(); $("q").scrollIntoView({ block:"center" });
-}
-function saveUpc(upc, p) {
-  upcMap[upc] = p.key; store.set("upcMap", upcMap);
   $("linkBox").classList.add("hidden"); $("searchLabel").textContent = "Or search by name";
-  $("scanMsg").textContent = `Linked ✓ ${upc} → ${p.name}. ${Object.keys(upcMap).length} barcodes linked on this phone.`;
-  if (cfg.sbUrl) sb(`products?key=eq.${encodeURIComponent(p.key)}&select=id`).then(r => r?.[0] &&
-    sb("barcodes", "POST", { upc, product_id: r[0].id, source: "user" })).catch(() => {});
+  if (p) { $("scanMsg").textContent = ""; return select(p, ml); }
+  $("productCard").classList.add("hidden"); $("scanMsg").textContent = "";
+  $("linkUpc").textContent = upc; $("linkBox").classList.remove("hidden");
+  $("searchLabel").textContent = "Search to link this barcode"; $("q").focus();
 }
-
-// ---------- log + export ----------
-$("logBtn").onclick = () => {
-  const price = parseFloat($("price").value); if (!current || !(price > 0)) return alertMsg("Enter a price first");
-  const ml = parseFloat($("size").value), v = verdict(current, price, ml), st = $("store").value.trim();
-  store.set("lastStore", st);
-  const log = store.get("log", []);
-  log.push({ time:new Date().toISOString(), upc:lastUpc || "", product:current.name, key:current.key, store:st,
-             price, size_ml:ml, where:$("jur").value, fair:v.fair ? Math.round(v.fair) : "", verdict:v.label, lens:cfg.lens });
-  store.set("log", log); refreshLogCount(); alertMsg("Logged ✓");
-  if (cfg.sbUrl) sb(`products?key=eq.${encodeURIComponent(current.key)}&select=id`).then(r => r?.[0] &&
-    sb("user_prices", "POST", { product_id:r[0].id, store_name:st, price, size_ml:ml, verdict:v.label })).catch(() => {});
-};
-function alertMsg(t) { $("scanMsg").textContent = t; }
-function refreshLogCount() { $("logCount").textContent = `${store.get("log", []).length} prices logged on this phone`; }
-$("exportBtn").onclick = () => {
-  const log = store.get("log", []);
-  const links = Object.entries(upcMap).map(([upc, key]) => ({ time:"", upc, product:(CATALOG.find(c => c.key === key) || {}).name || key,
-    key, store:"(barcode link)", price:"", size_ml:"", where:"", fair:"", verdict:"", lens:"" }));
-  log.push(...links.filter(l => !log.some(r => r.upc === l.upc)));
-  if (!log.length) return alertMsg("Nothing logged yet");
-  const cols = Object.keys(log[0]), esc = v => `"${String(v).replace(/"/g, '""')}"`;
-  const csv = [cols.join(","), ...log.map(r => cols.map(c => esc(r[c] ?? "")).join(","))].join("\n");
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type:"text/csv" }));
-  a.download = `deal_log_${new Date().toISOString().slice(0,10)}.csv`; a.click();
-};
-
-// ---------- settings + Supabase ----------
-$("settingsBtn").onclick = () => $("settings").classList.toggle("hidden");
-$("lens").value = cfg.lens; $("sbUrl").value = cfg.sbUrl; $("sbKey").value = cfg.sbKey;
-$("saveSettings").onclick = () => { Object.assign(cfg, { lens:$("lens").value, sbUrl:$("sbUrl").value.trim().replace(/\/$/, ""),
-  sbKey:$("sbKey").value.trim() }); store.set("cfg", cfg);
-  $("settings").classList.add("hidden"); render(); alertMsg("Settings saved"); };
-async function sb(path, method = "GET", body) {
-  const r = await fetch(`${cfg.sbUrl}/rest/v1/${path}`, { method, body: body ? JSON.stringify(body) : undefined,
-    headers:{ apikey:cfg.sbKey, Authorization:`Bearer ${cfg.sbKey}`, "Content-Type":"application/json", Prefer:"return=minimal" } });
-  if (!r.ok) throw new Error(await r.text());
-  return method === "GET" ? r.json() : null;
-}
+function saveUpc(upc, p) { upcMap[upc] = p.key; store.set("upcMap", upcMap); $("linkBox").classList.add("hidden");
+  $("searchLabel").textContent = "Or search by name"; $("scanMsg").textContent = `Linked ✓ Next scan of this bottle is instant.`; }
 </script>
 </body>
 </html>
