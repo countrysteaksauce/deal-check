@@ -101,7 +101,7 @@
   300,
   1800
  ],
- "version": "2026-12-04",
+ "version": "2026-12-05",
  "bands": {
   "green_below": 0.85,
   "red_above": 1.1
@@ -779,5 +779,6 @@
    "Vermouth: Ros\u00e9": 34.99,
    "Vermouth: Sweet / rosso": 24.99
   }
- }
+ },
+ "quality_est_r2": 0.311
 }

@@ -87,6 +87,15 @@
   .meter .tr b { display:block; height:100%; border-radius:4px; }
   .meter span:first-child { width:44px; } .meter span:last-child { width:28px; text-align:right; color:var(--ink); }
   .bigpct { font-size:26px; font-weight:800; line-height:1; }
+  #method h2 { font-size:28px; margin:8px 0 4px; letter-spacing:-.3px; }
+  .mblock { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin:12px 0; }
+  .mblock h4 { margin:0 0 6px; font-size:17px; display:flex; gap:8px; align-items:center; }
+  .mblock h4 i { width:10px; height:10px; border-radius:3px; display:inline-block; background:var(--amber); }
+  .mblock p, .mblock li { font-size:14px; color:var(--mute); line-height:1.45; margin:4px 0; }
+  .mblock ul { padding-left:18px; margin:4px 0; } .mblock b { color:var(--ink); }
+  .srcgrid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; }
+  .srcgrid div { border:1px solid var(--line); border-radius:10px; padding:8px; font-size:12px; color:var(--mute); }
+  .srcgrid div b { display:block; font-size:13px; }
   #landing .fine { color:var(--mute); font-size:12px; text-align:center; margin-top:12px; }
   h3 { margin:16px 0 0; font-size:14px; color:var(--mute); font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
 </style>
@@ -104,6 +113,7 @@
   </div>
   <button id="startBtn">Start scanning</button>
   <button id="digestBtn" class="ghost" style="margin-top:10px">See what we found</button>
+  <a href="#" id="methodLink1" class="mute" style="text-align:center;font-size:14px;margin-top:12px">How it works</a>
   <div class="fine">Built on public state price data and thousands of enthusiast reviews.</div>
 </section>
 
@@ -114,6 +124,58 @@
   <div class="dnav" id="digestNav"></div>
   <div id="digestBody"></div>
   <button id="digestScan" style="margin-top:18px">Start scanning</button>
+</section>
+
+<section id="method" class="hidden">
+  <a href="#" id="methodBack" class="mute" style="font-size:14px">← Back</a>
+  <h2>How it works</h2>
+  <div class="mute">Plain-language version. Same rules for every bottle, every brand, every store.</div>
+
+  <div class="mblock"><h4><i></i>Where the numbers come from</h4>
+    <div class="srcgrid">
+      <div><b>State price lists</b>Virginia ABC, Pennsylvania (10 years of quarterly lists), Michigan, Iowa</div>
+      <div><b>Store shelf prices</b>Large DC-area and California retailers, used to calibrate (not shown)</div>
+      <div><b>Enthusiast reviews</b>~51,000 scored reviews from Reddit's whisky communities</div>
+      <div><b>Store ratings</b>Customer star ratings, adjusted for popularity</div>
+      <div><b>Barcodes</b>Iowa's product list, Open Food Facts, and bottles users link</div>
+      <div><b>Your taps</b>Anonymous "below / in range / above" price checks</div>
+    </div></div>
+
+  <div class="mblock" style="border-left:4px solid var(--amber)"><h4><i></i>The verdict: overpriced for what it is?</h4>
+    <p>We compare a bottle with others that are <b>alike in what's in the glass</b>: same category, age (or grade, for cognac), type, cask, strength and peat. A <b>regression model</b> learns what each feature is usually worth.</p>
+    <ul><li><b>Scotch, Irish, Japanese:</b> age and type drive price; we compare like with like.</li>
+      <li><b>Cognac:</b> grade (VS, VSOP, XO) and cru.</li>
+      <li><b>Bourbon & rye:</b> priced on brand more than specs, so we judge each bottle against its own usual price.</li>
+      <li><b>Sourced "Japanese" brands</b> (imported whisky bottled in Japan) are compared with scotch.</li></ul>
+    <p>"Pricey" means 25%+ above comparable bottles; "way overpriced" 75%+; "good value" 15%+ below.</p>
+    <p style="font-size:12px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><b>Under the hood:</b> separate hedonic regressions (log price on features) for scotch, cognac, Irish, Japanese, bourbon and vermouth, with brand effects kept out of the "for what it is" comparison. A machine-learning model (random forest plus a text model on the bottle name) estimates fair price where we have no local prices and flags prices that look wrong. Every model is tested on bottles it hasn't seen.</p></div>
+
+  <div class="mblock"><h4><i style="background:var(--green)"></i>The good-price range</h4>
+    <p>Built from what the bottle typically sells for nearby, adjusted for <b>bottle size</b> (bigger is cheaper per drink) and <b>your area</b>. Below the range is a deal; above it, you're overpaying. Allocated bottles get a wider range around list price. Prices are before tax.</p></div>
+
+  <div class="mblock"><h4><i style="background:var(--green)"></i>Price vs. quality</h4>
+    <p>Quality blends enthusiast scores (each reviewer measured against their own habits) with store ratings (discounted for fame, since popular bottles get rated up). Bottles with no ratings get an <b>estimated</b> quality from the brand's other bottles, age, proof and price, shown as a hollow dot and never used in recommendations.</p>
+    <p style="font-size:12px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><b>Under the hood:</b> reviewer-normalized z-scores, shrunk toward the average for bottles with few reviews; estimated quality from a random-forest model trained on rated bottles.</p></div>
+
+  <div class="mblock"><h4><i style="background:var(--red)"></i>Hype, price creep, cooling</h4>
+    <ul><li><b>Hype:</b> scarce, allocated bottles whose price runs well ahead of inflation.</li>
+      <li><b>Price creep:</b> widely available bottles the producer keeps repricing upward.</li>
+      <li><b>Cooling:</b> already cut from its peak, or stores carrying it are multiplying. Usually a good time to buy.</li></ul>
+    <p>Based on Pennsylvania's 10-year price history against a basket of 364 bottles listed every quarter. Backtested on 5,600 bottle-quarters: we only claim what held up (hot bottles get price cuts about twice as often).</p></div>
+
+  <div class="mblock" style="border-left:4px solid var(--green)"><h4><i style="background:var(--green)"></i>What we never do</h4>
+    <ul><li>No ads, sponsored picks or paid placement. No brand or store can pay to change a verdict.</li>
+      <li>No affiliate links: we earn nothing when you buy.</li>
+      <li>No account, no email. Price taps are anonymous; location is rounded to about 1 km and only used if you tap 📍.</li></ul></div>
+
+  <div class="mblock"><h4><i style="background:#8a7b6d"></i>Limits</h4>
+    <ul><li>Models explain most, not all, of price. Rare, single-cask and very old bottles are hardest.</li>
+      <li>Ratings aren't blind tastings, and estimated quality is a rough guide.</li>
+      <li>Prices move; we refresh quarterly. Your taps keep ranges current between refreshes.</li>
+      <li>Information only, not advice. We don't sell alcohol.</li></ul></div>
+
+  <div class="mute" style="font-size:12px;margin:10px 0 4px">Data credits: Iowa Alcoholic Beverages Division (CC BY 4.0), Pennsylvania Liquor Control Board, Michigan Liquor Control Commission, Virginia ABC, Open Food Facts (ODbL), Reddit Whisk(e)y Network Review Archive.</div>
+  <button id="methodScan" style="margin-top:12px">Start scanning</button>
 </section>
 
 <div id="app" class="hidden">
@@ -179,7 +241,7 @@
   </div>
 </div>
 
-<div class="mute" style="text-align:center;font-size:11px;margin-top:14px;line-height:1.5"><b>Independent.</b> No store or brand pays us, and none ever will. Verdicts are the same no matter who's selling.<br>Prices before tax, adjusted to your area. Taps are anonymous. Data: Iowa ABD (CC BY 4.0), Open Food Facts (ODbL), Michigan LCC, Pennsylvania LCB, Virginia ABC. Not advice. · <a href="#" id="exportBtn" style="color:inherit">Copy my scans</a></div>
+<div class="mute" style="text-align:center;font-size:11px;margin-top:14px;line-height:1.5"><b>Independent.</b> No store or brand pays us, and none ever will. Verdicts are the same no matter who's selling.<br>Prices before tax, adjusted to your area. Taps are anonymous. Data: Iowa ABD (CC BY 4.0), Open Food Facts (ODbL), Michigan LCC, Pennsylvania LCB, Virginia ABC. Not advice. · <a href="#" id="methodLink2" style="color:inherit">How it works</a> · <a href="#" id="exportBtn" style="color:inherit">Copy my scans</a></div>
 
 </div><!-- /app -->
 
@@ -189,7 +251,7 @@
 // show any script error on screen (phones have no console); tap to dismiss
 window.addEventListener("error", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + e.message + " (line " + e.lineno + ")"; b.classList.remove("hidden"); b.onclick = () => b.classList.add("hidden"); });
 window.addEventListener("unhandledrejection", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + (e.reason && e.reason.message || e.reason); b.classList.remove("hidden"); });
-const BUILD = "2026-12-04b";      // bump on every deploy so phones fetch fresh data instead of cached copies
+const BUILD = "2026-12-05a";      // bump on every deploy so phones fetch fresh data instead of cached copies
 const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } },
                 set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
@@ -262,14 +324,14 @@ function altTable(p, k, cols) {
   if (!(p.alts || []).length) return "";
   const rf = (MODEL.regions[REGION] || MODEL.regions.dc).factor;
   const dot = lab => cols && QCOL[lab] ? `<span class="dot" style="background:${cols[QCOL[lab]]}"></span>` : "";
-  const q = v => v == null ? "–" : `${Math.round(v * 100)}`;
-  const me = p.quad ? [{ key: p.key, name: p.name, age: p.age, typical: p.shelf?.typical, q: p.quad.q, label: p.quad.label, me: true }] : [];
+  const q = (v, e) => v == null ? "–" : `${e ? "~" : ""}${Math.round(v * 100)}`;
+  const me = p.quad ? [{ key: p.key, name: p.name, age: p.age, typical: p.shelf?.typical, q: p.quad.q, label: p.quad.label, me: true, est: p.quad.est }] : [];
   const rows = me.concat(p.alts).map((a, i) => `<tr class="${a.me ? "me" : "alt"}" data-key="${a.key}">
       <td>${a.me ? "This" : i + (me.length ? 0 : 1)}</td><td>${shortName(a.name)}</td><td class="n">${a.age ? a.age : "–"}</td>
-      <td class="n">${a.typical ? fmt(a.typical * k * rf) : "–"}</td><td class="n">${q(a.q)}</td><td style="white-space:nowrap">${dot(a.label)}${SHORT[a.label] || a.label || "–"}</td></tr>`).join("");
+      <td class="n">${a.typical ? fmt(a.typical * k * rf) : "–"}</td><td class="n">${q(a.q, a.est)}</td><td style="white-space:nowrap">${dot(a.label)}${SHORT[a.label] || a.label || "–"}</td></tr>`).join("");
   return `<div style="margin-top:12px;font-size:14px;font-weight:600">Similar bottles to consider</div>
     <table class="alts"><thead><tr><th>#</th><th>Bottle</th><th class="n">Age</th><th class="n">Price</th><th class="n">Quality</th><th>Call</th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="mute" style="font-size:11px;margin-top:4px">Quality: 100 = best rated. Tap to open.</div>`;
+    <div class="mute" style="font-size:11px;margin-top:4px">Quality: 100 = best rated; ~ = estimated. Tap to open.</div>`;
 }
 
 function render() {
@@ -318,9 +380,10 @@ function render() {
       ${(p.alts || []).map((a, i) => { const ax = px(a.p), ay = py(a.q);
           return `<g><circle cx="${ax}" cy="${ay}" r="5" fill="none" stroke="#e8dccf" stroke-width="1.5"/>
                   <text x="${ax}" y="${ay + 3.5}" font-size="8" fill="#e8dccf" text-anchor="middle">${i + 1}</text></g>`; }).join("")}
-      <circle cx="${x}" cy="${y}" r="7" fill="${cols[qd.color]}" stroke="#fff" stroke-width="2"/></svg>
+      ${qd.est ? `<circle cx="${x}" cy="${y}" r="7" fill="#15110f" stroke="${cols[qd.color]}" stroke-width="3" stroke-dasharray="3 2"/>`
+               : `<circle cx="${x}" cy="${y}" r="7" fill="${cols[qd.color]}" stroke="#fff" stroke-width="2"/>`}</svg>
       <span class="badge" style="background:${cols[qd.color]};color:${qd.color === "amber" ? "#1a120a" : "#fff"}">${qd.label}</span>
-      <div class="mute" style="margin-top:6px">Pricier than ${Math.round(qd.p * 100)}%, better-rated than ${Math.round(qd.q * 100)}% of ${qd.n_group} ${qd.group.toLowerCase()} bottles.</div>
+      <div class="mute" style="margin-top:6px">Pricier than ${Math.round(qd.p * 100)}%, ${qd.est ? "likely better than" : "better-rated than"} ${Math.round(qd.q * 100)}% of ${qd.n_group} ${qd.group.toLowerCase()} bottles.${qd.est ? " <b>Estimated quality</b> (no ratings yet; based on the brand's other bottles, age, proof and price)." : ""}</div>
       ${altTable(p, k, cols)}`;
     document.querySelectorAll(".alt").forEach(el => el.onclick = () => { const o = CATALOG.find(c => c.key === el.dataset.key); if (o) { lastUpc = null; select(o); } });
   } else {
@@ -448,7 +511,7 @@ $("wrongBtn").onclick = () => { if (lastUpc) { delete upcMap[lastUpc]; store.set
   if (lastUpc) { $("linkUpc").textContent = lastUpc; $("linkBox").classList.remove("hidden"); } };
 
 // ---------- views: landing (first visit), digest, app ----------
-function show(view) { ["landing", "digest", "app"].forEach(v => $(v).classList.toggle("hidden", v !== view)); window.scrollTo(0, 0); }
+function show(view) { ["landing", "digest", "app", "method"].forEach(v => $(v).classList.toggle("hidden", v !== view)); window.scrollTo(0, 0); }
 show(store.get("seenLanding", false) ? "app" : "landing");
 $("startBtn").onclick = $("digestScan").onclick = () => { store.set("seenLanding", true); show("app"); };
 $("aboutLink").onclick = e => { e.preventDefault(); show("landing"); };
@@ -488,6 +551,11 @@ async function openDigest(from) {
 $("digestBtn").onclick = () => openDigest("landing");
 $("digestLink").onclick = e => { e.preventDefault(); openDigest("app"); };
 $("digestBack").onclick = e => { e.preventDefault(); show(digestFrom); };
+let methodFrom = "app";
+const openMethod = from => e => { e.preventDefault(); methodFrom = from; show("method"); };
+$("methodLink1").onclick = openMethod("landing"); $("methodLink2").onclick = openMethod("app");
+$("methodBack").onclick = e => { e.preventDefault(); show(methodFrom); };
+$("methodScan").onclick = () => { store.set("seenLanding", true); show("app"); };
 
 // ---------- export (until scans sync to the server): links, missed barcodes, price taps ----------
 $("exportBtn").onclick = async e => { e.preventDefault();
