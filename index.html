@@ -133,11 +133,11 @@
 
   <div class="mblock"><h4><i></i>Where the numbers come from</h4>
     <div class="srcgrid">
-      <div><b>State price lists</b>Virginia ABC, Pennsylvania (10 years of quarterly lists), Michigan, Iowa</div>
+      <div><b>State price lists</b>Virginia ABC, Pennsylvania (10 years), North Carolina, Michigan, Iowa, Montgomery County MD</div>
       <div><b>Store shelf prices</b>Large DC-area and California retailers, used to calibrate (not shown)</div>
       <div><b>Enthusiast reviews</b>~51,000 scored reviews from Reddit's whisky communities</div>
       <div><b>Store ratings</b>Customer star ratings, adjusted for popularity</div>
-      <div><b>Barcodes</b>Iowa's product list, Open Food Facts, and bottles users link</div>
+      <div><b>Barcodes</b>Iowa and North Carolina product lists, Open Food Facts, and bottles users link</div>
       <div><b>Your taps</b>Anonymous "below / in range / above" price checks</div>
     </div></div>
 
@@ -171,10 +171,11 @@
   <div class="mblock"><h4><i style="background:#8a7b6d"></i>Limits</h4>
     <ul><li>Models explain most, not all, of price. Rare, single-cask and very old bottles are hardest.</li>
       <li>Ratings aren't blind tastings, and estimated quality is a rough guide.</li>
+      <li>Bottles with one price source and no ratings say <b>Limited data</b>: you get a price range, not a strong verdict, and we never suggest them.</li>
       <li>Prices move; we refresh quarterly. Your taps keep ranges current between refreshes.</li>
       <li>Information only, not advice. We don't sell alcohol.</li></ul></div>
 
-  <div class="mute" style="font-size:12px;margin:10px 0 4px">Data credits: Iowa Alcoholic Beverages Division (CC BY 4.0), Pennsylvania Liquor Control Board, Michigan Liquor Control Commission, Virginia ABC, Open Food Facts (ODbL), Reddit Whisk(e)y Network Review Archive.</div>
+  <div class="mute" style="font-size:12px;margin:10px 0 4px">Data credits: Iowa Alcoholic Beverages Division (CC BY 4.0), Pennsylvania Liquor Control Board, North Carolina ABC Commission, Montgomery County (MD) Alcohol Beverage Services, Michigan Liquor Control Commission, Virginia ABC, Open Food Facts (ODbL), Reddit Whisk(e)y Network Review Archive.</div>
   <button id="methodScan" style="margin-top:12px">Start scanning</button>
 </section>
 
@@ -241,7 +242,7 @@
   </div>
 </div>
 
-<div class="mute" style="text-align:center;font-size:11px;margin-top:14px;line-height:1.5"><b>Independent.</b> No store or brand pays us, and none ever will. Verdicts are the same no matter who's selling.<br>Prices before tax, adjusted to your area. Taps are anonymous. Data: Iowa ABD (CC BY 4.0), Open Food Facts (ODbL), Michigan LCC, Pennsylvania LCB, Virginia ABC. Not advice. · <a href="#" id="methodLink2" style="color:inherit">How it works</a> · <a href="#" id="exportBtn" style="color:inherit">Copy my scans</a></div>
+<div class="mute" style="text-align:center;font-size:11px;margin-top:14px;line-height:1.5"><b>Independent.</b> No store or brand pays us, and none ever will. Verdicts are the same no matter who's selling.<br>Prices before tax, adjusted to your area. Taps are anonymous. Data: Iowa ABD (CC BY 4.0), Open Food Facts (ODbL), Michigan LCC, North Carolina ABC Commission, Montgomery County MD ABS, Pennsylvania LCB, Virginia ABC. Not advice. · <a href="#" id="methodLink2" style="color:inherit">How it works</a> · <a href="#" id="exportBtn" style="color:inherit">Copy my scans</a></div>
 
 </div><!-- /app -->
 
@@ -251,7 +252,7 @@
 // show any script error on screen (phones have no console); tap to dismiss
 window.addEventListener("error", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + e.message + " (line " + e.lineno + ")"; b.classList.remove("hidden"); b.onclick = () => b.classList.add("hidden"); });
 window.addEventListener("unhandledrejection", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + (e.reason && e.reason.message || e.reason); b.classList.remove("hidden"); });
-const BUILD = "2026-12-05c";      // bump on every deploy so phones fetch fresh data instead of cached copies
+const BUILD = "2026-12-05g";      // bump on every deploy so phones fetch fresh data instead of cached copies
 const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } },
                 set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
@@ -309,11 +310,15 @@ function select(p, ml) {
   $("size").value = s; render();
   $("productCard").scrollIntoView({ behavior:"smooth", block:"start" });
 }
-function renderStyle(pr) {
+// Confidence: low = one price source and no ratings (softened verdict, wider bands); medium = one of the two.
+const LOWC = p => p.confidence === "low";
+const CBADGE = p => LOWC(p) ? ' <span class="badge b-grey" style="font-size:12px;padding:4px 10px;opacity:.8">Limited data</span>' : "";
+const CNOTE = p => p.confidence === "medium" ? " Based on limited data." : LOWC(p) ? " One price source, no ratings yet: treat as a rough guide." : "";
+function renderStyle(pr, p) {
   const k = Math.pow(+$("size").value / 750, 1 + MODEL.size_elasticity);
-    const cls = pr.pct > 25 ? "b-red" : pr.pct < -15 ? "b-green" : "b-grey";
-    $("peer").innerHTML = `<span class="badge ${cls}">${pr.label}</span>
-      <div class="mute" style="margin-top:6px">${Math.abs(pr.pct)}% ${pr.pct >= 0 ? "above" : "below"} typical ${pr.family === "Vermouth" ? pr.style.toLowerCase() + " vermouth" : pr.style.toLowerCase()} (~${fmt(pr.style_median * k)}).${pr.family === "Vermouth" || pr.style === "Aperitif wine" ? " Fades weeks after opening: 375 ml often wins." : ""}</div>`;
+    const cls = LOWC(p) ? (pr.pct > 25 ? "b-amber" : "b-grey") : pr.pct > 25 ? "b-red" : pr.pct < -15 ? "b-green" : "b-grey";
+    $("peer").innerHTML = `<span class="badge ${cls}">${pr.label}</span>${CBADGE(p)}
+      <div class="mute" style="margin-top:6px">${Math.abs(pr.pct)}% ${pr.pct >= 0 ? "above" : "below"} typical ${pr.family === "Vermouth" ? pr.style.toLowerCase() + " vermouth" : pr.style.toLowerCase()} (~${fmt(pr.style_median * k)}).${pr.family === "Vermouth" || pr.style === "Aperitif wine" ? " Fades weeks after opening: 375 ml often wins." : ""}${CNOTE(p)}</div>`;
 }
 // Similar bottles as a compact table: this bottle first, then the alternatives (tap a row to open it).
 const SHORT = { "Sweet spot: buy": "Buy", "Worth it if you want the best": "Splurge", "Everyday / mixing bottle": "Mixing", "Skip: paying for the label": "Skip" };
@@ -342,18 +347,18 @@ function render() {
   // 1. vs similar bottles
   const pr = p.peer;
   if (pr && pr.kind === "style") {
-    renderStyle(pr);
+    renderStyle(pr, p);
   } else if (pr && pr.pct != null) {
-    const cls = pr.pct > 25 ? "b-red" : pr.pct < -15 ? "b-green" : "b-grey";
+    const cls = LOWC(p) ? (pr.pct > 25 ? "b-amber" : "b-grey") : pr.pct > 25 ? "b-red" : pr.pct < -15 ? "b-green" : "b-grey";
     const whisky = ["Scotch", "Irish", "Japanese"].includes(p.family);
     const what = pr.what ? pr.what.replace(/ of the same age \((\d+) yr\)/, " ($1 yr)").replace(/ \(most whisky.*\)/, " (it's imported whisky)")
       : p.us ? `similar ${p.family.toLowerCase()}`
       : whisky ? `${p.age}-yr ${p.x?.blend || /blend/i.test(p.type || "") ? "blends" : "single malts"}` : `similar ${p.family.toLowerCase()}`;
-    $("peer").innerHTML = `<span class="badge ${cls}">${pr.label}</span>
-      <div class="mute" style="margin-top:6px">${Math.abs(pr.pct)}% ${pr.pct >= 0 ? "above" : "below"} ${what} (~${fmt(pr.similar_p750 * k)}).${pr.vs_scotch ? ` ${pr.vs_scotch.toFixed(1)}× same-age scotch.` : ""}${pr.cult ? " Cult distillery: hype pricing." : ""}</div>`;
+    $("peer").innerHTML = `<span class="badge ${cls}">${pr.label}</span>${CBADGE(p)}
+      <div class="mute" style="margin-top:6px">${Math.abs(pr.pct)}% ${pr.pct >= 0 ? "above" : "below"} ${what} (~${fmt(pr.similar_p750 * k)}).${pr.vs_scotch ? ` ${pr.vs_scotch.toFixed(1)}× same-age scotch.` : ""}${pr.cult ? " Cult distillery: hype pricing." : ""}${CNOTE(p)}</div>`;
   } else if (pr && pr.kind === "tier") {
-    $("peer").innerHTML = `<span class="badge b-grey">${pr.label}</span>
-      <div class="mute" style="margin-top:6px">Bourbon prices on brand. Usual price ~${fmt(pr.p750 * k)}.</div>`;
+    $("peer").innerHTML = `<span class="badge b-grey">${pr.label}</span>${CBADGE(p)}
+      <div class="mute" style="margin-top:6px">Bourbon prices on brand. Usual price ~${fmt(pr.p750 * k)}.${CNOTE(p)}</div>`;
   } else if (pr) {
     const t = p.trend;
     const tline = !t ? "Allocated. Don't pay peak."
@@ -362,7 +367,7 @@ function render() {
       : `Steady supply (Iowa stores ${t.stores_2023}→${t.stores_2025}).`;
     $("peer").innerHTML = `<span class="badge b-amber">${pr.label}</span><div class="mute" style="margin-top:6px">${tline}</div>`;
   } else {
-    $("peer").innerHTML = `<div class="mute" style="margin-top:6px">No comparison yet.</div>`;
+    $("peer").innerHTML = `${CBADGE(p)}<div class="mute" style="margin-top:6px">No comparison yet.</div>`;
   }
 
   // 1b. price vs quality 2x2
@@ -429,12 +434,13 @@ function render() {
                 : `Cut ${-hy.off_peak_pct}% from peak; second cuts are rare. Good time to buy.`],
       creep: ["b-amber", "Price creep", `+${hy.hype_pct}% over inflation since ${hy.since}. Not scarce: the producer keeps raising it. Check the alternatives.`],
       none: ["b-grey", "No hype", `Tracks inflation since ${hy.since}.`] }[hy.phase];
-    const sale = hy && hy.sale_qtrs >= 2 ? ` Often on sale (${hy.sale_qtrs} of 4 qtrs): wait.` : "";
+    const sale = (hy && hy.sale_qtrs >= 2 ? ` Often on sale (${hy.sale_qtrs} of 4 qtrs): wait.` : "")
+      + (hy && hy.nc_confirms && hy.phase !== "none" ? " Same pattern in North Carolina." : "");
     const note = HY ? `<div style="margin-top:8px"><span class="badge ${HY[0]}">${HY[1]}</span><div class="mute" style="margin-top:6px">${HY[2]}${sale}</div></div>` : "";
     $("hist").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:6px" role="img" aria-label="Price history">
         <path d="${path}" fill="none" stroke="var(--amber)" stroke-width="2"/>
         <g font-size="10" fill="#cfc4b8"><text x="8" y="${H-2}">${x0}</text><text x="${W-8}" y="${H-2}" text-anchor="end">${x1}</text></g></svg>
-      <div class="mute">${word} since ${ph.from_year}: ${fmt(ph.first * k)} → ${fmt(ph.now * k)}${ph.peak > ph.now * 1.05 ? ` (peak ${fmt(ph.peak * k)})` : ""} · PA state stores.</div>${note}`;
+      <div class="mute">${word} since ${ph.from_year}: ${fmt(ph.first * k)} → ${fmt(ph.now * k)}${ph.peak > ph.now * 1.05 ? ` (peak ${fmt(ph.peak * k)})` : ""} · ${ph.state === "NC" ? "NC" : "PA"} state stores.</div>${note}`;
   }
 
   const R = MODEL.regions[REGION] || MODEL.regions.dc, rk = k * R.factor;
@@ -445,17 +451,17 @@ function render() {
   // local line: state-store price where the state sets it, tax, calibration caveat
   const st = R.control && p.ref_p750?.[R.control], mi = R.ref && p.ref_p750?.[R.ref];
   const loc = [];
-  if (st) loc.push(`State store price: ${fmt(st * k)}.`);
+  if (st) loc.push(`${REGION === "moco" ? "County" : "State"} store price: ${fmt(st * k)}.`);
   if (mi) loc.push(`Michigan minimum: ${fmt(mi * k)}.`);
   if (R.uncalibrated) loc.push("Not calibrated here yet: your taps help.");
   if (R.tax) loc.push(`~${fmt(s.typical * rk * (1 + R.tax))} with tax.`);
   $("local").textContent = loc.join(" ");
   $("bands").innerHTML = `<div class="bands">
-      <div class="band g"><span>${s.allocated ? "Grab it" : "Deal"}</span><b>under ${fmt(lo)}</b></div>
-      <div class="band y"><span>Fair</span><b>${fmt(lo)}–${fmt(hi)}</b></div>
-      <div class="band r"><span>${s.allocated ? "Hype price" : "Overpriced"}</span><b>over ${fmt(hi)}</b></div></div>`;
+      <div class="band g"><span>${s.allocated ? "Grab it" : LOWC(p) ? "Low" : "Deal"}</span><b>under ${fmt(lo)}</b></div>
+      <div class="band y"><span>${LOWC(p) ? "Typical" : "Fair"}</span><b>${fmt(lo)}–${fmt(hi)}</b></div>
+      <div class="band r"><span>${s.allocated ? "Hype price" : LOWC(p) ? "High" : "Overpriced"}</span><b>over ${fmt(hi)}</b></div></div>`;
   const src = s.basis === "model estimate" ? "model estimate" : p.us ? "state list price" : `${s.sources} local price${s.sources > 1 ? "s" : ""}`;
-  $("basis").textContent = `Typical ~${fmt(s.typical * rk)} · ${src}.` + (s.allocated ? " Allocated: near list is a find." : "");
+  $("basis").textContent = (LOWC(p) ? `Seen at about ${fmt(s.typical * rk)} · ${src}. Limited data.` : `Typical ~${fmt(s.typical * rk)} · ${src}.`) + (s.allocated ? " Allocated: near list is a find." : "");
 }
 $("size").addEventListener("change", render);
 

@@ -19,6 +19,30 @@
     -76.91
    ]
   },
+  "moco": {
+   "label": "Montgomery County MD (county stores)",
+   "factor": 0.92,
+   "tax": 0.09,
+   "control": "moco",
+   "box": [
+    38.93,
+    -77.53,
+    39.36,
+    -76.88
+   ]
+  },
+  "nc": {
+   "label": "North Carolina ABC",
+   "factor": 1.0,
+   "tax": 0.0,
+   "control": "nc",
+   "box": [
+    33.84,
+    -84.32,
+    36.59,
+    -75.46
+   ]
+  },
   "va": {
    "label": "Virginia ABC",
    "factor": 1.0,
@@ -808,5 +832,5 @@
    "Vermouth: Sweet / rosso": 24.99
   }
  },
- "quality_est_r2": 0.311
+ "quality_est_r2": 0.309
 }
