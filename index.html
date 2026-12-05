@@ -42,7 +42,13 @@
   .crow .bar i { position:absolute; top:0; height:10px; border-radius:3px; }
   .crow .val { flex:0 0 58px; text-align:right; font-variant-numeric:tabular-nums; }
   .row { display:flex; gap:8px; } .row > * { flex:1; }
-  .pledge { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:-4px 0 12px; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .topbar h1 { margin:14px 0 10px; }
+  .tabs { display:flex; gap:6px; }
+  .tabs a { font-size:14px; font-weight:600; color:var(--ink); text-decoration:none; padding:8px 12px; border-radius:999px;
+            border:1px solid var(--amber); background:#2a1f12; }
+  .tabs a#aboutLink { border-color:var(--line); background:transparent; font-weight:500; }
+  .pledge { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:6px 0 12px; }
   .pledge span { font-size:11px; padding:4px 9px; border-radius:999px; border:1px solid var(--line); color:var(--mute); }
   .pledge span b { color:var(--green); margin-right:3px; }
   /* landing */
@@ -111,7 +117,8 @@
 </section>
 
 <div id="app" class="hidden">
-<h1>Spirits Deal Check <span style="float:right;font-size:13px;font-weight:500;margin-top:4px"><a href="#" id="digestLink" style="color:var(--mute)">Digest</a> · <a href="#" id="aboutLink" style="color:var(--mute)">About</a></span></h1>
+<div class="topbar"><h1>Spirits Deal Check</h1>
+  <div class="tabs"><a href="#" id="digestLink">What we found</a><a href="#" id="aboutLink">About</a></div></div>
 <div class="pledge"><span><b>✕</b>No ads</span><span><b>✕</b>No sponsored picks</span><span><b>✕</b>No paid placement</span><span><b>✕</b>No account</span></div>
 
 <div class="card">
@@ -177,7 +184,12 @@
 </div><!-- /app -->
 
 <script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
+<div id="errBar" class="hidden" style="position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a1f17;color:#fff;font-size:12px;padding:8px 10px;border-radius:10px"></div>
 <script>
+// show any script error on screen (phones have no console); tap to dismiss
+window.addEventListener("error", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + e.message + " (line " + e.lineno + ")"; b.classList.remove("hidden"); b.onclick = () => b.classList.add("hidden"); });
+window.addEventListener("unhandledrejection", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + (e.reason && e.reason.message || e.reason); b.classList.remove("hidden"); });
+const BUILD = "2026-12-04b";      // bump on every deploy so phones fetch fresh data instead of cached copies
 const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } },
                 set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
@@ -188,7 +200,7 @@ const nz = c => String(c).replace(/^0+/, "");
 const fmt = n => "$" + Math.round(n).toLocaleString();
 const sizeName = ml => ml >= 1000 ? (ml / 1000) + " L" : ml + " ml";
 
-Promise.all([fetch("model.json").then(r=>r.json()), fetch("catalog.json").then(r=>r.json())])
+Promise.all([fetch("model.json?v=" + BUILD).then(r=>r.json()), fetch("catalog.json?v=" + BUILD).then(r=>r.json())])
   .then(([m, c]) => { MODEL = m; CATALOG = c;
     AKA = {};
     CATALOG.forEach(p => { p._simple = simple(p.name); p._s = (p.name + " " + (p.brand||"") + " " + (p.aka_names || []).join(" ")).toLowerCase();
@@ -443,7 +455,7 @@ $("aboutLink").onclick = e => { e.preventDefault(); show("landing"); };
 let DIGEST = null, digestFrom = "app";
 async function openDigest(from) {
   digestFrom = from; show("digest");
-  if (!DIGEST) try { DIGEST = await (await fetch("digest.json")).json(); } catch (e) { $("digestBody").textContent = "Couldn't load the digest."; return; }
+  if (!DIGEST) try { DIGEST = await (await fetch("digest.json?v=" + BUILD)).json(); } catch (e) { $("digestBody").textContent = "Couldn't load the digest."; return; }
   $("digestDate").textContent = "Updated " + DIGEST.updated + " · swipe the rows, tap a bottle to open it";
   const rf = (MODEL?.regions?.[REGION] || { factor: 1 }).factor;
   const TONE = { green: "var(--green)", red: "var(--red)", amber: "var(--amber)" };
@@ -451,7 +463,7 @@ async function openDigest(from) {
   const spark = (h, col) => { if (!h || h.length < 2) return ""; const W = 160, H = 40, lo = Math.min(...h) * .97, hi = Math.max(...h) * 1.03;
     const pts = h.map((v, i) => `${(i / (h.length - 1) * (W - 4) + 2).toFixed(1)},${(H - 3 - (v - lo) / ((hi - lo) || 1) * (H - 6)).toFixed(1)}`);
     return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:40px"><polyline points="${pts.join(" ")}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>
-      <circle cx="${pts.at(-1).split(",")[0]}" cy="${pts.at(-1).split(",")[1]}" r="3.5" fill="${col}"/></svg>`; };
+      <circle cx="${pts[pts.length - 1].split(",")[0]}" cy="${pts[pts.length - 1].split(",")[1]}" r="3.5" fill="${col}"/></svg>`; };
   const viz = (s, r) => {
     const col = TONE[s.tone];
     if (s.kind === "qp" && r.q != null) return meter("Quality", r.q, "var(--green)") + meter("Price", r.p, "#8a7b6d");
@@ -489,7 +501,7 @@ $("exportBtn").onclick = async e => { e.preventDefault();
 // ---------- barcode ----------
 $("scanBtn").onclick = async () => {
   try {
-    reader ??= new ZXingBrowser.BrowserMultiFormatReader();
+    if (!reader) reader = new ZXingBrowser.BrowserMultiFormatReader();
     $("video").style.display = "block"; $("stopBtn").classList.remove("hidden"); $("scanMsg").textContent = "Point at the barcode…";
     controls = await reader.decodeFromConstraints({ video:{ facingMode:"environment" } }, $("video"), res => { if (res) { stopScan(); onCode(res.getText()); } });
   } catch (e) { $("scanMsg").textContent = "No camera access. Search by name."; stopScan(); }
