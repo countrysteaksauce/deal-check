@@ -104,7 +104,7 @@
 <section id="landing" class="hidden">
   <div class="eyebrow">Spirits Deal Check</div>
   <h2>Is this bottle worth the price?</h2>
-  <p class="sub">Scan a whiskey, bourbon or cognac in the store. See if it's fairly priced for what's in the bottle, what a good price is, and better buys nearby on the shelf.</p>
+  <p class="sub">Scan a whisky, bourbon or cognac in the store. See if it's fairly priced for what's in the bottle, what a good price is, and better buys nearby on the shelf.</p>
   <div class="tiles">
     <div class="tile"><b>No ads</b><span>Nothing to scroll past. Ever.</span></div>
     <div class="tile"><b>No sponsored picks</b><span>No brand pays to be recommended.</span></div>
@@ -148,7 +148,7 @@
       <li><b>Bourbon & rye:</b> priced on brand more than specs, so we judge each bottle against its own usual price.</li>
       <li><b>Sourced "Japanese" brands</b> (imported whisky bottled in Japan) are compared with scotch.</li></ul>
     <p>"Pricey" means 25%+ above comparable bottles; "way overpriced" 75%+; "good value" 15%+ below.</p>
-    <p style="font-size:12px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><b>Under the hood:</b> separate hedonic regressions (log price on features) for scotch, cognac, Irish, Japanese, bourbon and vermouth, with brand effects kept out of the "for what it is" comparison. A machine-learning model (random forest plus a text model on the bottle name) estimates fair price where we have no local prices and flags prices that look wrong. Every model is tested on bottles it hasn't seen.</p></div>
+    <p style="font-size:12px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><b>Under the hood:</b> separate hedonic regressions (log price on features) for scotch, cognac, Irish, Japanese, bourbon and Canadian (one model, with a Canada term), and vermouth, with brand effects kept out of the "for what it is" comparison. A machine-learning model (random forest plus a text model on the bottle name) estimates fair price where we have no local prices and flags prices that look wrong. Every model is tested on bottles it hasn't seen.</p></div>
 
   <div class="mblock"><h4><i style="background:var(--green)"></i>The good-price range</h4>
     <p>Built from what the bottle typically sells for nearby, adjusted for <b>bottle size</b> (bigger is cheaper per drink) and <b>your area</b>. Below the range is a deal; above it, you're overpaying. Allocated bottles get a wider range around list price. Prices are before tax.</p></div>
@@ -252,7 +252,7 @@
 // show any script error on screen (phones have no console); tap to dismiss
 window.addEventListener("error", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + e.message + " (line " + e.lineno + ")"; b.classList.remove("hidden"); b.onclick = () => b.classList.add("hidden"); });
 window.addEventListener("unhandledrejection", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + (e.reason && e.reason.message || e.reason); b.classList.remove("hidden"); });
-const BUILD = "2026-12-05g";      // bump on every deploy so phones fetch fresh data instead of cached copies
+const BUILD = "2026-12-05h";      // bump on every deploy so phones fetch fresh data instead of cached copies
 const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } },
                 set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
@@ -287,7 +287,7 @@ function search(q) {
   return out;
 }
 function showHits(list, linkUpc) {
-  $("hits").innerHTML = list.length ? "" : '<div class="mute" style="margin-top:8px">No matches. Covers scotch, Irish, Japanese, bourbon, rye, cognac, brandy, vermouth, amaro and aperitivo.</div>';
+  $("hits").innerHTML = list.length ? "" : '<div class="mute" style="margin-top:8px">No matches. Covers scotch, Irish, Japanese, bourbon, rye, Canadian, cognac, brandy, vermouth, amaro and aperitivo.</div>';
   list.forEach(p => {
     const d = document.createElement("div"); d.className = "hit";
     d.innerHTML = `${p.name}<br><small>${p.family}${p.age ? " · " + p.age + " yr" : ""}</small>`;
@@ -358,7 +358,7 @@ function render() {
       <div class="mute" style="margin-top:6px">${Math.abs(pr.pct)}% ${pr.pct >= 0 ? "above" : "below"} ${what} (~${fmt(pr.similar_p750 * k)}).${pr.vs_scotch ? ` ${pr.vs_scotch.toFixed(1)}× same-age scotch.` : ""}${pr.cult ? " Cult distillery: hype pricing." : ""}${CNOTE(p)}</div>`;
   } else if (pr && pr.kind === "tier") {
     $("peer").innerHTML = `<span class="badge b-grey">${pr.label}</span>${CBADGE(p)}
-      <div class="mute" style="margin-top:6px">Bourbon prices on brand. Usual price ~${fmt(pr.p750 * k)}.${CNOTE(p)}</div>`;
+      <div class="mute" style="margin-top:6px">${p.family === "Canadian" ? "Canadian whisky" : "Bourbon"} prices on brand. Usual price ~${fmt(pr.p750 * k)}.${CNOTE(p)}</div>`;
   } else if (pr) {
     const t = p.trend;
     const tline = !t ? "Allocated. Don't pay peak."
@@ -445,7 +445,7 @@ function render() {
 
   const R = MODEL.regions[REGION] || MODEL.regions.dc, rk = k * R.factor;
   document.querySelectorAll(".taps button").forEach(b => b.classList.remove("on")); $("tapMsg").textContent = "";
-  if (!s) { $("bands").innerHTML = '<div class="mute">No price data yet.</div>'; $("basis").textContent = ""; $("local").textContent = ""; BANDS = null; return; }
+  if (!s) { $("bands").innerHTML = p.last_price ? `<div class="mute">Discontinued: last seen in ${p.last_price.state} state stores in ${p.last_price.year} at ${fmt(p.last_price.p750 * k)}. Old stock: anything near that is fair.</div>` : '<div class="mute">No price data yet.</div>'; $("basis").textContent = ""; $("local").textContent = ""; BANDS = null; return; }
   const lo = s.deal_below * rk, hi = s.over_above * rk; BANDS = { lo, hi };
   $("tLo").textContent = fmt(lo); $("tHi").textContent = fmt(hi);
   // local line: state-store price where the state sets it, tax, calibration caveat

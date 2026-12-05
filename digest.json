@@ -12,9 +12,9 @@
      "key": "us old grand dad 100 bourbon",
      "name": "Old Grand Dad 100 Bourbon",
      "price": 26.99,
-     "why": "Better-rated than 92%, pricier than only 11%",
-     "q": 0.918,
-     "p": 0.114
+     "why": "Better-rated than 92%, pricier than only 12%",
+     "q": 0.921,
+     "p": 0.115
     },
     {
      "key": "us evan williams white bottled in bond 100 proof bourbon",
@@ -22,7 +22,7 @@
      "price": 15.07,
      "why": "Better-rated than 72%, pricier than only 2%",
      "q": 0.718,
-     "p": 0.022
+     "p": 0.023
     },
     {
      "key": "us makers mark bespoke",
@@ -30,31 +30,31 @@
      "price": 41.1,
      "why": "Better-rated than 96%, pricier than only 28%",
      "q": 0.959,
-     "p": 0.281
+     "p": 0.282
     },
     {
      "key": "us elijah craig 94 proof private barrel buy the barrel",
      "name": "Elijah Craig 94 proof Private Barrel Buy the Barrel",
      "price": 35.96,
-     "why": "Better-rated than 84%, pricier than only 20%",
-     "q": 0.842,
-     "p": 0.202
+     "why": "Better-rated than 86%, pricier than only 20%",
+     "q": 0.858,
+     "p": 0.203
     },
     {
      "key": "us knob creek single barrel",
      "name": "Knob Creek Single Barrel",
      "price": 50.67,
-     "why": "Better-rated than 92%, pricier than only 38%",
-     "q": 0.923,
-     "p": 0.381
+     "why": "Better-rated than 93%, pricier than only 38%",
+     "q": 0.927,
+     "p": 0.382
     },
     {
      "key": "laphroaig quarter cask",
      "name": "Laphroaig Quarter Cask",
      "price": 74.97,
-     "why": "Better-rated than 97%, pricier than only 44%",
+     "why": "Better-rated than 97%, pricier than only 43%",
      "q": 0.974,
-     "p": 0.437,
+     "p": 0.432,
      "pct": -6,
      "hist": [
       59.99,
@@ -86,7 +86,7 @@
      "name": "Chivas Regal 25 Year",
      "price": 374.95,
      "why": "198% above 25-yr blends",
-     "q": 0.727,
+     "q": 0.726,
      "p": 0.934,
      "pct": 198,
      "age": 25.0
@@ -95,10 +95,10 @@
      "key": "courvoisier xo royal",
      "name": "Courvoisier XO Royal",
      "price": 309.35,
-     "why": "152% above cognac of the same grade",
+     "why": "154% above cognac of the same grade",
      "q": 0.872,
      "p": 0.962,
-     "pct": 152,
+     "pct": 154,
      "hist": [
       301.41,
       301.41,
@@ -114,8 +114,8 @@
      "name": "Macallan 18 Year Double Cask",
      "price": 379.99,
      "why": "152% above 18-yr single malts",
-     "q": 0.609,
-     "p": 0.936,
+     "q": 0.61,
+     "p": 0.935,
      "pct": 152,
      "hist": [
       329.99,
@@ -134,7 +134,7 @@
      "name": "Dalmore 17 Year Single Malt Scotch Whisky",
      "price": 249.99,
      "why": "140% above 17-yr single malts",
-     "q": 0.501,
+     "q": 0.506,
      "p": 0.881,
      "pct": 140,
      "age": 17.0
@@ -143,20 +143,20 @@
      "key": "glendronach 18 year single malt scotch whisky",
      "name": "Glendronach 18 Year Single Malt Scotch Whisky",
      "price": 304.52,
-     "why": "121% above 18-yr single malts",
+     "why": "120% above 18-yr single malts",
      "q": 0.934,
      "p": 0.91,
-     "pct": 121,
+     "pct": 120,
      "age": 18.0
     },
     {
      "key": "martell xo",
      "name": "Martell XO",
      "price": 259.24,
-     "why": "111% above cognac of the same grade",
+     "why": "113% above cognac of the same grade",
      "q": 0.91,
      "p": 0.949,
-     "pct": 111,
+     "pct": 113,
      "age": 10.0
     }
    ]
@@ -182,16 +182,16 @@
      "name": "Old Grand Dad 100 Bourbon",
      "price": 26.99,
      "why": "Better-rated than 92% of american whiskey",
-     "q": 0.918,
-     "p": 0.114
+     "q": 0.921,
+     "p": 0.115
     },
     {
      "key": "us elijah craig 94 proof private barrel buy the barrel",
      "name": "Elijah Craig 94 proof Private Barrel Buy the Barrel",
      "price": 35.96,
-     "why": "Better-rated than 84% of american whiskey",
-     "q": 0.842,
-     "p": 0.202
+     "why": "Better-rated than 86% of american whiskey",
+     "q": 0.858,
+     "p": 0.203
     },
     {
      "key": "aperitif cocchi americano",
@@ -206,8 +206,8 @@
      "key": "us evan williams 1783 small batch",
      "name": "Evan Williams 1783 Small Batch",
      "price": 17.08,
-     "why": "Better-rated than 72% of american whiskey",
-     "q": 0.723,
+     "why": "Better-rated than 73% of american whiskey",
+     "q": 0.727,
      "p": 0.037,
      "hist": [
       19.99,
@@ -294,7 +294,7 @@
      "price": 114.47,
      "why": "Top 1% rated in whisky",
      "q": 0.99,
-     "p": 0.668,
+     "p": 0.666,
      "pct": 18,
      "age": 14.0
     },
@@ -321,7 +321,7 @@
      "price": 129.1,
      "why": "Top 4% rated in whisky",
      "q": 0.963,
-     "p": 0.713,
+     "p": 0.711,
      "pct": 87,
      "age": 10.0
     }
@@ -338,9 +338,9 @@
      "key": "us elijah craig 18yr single barrel",
      "name": "Elijah Craig 18YR Single Barrel",
      "price": 199.99,
-     "why": "Pricier than 95%, better-rated than only 19%",
-     "q": 0.189,
-     "p": 0.946,
+     "why": "Pricier than 94%, better-rated than only 19%",
+     "q": 0.194,
+     "p": 0.945,
      "hist": [
       199.99,
       199.99,
@@ -357,8 +357,8 @@
      "name": "Macallan Rare Cask Single Malt Scotch",
      "price": 349.97,
      "why": "Pricier than 92%, better-rated than only 20%",
-     "q": 0.204,
-     "p": 0.92,
+     "q": 0.205,
+     "p": 0.919,
      "pct": 122,
      "hist": [
       299.99,
@@ -381,8 +381,8 @@
      "name": "Old Forester 1924 10 Year Old Straight Bourbon",
      "price": 129.99,
      "why": "Pricier than 87%, better-rated than only 18%",
-     "q": 0.178,
-     "p": 0.874,
+     "q": 0.177,
+     "p": 0.873,
      "hist": [
       114.95,
       114.95,
@@ -401,7 +401,7 @@
      "why": "Pricier than 81%, better-rated than only 19%",
      "q": 0.192,
      "p": 0.814,
-     "pct": 71,
+     "pct": 70,
      "age": 4.0
     },
     {
@@ -410,7 +410,7 @@
      "price": 189.96,
      "why": "Pricier than 83%, better-rated than only 29%",
      "q": 0.287,
-     "p": 0.827,
+     "p": 0.826,
      "pct": 32,
      "age": 19.0
     },
@@ -455,8 +455,8 @@
      "name": "George T Stagg",
      "price": 154.12,
      "why": "+41% over inflation since 2023",
-     "q": 0.57,
-     "p": 0.898,
+     "q": 0.595,
+     "p": 0.897,
      "hist": [
       109.99,
       149.99,
@@ -471,7 +471,7 @@
      "name": "Eagle Rare 17 Year Kentucky Straight Bourbon Whiskey",
      "price": 154.98,
      "why": "+41% over inflation since 2023",
-     "q": 0.709,
+     "q": 0.671,
      "p": 0.902,
      "hist": [
       109.99,
@@ -488,7 +488,7 @@
      "name": "William Larue Weller Kentucky Straight Bourbon Whiskey",
      "price": 154.98,
      "why": "+41% over inflation since 2023",
-     "q": 0.59,
+     "q": 0.584,
      "p": 0.902,
      "hist": [
       109.99,
@@ -513,8 +513,8 @@
      "name": "Henry Mckenna Single Barrel 10YR",
      "price": 66.79,
      "why": "+78% over inflation since 2016",
-     "q": 0.509,
-     "p": 0.562,
+     "q": 0.527,
+     "p": 0.56,
      "hist": [
       34.99,
       29.99,
@@ -533,11 +533,11 @@
     {
      "key": "macallan 12 year sherry oak",
      "name": "Macallan 12 Year Sherry Oak",
-     "price": 99.99,
+     "price": 99.97,
      "why": "+63% over inflation since 2016",
-     "q": 0.432,
-     "p": 0.612,
-     "pct": 28,
+     "q": 0.431,
+     "p": 0.606,
+     "pct": -1,
      "hist": [
       59.99,
       59.99,
@@ -560,8 +560,8 @@
      "name": "Glenfiddich 18 Year Old Single Malt Scotch Whisky",
      "price": 164.97,
      "why": "+54% over inflation since 2016",
-     "q": 0.591,
-     "p": 0.781,
+     "q": 0.592,
+     "p": 0.78,
      "pct": 13,
      "hist": [
       109.99,
@@ -605,8 +605,8 @@
      "name": "Glenmorangie 18 Yr",
      "price": 149.97,
      "why": "+33% over inflation since 2017",
-     "q": 0.846,
-     "p": 0.752,
+     "q": 0.845,
+     "p": 0.751,
      "pct": 23,
      "hist": [
       114.99,
@@ -662,9 +662,9 @@
      "name": "Bowmore 12 Year Single Malt",
      "price": 69.97,
      "why": "Cut 8% from peak",
-     "q": 0.191,
-     "p": 0.382,
-     "pct": 2,
+     "q": 0.192,
+     "p": 0.379,
+     "pct": 3,
      "hist": [
       44.99,
       54.99,
@@ -684,7 +684,7 @@
      "name": "Ezra Brooks 99pr Bourbon",
      "price": 23.88,
      "why": "Cut 8% from peak",
-     "q": 0.357,
+     "q": 0.385,
      "p": 0.077,
      "hist": [
       12.52,
@@ -707,8 +707,8 @@
      "name": "Larceny Barrel Proof",
      "price": 66.99,
      "why": "Cut 8% from peak",
-     "q": 0.645,
-     "p": 0.574,
+     "q": 0.652,
+     "p": 0.572,
      "hist": [
       49.99,
       64.99,
@@ -724,9 +724,9 @@
      "name": "Yamazaki Single 12 Year Malt Whisky",
      "price": 174.99,
      "why": "Cut 7% from peak",
-     "q": 0.637,
-     "p": 0.796,
-     "pct": -6,
+     "q": 0.476,
+     "p": 0.795,
+     "pct": -9,
      "hist": [
       84.99,
       99.99,
@@ -747,9 +747,9 @@
      "name": "Hibiki Harmony Japanese",
      "price": 99.97,
      "why": "Cut 6% from peak",
-     "q": 0.183,
-     "p": 0.607,
-     "pct": 62,
+     "q": 0.184,
+     "p": 0.606,
+     "pct": 60,
      "hist": [
       64.99,
       64.99,
@@ -771,9 +771,9 @@
      "name": "Redbreast 15 yr Single Pot Still Whiskey 750ml",
      "price": 139.99,
      "why": "Cut 6% from peak",
-     "q": 0.806,
-     "p": 0.742,
-     "pct": -23,
+     "q": 0.787,
+     "p": 0.737,
+     "pct": -24,
      "hist": [
       104.99,
       109.99,
