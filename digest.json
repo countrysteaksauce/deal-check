@@ -81,34 +81,24 @@
    "sub": "Priced far above comparable bottles.",
    "rows": [
     {
+     "key": "chivas regal 25 year",
+     "name": "Chivas Regal 25 Year",
+     "price": 399.98,
+     "why": "218% above 25-yr blends",
+     "q": 0.732,
+     "p": 0.934,
+     "pct": 218,
+     "age": 25.0
+    },
+    {
      "key": "dalmore 17 year single malt scotch whisky",
      "name": "Dalmore 17 Year Single Malt Scotch Whisky",
      "price": 264.99,
-     "why": "195% above 17-yr single malts",
+     "why": "154% above 17-yr single malts",
      "q": 0.523,
      "p": 0.886,
-     "pct": 195,
+     "pct": 154,
      "age": 17.0
-    },
-    {
-     "key": "macallan 18 year double cask",
-     "name": "Macallan 18 Year Double Cask",
-     "price": 379.99,
-     "why": "173% above 18-yr single malts",
-     "q": 0.609,
-     "p": 0.933,
-     "pct": 173,
-     "hist": [
-      329.99,
-      379.99,
-      379.99,
-      379.99,
-      379.99,
-      379.99
-     ],
-     "hype_pct": 6,
-     "off": -6,
-     "age": 18.0
     },
     {
      "key": "courvoisier xo royal",
@@ -129,64 +119,44 @@
      "age": 10.0
     },
     {
-     "key": "glenfiddich gran reserva 21 year",
-     "name": "Glenfiddich Gran Reserva 21 Year",
-     "price": 299.99,
-     "why": "148% above 21-yr single malts",
-     "q": 0.841,
-     "p": 0.902,
-     "pct": 148,
+     "key": "macallan 18 year double cask",
+     "name": "Macallan 18 Year Double Cask",
+     "price": 379.99,
+     "why": "152% above 18-yr single malts",
+     "q": 0.609,
+     "p": 0.933,
+     "pct": 152,
      "hist": [
-      179.99,
-      179.99,
-      179.99,
-      179.99,
-      199.99,
-      209.99,
-      219.99,
-      249.99,
-      299.99,
-      299.99,
-      299.99
+      329.99,
+      379.99,
+      379.99,
+      379.99,
+      379.99,
+      379.99
      ],
-     "hype_pct": 48,
-     "off": 0,
-     "age": 21.0
+     "hype_pct": 6,
+     "off": -6,
+     "age": 18.0
     },
     {
      "key": "glendronach 18 year single malt scotch whisky",
      "name": "Glendronach 18 Year Single Malt Scotch Whisky",
      "price": 307.61,
-     "why": "143% above 18-yr single malts",
+     "why": "123% above 18-yr single malts",
      "q": 0.934,
      "p": 0.909,
-     "pct": 143,
+     "pct": 123,
      "age": 18.0
     },
     {
-     "key": "the glenlivet 21 year single malt scotch",
-     "name": "The Glenlivet 21 Year Single Malt Scotch",
-     "price": 349.99,
-     "why": "141% above 21-yr single malts",
-     "q": 0.933,
-     "p": 0.923,
-     "pct": 141,
-     "hist": [
-      149.99,
-      159.99,
-      159.99,
-      169.99,
-      179.99,
-      199.99,
-      299.99,
-      349.99,
-      349.99,
-      349.99,
-      349.99
-     ],
-     "hype_pct": 107,
-     "off": 0,
-     "age": 21.0
+     "key": "martell xo",
+     "name": "Martell XO",
+     "price": 258.49,
+     "why": "111% above cognac of the same grade",
+     "q": 0.91,
+     "p": 0.949,
+     "pct": 111,
+     "age": 10.0
     }
    ]
   },
@@ -324,7 +294,7 @@
      "why": "Top 1% rated in whisky",
      "q": 0.99,
      "p": 0.668,
-     "pct": 30,
+     "pct": 18,
      "age": 14.0
     },
     {
@@ -351,7 +321,7 @@
      "why": "Top 4% rated in whisky",
      "q": 0.963,
      "p": 0.711,
-     "pct": 95,
+     "pct": 87,
      "age": 10.0
     }
    ]
@@ -430,7 +400,7 @@
      "why": "Pricier than 83%, better-rated than only 29%",
      "q": 0.287,
      "p": 0.831,
-     "pct": 48,
+     "pct": 35,
      "age": 19.0
     },
     {
@@ -556,7 +526,7 @@
      "why": "+63% over inflation since 2016",
      "q": 0.432,
      "p": 0.612,
-     "pct": 35,
+     "pct": 28,
      "hist": [
       59.99,
       59.99,
@@ -581,7 +551,7 @@
      "why": "+54% over inflation since 2016",
      "q": 0.591,
      "p": 0.783,
-     "pct": 29,
+     "pct": 13,
      "hist": [
       109.99,
       109.99,
@@ -626,7 +596,7 @@
      "why": "+33% over inflation since 2017",
      "q": 0.846,
      "p": 0.754,
-     "pct": 42,
+     "pct": 23,
      "hist": [
       114.99,
       114.99,
@@ -683,7 +653,7 @@
      "why": "Cut 8% from peak",
      "q": 0.191,
      "p": 0.39,
-     "pct": 14,
+     "pct": 2,
      "hist": [
       44.99,
       54.99,
@@ -792,7 +762,7 @@
      "why": "Cut 6% from peak",
      "q": 0.809,
      "p": 0.74,
-     "pct": -24,
+     "pct": -23,
      "hist": [
       104.99,
       109.99,
