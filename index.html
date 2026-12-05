@@ -251,7 +251,7 @@
 // show any script error on screen (phones have no console); tap to dismiss
 window.addEventListener("error", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + e.message + " (line " + e.lineno + ")"; b.classList.remove("hidden"); b.onclick = () => b.classList.add("hidden"); });
 window.addEventListener("unhandledrejection", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + (e.reason && e.reason.message || e.reason); b.classList.remove("hidden"); });
-const BUILD = "2026-12-05a";      // bump on every deploy so phones fetch fresh data instead of cached copies
+const BUILD = "2026-12-05c";      // bump on every deploy so phones fetch fresh data instead of cached copies
 const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } },
                 set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
@@ -348,7 +348,7 @@ function render() {
     const whisky = ["Scotch", "Irish", "Japanese"].includes(p.family);
     const what = pr.what ? pr.what.replace(/ of the same age \((\d+) yr\)/, " ($1 yr)").replace(/ \(most whisky.*\)/, " (it's imported whisky)")
       : p.us ? `similar ${p.family.toLowerCase()}`
-      : whisky ? `${p.age}-yr ${/blend/i.test(p.type || "") ? "blends" : "single malts"}` : `similar ${p.family.toLowerCase()}`;
+      : whisky ? `${p.age}-yr ${p.x?.blend || /blend/i.test(p.type || "") ? "blends" : "single malts"}` : `similar ${p.family.toLowerCase()}`;
     $("peer").innerHTML = `<span class="badge ${cls}">${pr.label}</span>
       <div class="mute" style="margin-top:6px">${Math.abs(pr.pct)}% ${pr.pct >= 0 ? "above" : "below"} ${what} (~${fmt(pr.similar_p750 * k)}).${pr.vs_scotch ? ` ${pr.vs_scotch.toFixed(1)}× same-age scotch.` : ""}${pr.cult ? " Cult distillery: hype pricing." : ""}</div>`;
   } else if (pr && pr.kind === "tier") {

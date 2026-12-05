@@ -55,6 +55,7 @@
      "why": "Better-rated than 97%, pricier than only 44%",
      "q": 0.974,
      "p": 0.437,
+     "pct": -6,
      "hist": [
       59.99,
       59.99,
@@ -358,6 +359,7 @@
      "why": "Pricier than 92%, better-rated than only 20%",
      "q": 0.204,
      "p": 0.919,
+     "pct": 115,
      "hist": [
       299.99,
       299.99,
