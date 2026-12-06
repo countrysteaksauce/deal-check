@@ -22,7 +22,7 @@
      "price": 26.99,
      "why": "Better-rated than 89%, pricier than only 14%",
      "q": 0.886,
-     "p": 0.14
+     "p": 0.142
     },
     {
      "key": "us ezra brooks ksbw 90",
@@ -84,11 +84,11 @@
     {
      "key": "chivas regal 25 year",
      "name": "Chivas Regal 25 Year",
-     "price": 374.95,
-     "why": "198% above 25-yr blends",
+     "price": 350.92,
+     "why": "179% above 25-yr blends",
      "q": 0.361,
-     "p": 0.939,
-     "pct": 198,
+     "p": 0.928,
+     "pct": 179,
      "age": 25.0
     },
     {
@@ -135,7 +135,7 @@
      "price": 249.99,
      "why": "140% above 17-yr single malts",
      "q": 0.779,
-     "p": 0.894,
+     "p": 0.892,
      "pct": 140,
      "age": 17.0
     },
@@ -152,7 +152,7 @@
     {
      "key": "martell xo",
      "name": "Martell XO",
-     "price": 259.24,
+     "price": 259.99,
      "why": "113% above cognac of the same grade",
      "q": 0.893,
      "p": 0.981,
@@ -174,7 +174,7 @@
      "price": 26.99,
      "why": "Better-rated than 89% of american whiskey",
      "q": 0.886,
-     "p": 0.14
+     "p": 0.142
     },
     {
      "key": "us evan williams white bottled in bond 100 proof bourbon",
@@ -195,11 +195,11 @@
     {
      "key": "martell vs",
      "name": "Martell VS",
-     "price": 36.29,
+     "price": 36.95,
      "why": "Better-rated than 79% of brandy",
      "q": 0.786,
-     "p": 0.437,
-     "pct": 23,
+     "p": 0.447,
+     "pct": 26,
      "hist": [
       29.99,
       29.99,
@@ -220,11 +220,11 @@
     {
      "key": "aperitif lillet blanc",
      "name": "Lillet Blanc",
-     "price": 23.49,
+     "price": 23.99,
      "why": "Better-rated than 76% of amaro & aperitif",
      "q": 0.762,
      "p": 0.333,
-     "pct": -17,
+     "pct": -15,
      "hist": [
       19.99,
       19.99,
@@ -299,11 +299,11 @@
     {
      "key": "remy martin xo cognac",
      "name": "Remy Martin XO Cognac",
-     "price": 199.0,
+     "price": 199.47,
      "why": "Top 3% rated in brandy",
      "q": 0.971,
      "p": 0.942,
-     "pct": 63,
+     "pct": 64,
      "hist": [
       159.99,
       189.99,
@@ -324,11 +324,11 @@
     {
      "key": "dalmore 14 year single malt scotch",
      "name": "Dalmore 14 Year Single Malt Scotch",
-     "price": 114.47,
+     "price": 113.99,
      "why": "Top 3% rated in whisky",
      "q": 0.966,
-     "p": 0.728,
-     "pct": 18,
+     "p": 0.727,
+     "pct": 17,
      "age": 14.0
     }
    ]
@@ -343,11 +343,11 @@
     {
      "key": "macallan rare cask single malt scotch",
      "name": "Macallan Rare Cask Single Malt Scotch",
-     "price": 349.97,
-     "why": "Pricier than 92%, better-rated than only 26%",
+     "price": 359.95,
+     "why": "Pricier than 93%, better-rated than only 26%",
      "q": 0.256,
-     "p": 0.922,
-     "pct": 122,
+     "p": 0.931,
+     "pct": 128,
      "hist": [
       299.99,
       299.99,
@@ -546,10 +546,10 @@
     {
      "key": "macallan 12 year sherry oak",
      "name": "Macallan 12 Year Sherry Oak",
-     "price": 99.97,
+     "price": 99.99,
      "why": "+63% over inflation since 2016",
      "q": 0.551,
-     "p": 0.674,
+     "p": 0.678,
      "pct": -1,
      "hist": [
       59.99,
@@ -574,7 +574,7 @@
      "price": 164.97,
      "why": "+54% over inflation since 2016",
      "q": 0.627,
-     "p": 0.815,
+     "p": 0.816,
      "pct": 13,
      "hist": [
       109.99,
@@ -596,7 +596,7 @@
     {
      "key": "hennessy paradis",
      "name": "Hennessy Paradis",
-     "price": 1470.16,
+     "price": 1440.33,
      "why": "+52% over inflation since 2016",
      "q": 0.995,
      "p": 0.99,
@@ -643,7 +643,7 @@
      "price": 12.84,
      "why": "+33% over inflation since 2016",
      "q": 0.455,
-     "p": 0.159,
+     "p": 0.114,
      "pct": -49,
      "hist": [
       7.12,
@@ -676,7 +676,7 @@
      "price": 69.97,
      "why": "Cut 8% from peak",
      "q": 0.246,
-     "p": 0.43,
+     "p": 0.428,
      "pct": 3,
      "hist": [
       44.99,
@@ -695,7 +695,7 @@
     {
      "key": "us ezra brooks 99pr bourbon",
      "name": "Ezra Brooks 99pr Bourbon",
-     "price": 23.88,
+     "price": 23.84,
      "why": "Cut 8% from peak",
      "q": 0.489,
      "p": 0.095,
@@ -758,10 +758,10 @@
     {
      "key": "hibiki harmony japanese",
      "name": "Hibiki Harmony Japanese",
-     "price": 99.97,
+     "price": 99.99,
      "why": "Cut 6% from peak",
      "q": 0.207,
-     "p": 0.674,
+     "p": 0.678,
      "pct": 60,
      "hist": [
       64.99,
