@@ -22,7 +22,7 @@
      "price": 26.99,
      "why": "Better-rated than 89%, pricier than only 14%",
      "q": 0.886,
-     "p": 0.142
+     "p": 0.144
     },
     {
      "key": "us ezra brooks ksbw 90",
@@ -38,7 +38,7 @@
      "price": 24.99,
      "why": "Better-rated than 81%, pricier than only 11%",
      "q": 0.807,
-     "p": 0.11
+     "p": 0.109
     },
     {
      "key": "us wild turkey 101",
@@ -46,7 +46,7 @@
      "price": 21.99,
      "why": "Better-rated than 72%, pricier than only 9%",
      "q": 0.723,
-     "p": 0.086,
+     "p": 0.089,
      "hist": [
       24.55,
       25.31,
@@ -67,9 +67,9 @@
      "key": "us four roses single barrel oesq",
      "name": "Four Roses Single Barrel OESQ",
      "price": 49.99,
-     "why": "Better-rated than 96%, pricier than only 43%",
+     "why": "Better-rated than 96%, pricier than only 44%",
      "q": 0.961,
-     "p": 0.434,
+     "p": 0.436,
      "age": 7.0
     }
    ]
@@ -82,23 +82,13 @@
    "sub": "Priced far above comparable bottles.",
    "rows": [
     {
-     "key": "chivas regal 25 year",
-     "name": "Chivas Regal 25 Year",
-     "price": 350.92,
-     "why": "179% above 25-yr blends",
-     "q": 0.361,
-     "p": 0.928,
-     "pct": 179,
-     "age": 25.0
-    },
-    {
      "key": "courvoisier xo royal",
      "name": "Courvoisier XO Royal",
      "price": 309.35,
-     "why": "154% above cognac of the same grade",
+     "why": "156% above cognac of the same grade",
      "q": 0.699,
      "p": 0.981,
-     "pct": 154,
+     "pct": 156,
      "hist": [
       301.41,
       301.41,
@@ -113,10 +103,10 @@
      "key": "macallan 18 year double cask",
      "name": "Macallan 18 Year Double Cask",
      "price": 379.99,
-     "why": "152% above 18-yr single malts",
+     "why": "154% above 18-yr single malts",
      "q": 0.661,
-     "p": 0.941,
-     "pct": 152,
+     "p": 0.939,
+     "pct": 154,
      "hist": [
       329.99,
       379.99,
@@ -130,34 +120,44 @@
      "age": 18.0
     },
     {
-     "key": "dalmore 17 year single malt scotch whisky",
-     "name": "Dalmore 17 Year Single Malt Scotch Whisky",
-     "price": 249.99,
-     "why": "140% above 17-yr single malts",
-     "q": 0.779,
-     "p": 0.892,
+     "key": "dalmore 18 year single malt scotch",
+     "name": "Dalmore 18 Year Single Malt Scotch",
+     "price": 349.99,
+     "why": "140% above 18-yr single malts",
+     "q": 0.85,
+     "p": 0.925,
      "pct": 140,
-     "age": 17.0
+     "age": 18.0
     },
     {
-     "key": "glendronach 18 year single malt scotch whisky",
-     "name": "Glendronach 18 Year Single Malt Scotch Whisky",
-     "price": 304.52,
-     "why": "120% above 18-yr single malts",
-     "q": 0.949,
-     "p": 0.913,
-     "pct": 120,
-     "age": 18.0
+     "key": "chivas royal salute 21 yr scotch whisky",
+     "name": "Chivas Royal Salute 21 Yr Scotch Whisky",
+     "price": 247.85,
+     "why": "139% above 21-yr blends",
+     "q": 0.644,
+     "p": 0.888,
+     "pct": 139,
+     "age": 21.0
     },
     {
      "key": "martell xo",
      "name": "Martell XO",
-     "price": 259.99,
-     "why": "113% above cognac of the same grade",
+     "price": 259.24,
+     "why": "115% above cognac of the same grade",
      "q": 0.893,
      "p": 0.981,
-     "pct": 113,
+     "pct": 115,
      "age": 10.0
+    },
+    {
+     "key": "glendronach 18 year single malt scotch whisky",
+     "name": "Glendronach 18 Year Single Malt Scotch Whisky",
+     "price": 295.01,
+     "why": "112% above 18-yr single malts",
+     "q": 0.949,
+     "p": 0.907,
+     "pct": 112,
+     "age": 18.0
     }
    ]
   },
@@ -174,7 +174,7 @@
      "price": 26.99,
      "why": "Better-rated than 89% of american whiskey",
      "q": 0.886,
-     "p": 0.142
+     "p": 0.144
     },
     {
      "key": "us evan williams white bottled in bond 100 proof bourbon",
@@ -190,7 +190,7 @@
      "price": 24.99,
      "why": "Better-rated than 81% of american whiskey",
      "q": 0.807,
-     "p": 0.11
+     "p": 0.109
     },
     {
      "key": "martell vs",
@@ -294,16 +294,16 @@
      "price": 66.79,
      "why": "Top 3% rated in american whiskey",
      "q": 0.973,
-     "p": 0.641
+     "p": 0.635
     },
     {
      "key": "remy martin xo cognac",
      "name": "Remy Martin XO Cognac",
-     "price": 199.47,
+     "price": 199.0,
      "why": "Top 3% rated in brandy",
      "q": 0.971,
      "p": 0.942,
-     "pct": 64,
+     "pct": 65,
      "hist": [
       159.99,
       189.99,
@@ -327,7 +327,7 @@
      "price": 113.99,
      "why": "Top 3% rated in whisky",
      "q": 0.966,
-     "p": 0.727,
+     "p": 0.729,
      "pct": 17,
      "age": 14.0
     }
@@ -396,7 +396,7 @@
       114.95,
       114.95
      ],
-     "hype_pct": 3,
+     "hype_pct": 2,
      "off": 0,
      "age": 10.0
     },
@@ -406,8 +406,8 @@
      "price": 109.99,
      "why": "Pricier than 72%, better-rated than only 16%",
      "q": 0.165,
-     "p": 0.719,
-     "pct": -26,
+     "p": 0.718,
+     "pct": -27,
      "hist": [
       99.99,
       99.99,
@@ -424,7 +424,7 @@
      "why": "Pricier than 84%, better-rated than only 33%",
      "q": 0.33,
      "p": 0.845,
-     "pct": 70,
+     "pct": 71,
      "age": 4.0
     },
     {
@@ -447,28 +447,30 @@
    "sub": "Allocated bottles running well ahead of inflation, still rising.",
    "rows": [
     {
-     "key": "us pappy van winkle family reserve 15 year bourbon",
-     "name": "Pappy Van Winkle Family Reserve 15 Year Bourbon",
-     "price": 299.99,
-     "why": "+100% over inflation since 2023",
-     "q": 0.989,
-     "p": 0.984,
+     "key": "us old rip van winkle 10yr pappy",
+     "name": "Old Rip Van Winkle 10YR (Pappy)",
+     "price": 174.68,
+     "why": "+108% over inflation since 2022",
+     "q": 0.959,
+     "p": 0.936,
      "hist": [
-      149.99,
-      199.99,
-      199.99,
-      299.99
+      79.95,
+      99.95,
+      129.95,
+      149.95,
+      169.95,
+      169.95
      ],
-     "hype_pct": 100,
+     "hype_pct": 108,
      "off": 0,
-     "age": 15.0
+     "age": 10.0
     },
     {
      "key": "us george t stagg",
      "name": "George T Stagg",
      "price": 154.12,
      "why": "+41% over inflation since 2023",
-     "q": 0.536,
+     "q": 0.534,
      "p": 0.916,
      "hist": [
       109.99,
@@ -482,9 +484,9 @@
     {
      "key": "us eagle rare 17 year kentucky straight bourbon whiskey",
      "name": "Eagle Rare 17 Year Kentucky Straight Bourbon Whiskey",
-     "price": 154.98,
+     "price": 154.99,
      "why": "+41% over inflation since 2023",
-     "q": 0.684,
+     "q": 0.68,
      "p": 0.923,
      "hist": [
       109.99,
@@ -501,7 +503,7 @@
      "name": "William Larue Weller Kentucky Straight Bourbon Whiskey",
      "price": 154.98,
      "why": "+41% over inflation since 2023",
-     "q": 0.457,
+     "q": 0.459,
      "p": 0.923,
      "hist": [
       109.99,
@@ -524,10 +526,10 @@
     {
      "key": "us henry mckenna single barrel 10yr",
      "name": "Henry Mckenna Single Barrel 10YR",
-     "price": 66.79,
+     "price": 68.39,
      "why": "+78% over inflation since 2016",
      "q": 0.57,
-     "p": 0.641,
+     "p": 0.661,
      "hist": [
       34.99,
       29.99,
@@ -549,7 +551,7 @@
      "price": 99.99,
      "why": "+63% over inflation since 2016",
      "q": 0.551,
-     "p": 0.678,
+     "p": 0.677,
      "pct": -1,
      "hist": [
       59.99,
@@ -574,7 +576,7 @@
      "price": 164.97,
      "why": "+54% over inflation since 2016",
      "q": 0.627,
-     "p": 0.816,
+     "p": 0.814,
      "pct": 13,
      "hist": [
       109.99,
@@ -616,10 +618,10 @@
     {
      "key": "glenmorangie 18 yr",
      "name": "Glenmorangie 18 Yr",
-     "price": 149.97,
+     "price": 149.99,
      "why": "+33% over inflation since 2017",
      "q": 0.848,
-     "p": 0.798,
+     "p": 0.801,
      "pct": 23,
      "hist": [
       114.99,
@@ -643,7 +645,7 @@
      "price": 12.84,
      "why": "+33% over inflation since 2016",
      "q": 0.455,
-     "p": 0.114,
+     "p": 0.091,
      "pct": -49,
      "hist": [
       7.12,
@@ -676,8 +678,8 @@
      "price": 69.97,
      "why": "Cut 8% from peak",
      "q": 0.246,
-     "p": 0.428,
-     "pct": 3,
+     "p": 0.433,
+     "pct": 2,
      "hist": [
       44.99,
       54.99,
@@ -716,30 +718,13 @@
      "off": -8
     },
     {
-     "key": "us larceny barrel proof",
-     "name": "Larceny Barrel Proof",
-     "price": 66.99,
-     "why": "Cut 8% from peak",
-     "q": 0.759,
-     "p": 0.653,
-     "hist": [
-      49.99,
-      64.99,
-      70.99,
-      70.99,
-      64.99
-     ],
-     "hype_pct": 19,
-     "off": -8
-    },
-    {
      "key": "yamazaki single 12 year malt whisky",
      "name": "Yamazaki Single 12 Year Malt Whisky",
      "price": 174.99,
      "why": "Cut 7% from peak",
      "q": 0.499,
-     "p": 0.831,
-     "pct": -9,
+     "p": 0.832,
+     "pct": -8,
      "hist": [
       84.99,
       99.99,
@@ -756,37 +741,13 @@
      "age": 12.0
     },
     {
-     "key": "hibiki harmony japanese",
-     "name": "Hibiki Harmony Japanese",
-     "price": 99.99,
-     "why": "Cut 6% from peak",
-     "q": 0.207,
-     "p": 0.678,
-     "pct": 60,
-     "hist": [
-      64.99,
-      64.99,
-      64.99,
-      74.99,
-      84.99,
-      84.99,
-      99.99,
-      99.99,
-      99.99,
-      99.99,
-      99.99
-     ],
-     "hype_pct": 37,
-     "off": -6
-    },
-    {
      "key": "redbreast 15 yr single pot still whiskey 750ml",
      "name": "Redbreast 15 yr Single Pot Still Whiskey 750ml",
      "price": 139.99,
      "why": "Cut 6% from peak",
-     "q": 0.688,
+     "q": 0.7,
      "p": 0.783,
-     "pct": -24,
+     "pct": -23,
      "hist": [
       104.99,
       109.99,
@@ -803,6 +764,51 @@
      "hype_pct": 19,
      "off": -6,
      "age": 15.0
+    },
+    {
+     "key": "the glenlivet caribbean reserve",
+     "name": "The Glenlivet Caribbean Reserve",
+     "price": 49.99,
+     "why": "Cut 6% from peak",
+     "q": 0.191,
+     "p": 0.258,
+     "pct": 0,
+     "hist": [
+      34.99,
+      34.99,
+      49.99,
+      49.99,
+      49.99,
+      49.99,
+      49.99
+     ],
+     "hype_pct": 32,
+     "off": -6
+    },
+    {
+     "key": "yellow spot 12yr single pot still whiskey 750ml",
+     "name": "Yellow Spot 12yr Single Pot Still Whiskey 750ml",
+     "price": 139.99,
+     "why": "Cut 6% from peak",
+     "q": 0.471,
+     "p": 0.783,
+     "pct": 16,
+     "hist": [
+      99.99,
+      99.99,
+      99.99,
+      99.99,
+      99.99,
+      99.99,
+      119.99,
+      124.79,
+      149.99,
+      139.99,
+      139.99
+     ],
+     "hype_pct": 24,
+     "off": -6,
+     "age": 12.0
     }
    ]
   }
