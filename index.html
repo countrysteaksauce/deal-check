@@ -79,6 +79,11 @@
   .rlabels { display:flex; justify-content:space-between; font-size:12px; color:var(--mute); }
   .shelfrow { display:flex; gap:8px; align-items:center; margin-top:10px; }
   .shelfrow input { flex:1; font-size:20px; } .shelfrow button { flex:0 0 auto; width:auto; }
+  .bands { display:flex; gap:6px; margin-top:8px; }
+  .band { flex:1; border-radius:10px; padding:10px 8px; text-align:center; }
+  .band b { display:block; font-size:19px; } .band span { font-size:12px; opacity:.9 }
+  .band.g { background:var(--green); color:#fff } .band.y { background:var(--yellow); color:#1a120a } .band.r { background:var(--red); color:#fff }
+  .bands.low .band { background:#3a312b; color:var(--ink); }
   /* digest */
   #digest h2, #method h2, #discover h2 { font-size:32px; margin:8px 0 2px; }
   .dnav { position:sticky; top:0; z-index:5; background:var(--bg); display:flex; gap:6px; overflow-x:auto; padding:10px 0; margin:6px 0 2px; scrollbar-width:none; }
@@ -295,19 +300,21 @@
   <div class="summary" id="summary"></div>
 
   <div class="lsec"><div class="eyebrow">01 / Market price</div><h2>Is your price fair? <span id="sizeLbl" class="mute" style="font-family:system-ui;font-size:13px;letter-spacing:0"></span></h2>
-    <label for="priceIn" style="margin-top:0">Price on the shelf</label>
-    <div class="shelfrow"><input id="priceIn" type="number" inputmode="decimal" min="1" step=".01" placeholder="$"><button id="priceOk" class="ghost">Save</button></div>
-    <div id="verdictBig" class="verdict"></div><div id="verdictSub" class="mute"></div>
     <div id="bands"></div>
     <div id="basis" class="mute" style="margin-top:8px"></div>
     <div id="local" class="mute" style="margin-top:4px"></div>
-    <h3>Or one tap</h3>
+    <h3>Price here?</h3>
     <div class="taps">
       <button class="ghost" data-b="below">Below <span id="tLo"></span></button>
       <button class="ghost" data-b="in">In range</button>
       <button class="ghost" data-b="above">Above <span id="tHi"></span></button>
     </div>
-    <div id="tapMsg" class="mute" style="font-size:13px;margin-top:4px"></div>
+    <div class="row" style="margin-top:6px;align-items:center">
+      <a href="#" id="typeLink" class="mute" style="font-size:13px;flex:0 0 auto">Exact price</a>
+      <input id="priceIn" type="number" inputmode="decimal" placeholder="$" class="hidden" style="flex:0 0 100px">
+      <button id="priceOk" class="ghost hidden" style="flex:0 0 70px">Save</button>
+      <span id="tapMsg" class="mute" style="font-size:13px"></span>
+    </div>
     <div id="histWrap" style="display:none"><h3>Price over time</h3><div id="hist"></div></div>
   </div>
 
@@ -353,7 +360,7 @@
 // show any script error on screen (phones have no console); tap to dismiss
 window.addEventListener("error", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + e.message + " (line " + e.lineno + ")"; b.classList.remove("hidden"); b.onclick = () => b.classList.add("hidden"); });
 window.addEventListener("unhandledrejection", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + (e.reason && e.reason.message || e.reason); b.classList.remove("hidden"); });
-const BUILD = "2026-12-05n";      // bump on every deploy so phones fetch fresh data instead of cached copies
+const BUILD = "2026-12-05o";      // bump on every deploy so phones fetch fresh data instead of cached copies
 const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } },
                 set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
@@ -405,6 +412,7 @@ $("q").addEventListener("input", e => { clearTimeout(qTimer); const v = e.target
 function select(p, ml) {
   current = p; $("hits").innerHTML = ""; $("q").value = ""; $("productCard").classList.remove("hidden");
   $("pName").textContent = p.name; $("pFam").textContent = p.family; $("priceIn").value = "";
+  $("priceIn").classList.add("hidden"); $("priceOk").classList.add("hidden");
   $("pMeta").textContent = p.tier === "vermouth" ? [p.type, p.origin, p.family].join(" · ") : [p.family, p.grade, p.age ? p.age + " yr" : "No age statement", p.proof ? p.proof + " proof" : null].filter(Boolean).join(" · ");
   const s = String(Math.round(ml || p.size_ml || 750));
   if (![...$("size").options].some(o => o.value === s)) $("size").add(new Option(sizeName(+s), s));
@@ -595,7 +603,7 @@ function render() {
   const R = MODEL.regions[REGION] || MODEL.regions.dc, rk = k * R.factor;
   document.querySelectorAll(".taps button").forEach(b => b.classList.remove("on")); $("tapMsg").textContent = "";
   renderSummary(p, s, rk);
-  if (!s) { MKT = null; $("verdictBig").textContent = ""; $("verdictSub").textContent = ""; $("bands").innerHTML = p.last_price ? `<div class="mute">Discontinued: last seen in ${p.last_price.state} state stores in ${p.last_price.year} at ${fmt(p.last_price.p750 * k)}. Old stock: anything near that is fair.</div>` : '<div class="mute">No price data yet.</div>'; $("basis").textContent = ""; $("local").textContent = ""; BANDS = null; return; }
+  if (!s) { $("bands").innerHTML = p.last_price ? `<div class="mute">Discontinued: last seen in ${p.last_price.state} state stores in ${p.last_price.year} at ${fmt(p.last_price.p750 * k)}. Old stock: anything near that is fair.</div>` : '<div class="mute">No price data yet.</div>'; $("basis").textContent = ""; $("local").textContent = ""; BANDS = null; return; }
   const lo = s.deal_below * rk, hi = s.over_above * rk; BANDS = { lo, hi };
   $("tLo").textContent = fmt(lo); $("tHi").textContent = fmt(hi);
   // local line: state-store price where the state sets it, tax, calibration caveat
@@ -606,15 +614,11 @@ function render() {
   if (R.uncalibrated) loc.push("Not calibrated here yet: your taps help.");
   if (R.tax) loc.push(`~${fmt(s.typical * rk * (1 + R.tax))} with tax.`);
   $("local").textContent = loc.join(" ");
-  // range bar: deal (green) below lo, fair (amber) to hi, overpriced (red) above; marker follows the typed shelf price
-  const typ = s.typical * rk, rmin = Math.min(lo * 0.75, typ * 0.6), rmax = Math.max(hi * 1.3, typ * 1.5);
-  MKT = { lo, hi, typ, rmin, rmax, alloc: s.allocated, low: LOWC(p) };
-  const pos = v => Math.max(0, Math.min(100, (v - rmin) / (rmax - rmin) * 100));
-  const [cg, cy, cr] = LOWC(p) ? ["#3f4a42", "#4d4536", "#4d3a35"] : ["#3fa66b", "#d6b23a", "#d0533f"];
-  $("bands").innerHTML = `<div class="range" style="background:linear-gradient(to right,${cg} 0 ${pos(lo)}%,${cy} ${pos(lo)}% ${pos(hi)}%,${cr} ${pos(hi)}% 100%)">
-      <div class="marker hidden" id="marker"></div></div>
-    <div class="rlabels"><span>${s.allocated ? "Grab it" : LOWC(p) ? "Low" : "Deal"} under ${fmt(lo)}</span><span>${fmt(typ)} typical</span><span>over ${fmt(hi)}</span></div>`;
-  updateVerdict();
+  // big price boxes: what's a deal, fair, overpriced here (greyed for limited data)
+  $("bands").innerHTML = `<div class="bands${LOWC(p) ? " low" : ""}">
+      <div class="band g"><span>${s.allocated ? "Grab it" : LOWC(p) ? "Low" : "Deal"}</span><b>under ${fmt(lo)}</b></div>
+      <div class="band y"><span>${LOWC(p) ? "Typical" : "Fair"}</span><b>${fmt(lo)}–${fmt(hi)}</b></div>
+      <div class="band r"><span>${s.allocated ? "Hype price" : LOWC(p) ? "High" : "Overpriced"}</span><b>over ${fmt(hi)}</b></div></div>`;
   const src = s.basis === "model estimate" ? "model estimate" : p.us ? "state list price" : `${s.sources} local price${s.sources > 1 ? "s" : ""}`;
   const seen = p.seen ? ` Prices as of ${new Date(p.seen + "-15").toLocaleString("en-US", { month: "short", year: "numeric" })}.` : "";
   $("basis").textContent = (LOWC(p) ? `Seen at about ${fmt(s.typical * rk)} · ${src}. Limited data.` : `Typical ~${fmt(s.typical * rk)} · ${src}.`) + (s.allocated ? " Allocated: near list is a find." : "") + seen;
@@ -622,7 +626,6 @@ function render() {
 $("size").addEventListener("change", render);
 
 // ---------- three-lens summary + typed-price verdict ----------
-let MKT = null;
 function renderSummary(p, s, rk) {
   const pr = p.peer, qd = p.quad;
   const spec = pr ? (pr.kind === "tier" ? pr.label : pr.pct != null ? (pr.pct > 0 ? "+" : "") + pr.pct + "% vs similar" : pr.label.split(":")[0]) : "No comparison";
@@ -631,19 +634,7 @@ function renderSummary(p, s, rk) {
   $("summary").innerHTML = `<div>Market<b>${s ? "~" + fmt(s.typical * rk) : p.last_price ? "Discontinued" : "No price"}</b></div>
     <div>Specs<b>${spec}</b></div><div>Drinking value<b>${drink}</b></div>`;
 }
-function updateVerdict() {
-  if (!MKT) return;
-  const v = +$("priceIn").value, m = $("marker");
-  if (!(v > 0)) { $("verdictBig").textContent = "Enter the shelf price"; $("verdictBig").style.color = "var(--forest)";
-    $("verdictSub").textContent = MKT.low ? "Limited data: a rough guide." : ""; m?.classList.add("hidden"); return; }
-  const lab = v < MKT.lo ? (MKT.alloc ? "Grab it" : MKT.low ? "Below typical" : "Deal") : v > MKT.hi ? (MKT.alloc ? "Hype price" : MKT.low ? "Above typical" : "Overpriced") : (MKT.low ? "Typical price" : "Fair price");
-  $("verdictBig").textContent = lab;
-  $("verdictBig").style.color = MKT.low ? "var(--forest)" : v < MKT.lo ? "var(--green)" : v > MKT.hi ? "var(--red)" : "var(--forest)";
-  const d = (v / MKT.typ - 1) * 100;
-  $("verdictSub").textContent = Math.abs(d) < 1 ? "Right at the typical price." : `${Math.abs(d).toFixed(0)}% ${d < 0 ? "below" : "above"} the typical price.`;
-  if (m) { m.classList.remove("hidden"); m.style.left = `calc(${Math.max(0, Math.min(100, (v - MKT.rmin) / (MKT.rmax - MKT.rmin) * 100))}% - 2px)`; }
-}
-$("priceIn").addEventListener("input", updateVerdict);
+
 
 // ---------- region (location-aware bands) ----------
 // Only the region code is kept on the phone; coordinates are rounded to ~1 km and only sent with a price tap.
@@ -689,8 +680,9 @@ function tap(bucket, price = null) {
   $("tapMsg").textContent = "Thanks ✓";
 }
 document.querySelectorAll(".taps button").forEach(b => b.onclick = () => tap(b.dataset.b));
+$("typeLink").onclick = e => { e.preventDefault(); $("priceIn").classList.remove("hidden"); $("priceOk").classList.remove("hidden"); $("priceIn").focus(); };
 $("priceOk").onclick = () => { const v = +$("priceIn").value; if (!(v > 0 && v < 20000) || !BANDS) return;
-  tap(v < BANDS.lo ? "below" : v > BANDS.hi ? "above" : "in", v); };
+  tap(v < BANDS.lo ? "below" : v > BANDS.hi ? "above" : "in", v); $("priceIn").value = ""; };
 $("wrongBtn").onclick = () => { if (lastUpc) { delete upcMap[lastUpc]; store.set("upcMap", upcMap); }
   $("productCard").classList.add("hidden"); $("q").focus();
   if (lastUpc) { $("linkUpc").textContent = lastUpc; $("linkBox").classList.remove("hidden"); } };
