@@ -252,7 +252,7 @@
 
   <div class="mblock"><h4><i></i>Where the numbers come from</h4>
     <div class="srcgrid">
-      <div><b>State price lists</b>Virginia ABC, Pennsylvania (10 years), North Carolina, Utah, Vermont, Michigan, Iowa, Montgomery County MD</div>
+      <div><b>State price lists</b>Virginia ABC, Pennsylvania (10 years), North Carolina, Utah, Vermont, Michigan, Idaho, Oregon, Iowa, Montgomery County MD</div>
       <div><b>Store shelf prices</b>Large DC-area and California retailers, used to calibrate (not shown)</div>
       <div><b>Enthusiast reviews</b>~51,000 scored reviews from Reddit's whisky communities</div>
       <div><b>Store ratings</b>Customer star ratings, adjusted for popularity</div>
@@ -314,7 +314,7 @@
       <li>Prices move; we refresh quarterly. Your taps keep ranges current between refreshes.</li>
       <li>Information only, not advice. We don't sell alcohol.</li></ul></div>
 
-  <div class="mute" style="font-size:12px;margin:10px 0 4px">Data credits: Iowa Alcoholic Beverages Division (CC BY 4.0), Pennsylvania Liquor Control Board, North Carolina ABC Commission, Utah Department of Alcoholic Beverage Services, Vermont Department of Liquor and Lottery (802Spirits), Montgomery County (MD) Alcohol Beverage Services, Michigan Liquor Control Commission, Virginia ABC, Open Food Facts (ODbL), <a href="https://github.com/the-remade-agency/global-spirits-inventory" target="_blank" rel="noopener" style="color:inherit">Global Spirits Inventory</a> (E. Pace, The Remade Agency, CC BY 4.0; matched to our bottles), Reddit Whisk(e)y Network Review Archive.</div>
+  <div class="mute" style="font-size:12px;margin:10px 0 4px">Data credits: Iowa Alcoholic Beverages Division (CC BY 4.0), Pennsylvania Liquor Control Board, North Carolina ABC Commission, Utah Department of Alcoholic Beverage Services, Vermont Department of Liquor and Lottery (802Spirits), Montgomery County (MD) Alcohol Beverage Services, Michigan Liquor Control Commission, Virginia ABC, Idaho State Liquor Division, Oregon Liquor &amp; Cannabis Commission, Open Food Facts (ODbL), <a href="https://github.com/the-remade-agency/global-spirits-inventory" target="_blank" rel="noopener" style="color:inherit">Global Spirits Inventory</a> (E. Pace, The Remade Agency, CC BY 4.0; matched to our bottles), Reddit Whisk(e)y Network Review Archive.</div>
   <button id="methodScan" style="margin-top:12px">Start scanning</button>
 </section>
 
@@ -410,7 +410,7 @@
 // show any script error on screen (phones have no console); tap to dismiss
 window.addEventListener("error", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + e.message + " (line " + e.lineno + ")"; b.classList.remove("hidden"); b.onclick = () => b.classList.add("hidden"); });
 window.addEventListener("unhandledrejection", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + (e.reason && e.reason.message || e.reason); b.classList.remove("hidden"); });
-const BUILD = "2026-12-13a";      // bump on every deploy so phones fetch fresh data instead of cached copies
+const BUILD = "2026-12-13b";      // bump on every deploy so phones fetch fresh data instead of cached copies
 const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } },
                 set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
@@ -762,7 +762,7 @@ function render() {
   renderSummary(p, s, rk);
   // State store prices (public lists only; private stores stay unnamed). Drawn before the no-range exit below, like everything
   // that must change with the bottle: this page is reused, so whatever isn't redrawn still shows the previous bottle.
-  const STN = { va_abc: "Virginia ABC", moco: "Montgomery Co. MD", nc: "North Carolina", pa: "Pennsylvania", michigan: "Michigan", ut: "Utah", vt: "Vermont", iowa: "Iowa (list)" };
+  const STN = { va_abc: "Virginia ABC", moco: "Montgomery Co. MD", nc: "North Carolina", pa: "Pennsylvania", michigan: "Michigan", ut: "Utah", vt: "Vermont", id: "Idaho", or: "Oregon", iowa: "Iowa (list)" };
   const sp = Object.entries(p.ref_p750 || {}).filter(([kk, v]) => STN[kk] && v), priv = s ? Math.max(0, (s.sources || 0) - sp.length) : 0;
   $("storesSec").style.display = sp.length ? "" : "none";
   $("stores").innerHTML = `<div class="sgrid">${sp.map(([kk, v]) => `<div><small>${STN[kk]}</small><b>${fmt(v * k)}</b></div>`).join("")}</div>`
@@ -778,7 +778,7 @@ function render() {
   if (st) loc.push(`${REGION === "moco" ? "County" : "State"} store price: ${fmt(st * k)}.`);
   if (mi) loc.push(`Michigan minimum: ${fmt(mi * k)}.`);
   if (R.tax_in_price) loc.push("State store prices include tax.");
-  else if (R.tax || R.pct) loc.push(`~${fmt(s.typical * rk * OTD())} out the door with ${+(((R.tax || 0) + (R.pct || 0)) * 100).toFixed(2)}% tax${R.pct ? " (incl. city liquor tax)" : ""}.`);
+  else if (R.tax || R.pct) loc.push(`~${fmt(s.typical * rk * OTD() + (R.reg || 0) * ml / 750)} out the door with ${+(((R.tax || 0) + (R.pct || 0)) * 100).toFixed(2)}% tax${R.reg ? ` + ${fmt(R.reg * ml / 750)} liter tax` : R.pct ? " (incl. liquor tax)" : ""}.`);
   $("local").textContent = loc.join(" ");
   $("coverage").textContent = R.note || ""; $("coverage").style.display = R.note ? "" : "none";
   // big price boxes: what's a deal, fair, overpriced here (greyed for limited data)

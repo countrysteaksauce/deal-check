@@ -14,7 +14,7 @@
      "price": 24.0,
      "why": "Better-rated than 72%, pricier than only 10%",
      "q": 0.72,
-     "p": 0.095
+     "p": 0.096
     },
     {
      "key": "us four roses single barrel oesq",
@@ -22,16 +22,16 @@
      "price": 49.99,
      "why": "Better-rated than 94%, pricier than only 39%",
      "q": 0.945,
-     "p": 0.387,
+     "p": 0.386,
      "age": 7.0
     },
     {
      "key": "vermouth noilly prat extra dry vermouth",
      "name": "Noilly Prat Extra Dry Vermouth",
      "price": 16.0,
-     "why": "Better-rated than 96%, pricier than only 43%",
+     "why": "Better-rated than 96%, pricier than only 41%",
      "q": 0.955,
-     "p": 0.432,
+     "p": 0.409,
      "pct": -32
     },
     {
@@ -40,7 +40,7 @@
      "price": 75.0,
      "why": "Better-rated than 93%, pricier than only 50%",
      "q": 0.927,
-     "p": 0.498,
+     "p": 0.5,
      "pct": -5,
      "hist": [
       59.99,
@@ -59,12 +59,33 @@
      "off": -4
     },
     {
+     "key": "us wild turkey rare breed",
+     "name": "Wild Turkey Rare Breed",
+     "price": 50.0,
+     "why": "Better-rated than 84%, pricier than only 43%",
+     "q": 0.845,
+     "p": 0.426,
+     "hist": [
+      46.99,
+      46.99,
+      46.99,
+      46.99,
+      46.99,
+      48.89,
+      49.99,
+      49.99,
+      49.99
+     ],
+     "hype_pct": -5,
+     "off": -5
+    },
+    {
      "key": "ardbeg 10 year islay single malt",
      "name": "Ardbeg 10 Year Islay Single Malt",
      "price": 65.0,
      "why": "Better-rated than 82%, pricier than only 40%",
      "q": 0.815,
-     "p": 0.398,
+     "p": 0.4,
      "pct": -8,
      "hist": [
       51.99,
@@ -82,31 +103,6 @@
      "hype_pct": 11,
      "off": 0,
      "age": 10.0
-    },
-    {
-     "key": "highland park 12 year single malt scotch",
-     "name": "Highland Park 12 Year Single Malt Scotch",
-     "price": 60.0,
-     "why": "Better-rated than 71%, pricier than only 35%",
-     "q": 0.707,
-     "p": 0.349,
-     "pct": -20,
-     "hist": [
-      54.99,
-      54.99,
-      54.99,
-      55.99,
-      57.99,
-      57.99,
-      57.99,
-      59.99,
-      59.99,
-      59.99,
-      59.99
-     ],
-     "hype_pct": -3,
-     "off": -5,
-     "age": 12.0
     }
    ]
   },
@@ -210,7 +206,7 @@
      "price": 16.0,
      "why": "Better-rated than 96% of vermouth",
      "q": 0.955,
-     "p": 0.432,
+     "p": 0.409,
      "pct": -32
     },
     {
@@ -264,7 +260,7 @@
      "price": 24.0,
      "why": "Better-rated than 72% of american whiskey",
      "q": 0.72,
-     "p": 0.095
+     "p": 0.096
     },
     {
      "key": "us four roses small batch",
@@ -272,7 +268,7 @@
      "price": 38.02,
      "why": "Better-rated than 66% of american whiskey",
      "q": 0.664,
-     "p": 0.275,
+     "p": 0.272,
      "hist": [
       29.99,
       29.99,
@@ -292,11 +288,11 @@
     {
      "key": "courvoisier vs cognac",
      "name": "Courvoisier VS Cognac",
-     "price": 34.0,
+     "price": 32.0,
      "why": "Better-rated than 65% of brandy",
      "q": 0.646,
-     "p": 0.413,
-     "pct": 15,
+     "p": 0.364,
+     "pct": 9,
      "hist": [
       29.99,
       29.03,
@@ -355,7 +351,7 @@
      "price": 100.0,
      "why": "Top 2% rated in whisky",
      "q": 0.982,
-     "p": 0.68,
+     "p": 0.681,
      "pct": -27,
      "age": 10.0
     },
@@ -373,7 +369,7 @@
      "price": 66.79,
      "why": "Top 3% rated in american whiskey",
      "q": 0.972,
-     "p": 0.651
+     "p": 0.654
     },
     {
      "key": "remy martin xo cognac",
@@ -413,9 +409,9 @@
      "key": "macallan rare cask single malt scotch",
      "name": "Macallan Rare Cask Single Malt Scotch",
      "price": 350.0,
-     "why": "Pricier than 92%, better-rated than only 16%",
+     "why": "Pricier than 93%, better-rated than only 16%",
      "q": 0.16,
-     "p": 0.925,
+     "p": 0.926,
      "pct": 122,
      "hist": [
       299.99,
@@ -495,7 +491,7 @@
      "price": 100.0,
      "why": "Pricier than 68%, better-rated than only 26%",
      "q": 0.264,
-     "p": 0.68,
+     "p": 0.681,
      "pct": 63,
      "hist": [
       89.95,
@@ -598,10 +594,10 @@
     {
      "key": "us henry mckenna single barrel 10yr",
      "name": "Henry Mckenna Single Barrel 10YR",
-     "price": 68.39,
+     "price": 66.79,
      "why": "+78% over inflation since 2016",
      "q": 0.633,
-     "p": 0.657,
+     "p": 0.654,
      "hist": [
       34.99,
       29.99,
@@ -623,7 +619,7 @@
      "price": 100.0,
      "why": "+63% over inflation since 2016",
      "q": 0.538,
-     "p": 0.68,
+     "p": 0.681,
      "pct": 0,
      "hist": [
       59.99,
@@ -693,7 +689,7 @@
      "price": 149.99,
      "why": "+33% over inflation since 2017",
      "q": 0.81,
-     "p": 0.792,
+     "p": 0.794,
      "pct": 24,
      "hist": [
       114.99,
@@ -717,7 +713,7 @@
      "price": 14.0,
      "why": "+33% over inflation since 2016",
      "q": 0.455,
-     "p": 0.318,
+     "p": 0.295,
      "pct": -44,
      "hist": [
       7.12,
@@ -750,7 +746,7 @@
      "price": 70.0,
      "why": "Cut 8% from peak",
      "q": 0.181,
-     "p": 0.446,
+     "p": 0.448,
      "pct": 2,
      "hist": [
       44.99,
@@ -795,7 +791,7 @@
      "price": 170.0,
      "why": "Cut 7% from peak",
      "q": 0.564,
-     "p": 0.822,
+     "p": 0.823,
      "pct": -11,
      "hist": [
       84.99,
@@ -843,7 +839,7 @@
      "price": 50.0,
      "why": "Cut 6% from peak",
      "q": 0.031,
-     "p": 0.26,
+     "p": 0.263,
      "pct": 0,
      "hist": [
       34.99,
@@ -863,7 +859,7 @@
      "price": 130.0,
      "why": "Cut 6% from peak",
      "q": 0.562,
-     "p": 0.759,
+     "p": 0.758,
      "pct": 9,
      "hist": [
       99.99,
