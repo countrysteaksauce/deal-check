@@ -12,18 +12,9 @@
      "key": "us benchmark full proof",
      "name": "Benchmark Full Proof",
      "price": 24.0,
-     "why": "Better-rated than 72%, pricier than only 10%",
-     "q": 0.723,
-     "p": 0.096
-    },
-    {
-     "key": "us four roses single barrel oesq",
-     "name": "Four Roses Single Barrel OESQ",
-     "price": 49.99,
-     "why": "Better-rated than 94%, pricier than only 39%",
-     "q": 0.945,
-     "p": 0.386,
-     "age": 7.0
+     "why": "Better-rated than 72%, pricier than only 9%",
+     "q": 0.72,
+     "p": 0.094
     },
     {
      "key": "vermouth noilly prat extra dry vermouth",
@@ -35,11 +26,20 @@
      "pct": -32
     },
     {
+     "key": "us four roses single barrel oesq",
+     "name": "Four Roses Single Barrel OESQ",
+     "price": 50.0,
+     "why": "Better-rated than 94%, pricier than only 42%",
+     "q": 0.938,
+     "p": 0.422,
+     "age": 7.0
+    },
+    {
      "key": "laphroaig quarter cask",
      "name": "Laphroaig Quarter Cask",
      "price": 75.0,
      "why": "Better-rated than 93%, pricier than only 50%",
-     "q": 0.928,
+     "q": 0.929,
      "p": 0.498,
      "pct": -5,
      "hist": [
@@ -59,33 +59,12 @@
      "off": -4
     },
     {
-     "key": "us wild turkey rare breed",
-     "name": "Wild Turkey Rare Breed",
-     "price": 50.0,
-     "why": "Better-rated than 84%, pricier than only 43%",
-     "q": 0.844,
-     "p": 0.426,
-     "hist": [
-      46.99,
-      46.99,
-      46.99,
-      46.99,
-      46.99,
-      48.89,
-      49.99,
-      49.99,
-      49.99
-     ],
-     "hype_pct": -5,
-     "off": -5
-    },
-    {
      "key": "ardbeg 10 year islay single malt",
      "name": "Ardbeg 10 Year Islay Single Malt",
      "price": 65.0,
-     "why": "Better-rated than 82%, pricier than only 40%",
-     "q": 0.816,
-     "p": 0.398,
+     "why": "Better-rated than 82%, pricier than only 39%",
+     "q": 0.818,
+     "p": 0.394,
      "pct": -8,
      "hist": [
       51.99,
@@ -103,6 +82,27 @@
      "hype_pct": 11,
      "off": 0,
      "age": 10.0
+    },
+    {
+     "key": "us wild turkey rare breed",
+     "name": "Wild Turkey Rare Breed",
+     "price": 50.0,
+     "why": "Better-rated than 84%, pricier than only 42%",
+     "q": 0.838,
+     "p": 0.422,
+     "hist": [
+      46.99,
+      46.99,
+      46.99,
+      46.99,
+      46.99,
+      48.89,
+      49.99,
+      49.99,
+      49.99
+     ],
+     "hype_pct": -5,
+     "off": -5
     }
    ]
   },
@@ -118,8 +118,8 @@
      "name": "Dalmore 18 Year Single Malt Scotch",
      "price": 375.0,
      "why": "159% above 18-yr single malts",
-     "q": 0.589,
-     "p": 0.937,
+     "q": 0.577,
+     "p": 0.936,
      "pct": 159,
      "age": 18.0
     },
@@ -129,7 +129,7 @@
      "price": 375.0,
      "why": "150% above 18-yr single malts",
      "q": 0.76,
-     "p": 0.937,
+     "p": 0.936,
      "pct": 150,
      "hist": [
       329.99,
@@ -166,8 +166,8 @@
      "name": "Chivas Royal Salute 21 Yr Scotch Whisky",
      "price": 250.0,
      "why": "141% above 21-yr blends",
-     "q": 0.418,
-     "p": 0.892,
+     "q": 0.421,
+     "p": 0.89,
      "pct": 141,
      "age": 21.0
     },
@@ -176,8 +176,8 @@
      "name": "Glendronach 18 Year Single Malt Scotch Whisky",
      "price": 300.0,
      "why": "118% above 18-yr single malts",
-     "q": 0.913,
-     "p": 0.911,
+     "q": 0.911,
+     "p": 0.91,
      "pct": 118,
      "age": 18.0
     },
@@ -186,8 +186,8 @@
      "name": "Balvenie 18 Yr French Pineau Cask Single Malt Scotch Whisky",
      "price": 400.0,
      "why": "117% above 18-yr single malts",
-     "q": 0.883,
-     "p": 0.941,
+     "q": 0.881,
+     "p": 0.94,
      "pct": 117,
      "age": 18.0
     }
@@ -240,7 +240,7 @@
      "price": 24.0,
      "why": "Better-rated than 76% of amaro & aperitif",
      "q": 0.762,
-     "p": 0.405,
+     "p": 0.381,
      "pct": -15,
      "hist": [
       19.99,
@@ -259,16 +259,25 @@
      "name": "Benchmark Full Proof",
      "price": 24.0,
      "why": "Better-rated than 72% of american whiskey",
-     "q": 0.723,
-     "p": 0.096
+     "q": 0.72,
+     "p": 0.094
+    },
+    {
+     "key": "aperitif cocchi americano",
+     "name": "Cocchi Americano",
+     "price": 24.0,
+     "why": "Better-rated than 67% of amaro & aperitif",
+     "q": 0.667,
+     "p": 0.381,
+     "pct": -15
     },
     {
      "key": "us four roses small batch",
      "name": "Four Roses Small Batch",
      "price": 38.02,
      "why": "Better-rated than 66% of american whiskey",
-     "q": 0.66,
-     "p": 0.272,
+     "q": 0.657,
+     "p": 0.263,
      "hist": [
       29.99,
       29.99,
@@ -284,31 +293,6 @@
      ],
      "hype_pct": 8,
      "off": -4
-    },
-    {
-     "key": "courvoisier vs cognac",
-     "name": "Courvoisier VS Cognac",
-     "price": 32.0,
-     "why": "Better-rated than 65% of brandy",
-     "q": 0.646,
-     "p": 0.364,
-     "pct": 9,
-     "hist": [
-      29.99,
-      29.03,
-      29.03,
-      29.99,
-      31.99,
-      31.99,
-      35.1,
-      38.61,
-      38.61,
-      31.99,
-      36.18
-     ],
-     "hype_pct": 7,
-     "off": -7,
-     "age": 2.0
     }
    ]
   },
@@ -325,7 +309,7 @@
      "price": 181.54,
      "why": "Top 1% rated in american whiskey",
      "q": 0.99,
-     "p": 0.945,
+     "p": 0.944,
      "age": 12.0
     },
     {
@@ -334,7 +318,7 @@
      "price": 205.5,
      "why": "Top 1% rated in american whiskey",
      "q": 0.987,
-     "p": 0.962,
+     "p": 0.961,
      "hist": [
       149.99,
       149.99,
@@ -351,7 +335,7 @@
      "price": 100.0,
      "why": "Top 2% rated in whisky",
      "q": 0.982,
-     "p": 0.681,
+     "p": 0.677,
      "pct": -27,
      "age": 10.0
     },
@@ -360,16 +344,16 @@
      "name": "Blantons Straight From the Barrel Bourbon",
      "price": 184.95,
      "why": "Top 2% rated in american whiskey",
-     "q": 0.979,
-     "p": 0.947
+     "q": 0.98,
+     "p": 0.946
     },
     {
      "key": "us stagg bourbon",
      "name": "Stagg Bourbon",
      "price": 66.79,
      "why": "Top 3% rated in american whiskey",
-     "q": 0.972,
-     "p": 0.654
+     "q": 0.973,
+     "p": 0.651
     },
     {
      "key": "remy martin xo cognac",
@@ -409,9 +393,9 @@
      "key": "macallan rare cask single malt scotch",
      "name": "Macallan Rare Cask Single Malt Scotch",
      "price": 350.0,
-     "why": "Pricier than 93%, better-rated than only 16%",
-     "q": 0.159,
-     "p": 0.926,
+     "why": "Pricier than 92%, better-rated than only 16%",
+     "q": 0.162,
+     "p": 0.925,
      "pct": 122,
      "hist": [
       299.99,
@@ -434,7 +418,7 @@
      "name": "Cragganmore Distillers Edition Single Malt Scotch",
      "price": 110.0,
      "why": "Pricier than 72%, better-rated than only 14%",
-     "q": 0.137,
+     "q": 0.135,
      "p": 0.719,
      "pct": -27,
      "hist": [
@@ -470,8 +454,8 @@
      "name": "Chivas Royal Salute 21 Yr Scotch Whisky",
      "price": 250.0,
      "why": "Pricier than 89%, better-rated than only 42%",
-     "q": 0.418,
-     "p": 0.892,
+     "q": 0.421,
+     "p": 0.89,
      "pct": 141,
      "age": 21.0
     },
@@ -486,24 +470,14 @@
      "age": 10.0
     },
     {
-     "key": "hibiki harmony japanese",
-     "name": "Hibiki Harmony Japanese",
-     "price": 100.0,
-     "why": "Pricier than 68%, better-rated than only 26%",
-     "q": 0.262,
-     "p": 0.681,
-     "pct": 63,
-     "hist": [
-      89.95,
-      94.95,
-      94.95,
-      94.95,
-      99.95,
-      99.95,
-      99.95
-     ],
-     "hype_pct": 9,
-     "off": 0
+     "key": "bowmore 18 year single malt",
+     "name": "Bowmore 18 Year Single Malt",
+     "price": 220.0,
+     "why": "Pricier than 88%, better-rated than only 46%",
+     "q": 0.459,
+     "p": 0.878,
+     "pct": 47,
+     "age": 18.0
     }
    ]
   },
@@ -519,8 +493,8 @@
      "name": "Old Rip Van Winkle 10YR (Pappy)",
      "price": 174.68,
      "why": "+108% over inflation since 2022",
-     "q": 0.942,
-     "p": 0.936,
+     "q": 0.935,
+     "p": 0.935,
      "hist": [
       79.95,
       99.95,
@@ -538,8 +512,8 @@
      "name": "Eagle Rare 17 Year Kentucky Straight Bourbon Whiskey",
      "price": 154.99,
      "why": "+41% over inflation since 2023",
-     "q": 0.911,
-     "p": 0.924,
+     "q": 0.92,
+     "p": 0.922,
      "hist": [
       109.99,
       149.99,
@@ -555,8 +529,8 @@
      "name": "George T Stagg",
      "price": 154.12,
      "why": "+41% over inflation since 2023",
-     "q": 0.947,
-     "p": 0.918,
+     "q": 0.954,
+     "p": 0.915,
      "hist": [
       109.99,
       149.99,
@@ -571,8 +545,8 @@
      "name": "William Larue Weller Kentucky Straight Bourbon Whiskey",
      "price": 154.98,
      "why": "+41% over inflation since 2023",
-     "q": 0.427,
-     "p": 0.924,
+     "q": 0.418,
+     "p": 0.922,
      "hist": [
       109.99,
       149.99,
@@ -596,8 +570,8 @@
      "name": "Henry Mckenna Single Barrel 10YR",
      "price": 66.79,
      "why": "+78% over inflation since 2016",
-     "q": 0.634,
-     "p": 0.654,
+     "q": 0.625,
+     "p": 0.651,
      "hist": [
       34.99,
       29.99,
@@ -618,8 +592,8 @@
      "name": "Macallan 12 Year Sherry Oak",
      "price": 100.0,
      "why": "+63% over inflation since 2016",
-     "q": 0.542,
-     "p": 0.681,
+     "q": 0.544,
+     "p": 0.677,
      "pct": 0,
      "hist": [
       59.99,
@@ -643,8 +617,8 @@
      "name": "Glenfiddich 18 Year Old Single Malt Scotch Whisky",
      "price": 160.0,
      "why": "+54% over inflation since 2016",
-     "q": 0.654,
-     "p": 0.812,
+     "q": 0.659,
+     "p": 0.811,
      "pct": 11,
      "hist": [
       109.99,
@@ -689,7 +663,7 @@
      "price": 149.99,
      "why": "+33% over inflation since 2017",
      "q": 0.811,
-     "p": 0.793,
+     "p": 0.791,
      "pct": 24,
      "hist": [
       114.99,
@@ -713,7 +687,7 @@
      "price": 14.0,
      "why": "+33% over inflation since 2016",
      "q": 0.455,
-     "p": 0.295,
+     "p": 0.25,
      "pct": -44,
      "hist": [
       7.12,
@@ -746,7 +720,7 @@
      "price": 70.0,
      "why": "Cut 8% from peak",
      "q": 0.18,
-     "p": 0.446,
+     "p": 0.444,
      "pct": 2,
      "hist": [
       44.99,
@@ -767,8 +741,8 @@
      "name": "Ezra Brooks 99pr Bourbon",
      "price": 24.0,
      "why": "Cut 8% from peak",
-     "q": 0.365,
-     "p": 0.082,
+     "q": 0.374,
+     "p": 0.08,
      "hist": [
       12.52,
       13.03,
@@ -790,8 +764,8 @@
      "name": "Yamazaki Single 12 Year Malt Whisky",
      "price": 170.0,
      "why": "Cut 7% from peak",
-     "q": 0.568,
-     "p": 0.824,
+     "q": 0.57,
+     "p": 0.823,
      "pct": -11,
      "hist": [
       84.99,
@@ -814,7 +788,7 @@
      "price": 140.0,
      "why": "Cut 6% from peak",
      "q": 0.76,
-     "p": 0.781,
+     "p": 0.783,
      "pct": -21,
      "hist": [
       104.99,
@@ -838,8 +812,8 @@
      "name": "The Glenlivet Caribbean Reserve",
      "price": 50.0,
      "why": "Cut 6% from peak",
-     "q": 0.036,
-     "p": 0.26,
+     "q": 0.03,
+     "p": 0.256,
      "pct": 0,
      "hist": [
       34.99,
@@ -856,11 +830,11 @@
     {
      "key": "yellow spot 12yr single pot still whiskey 750ml",
      "name": "Yellow Spot 12yr Single Pot Still Whiskey 750ml",
-     "price": 130.0,
+     "price": 120.0,
      "why": "Cut 6% from peak",
-     "q": 0.591,
-     "p": 0.757,
-     "pct": 9,
+     "q": 0.575,
+     "p": 0.74,
+     "pct": 1,
      "hist": [
       99.99,
       99.99,
