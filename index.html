@@ -418,7 +418,7 @@
 // show any script error on screen (phones have no console); tap to dismiss
 window.addEventListener("error", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + e.message + " (line " + e.lineno + ")"; b.classList.remove("hidden"); b.onclick = () => b.classList.add("hidden"); });
 window.addEventListener("unhandledrejection", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + (e.reason && e.reason.message || e.reason); b.classList.remove("hidden"); });
-const BUILD = "2026-12-13d";      // bump on every deploy so phones fetch fresh data instead of cached copies
+const BUILD = "2026-12-13e";      // bump on every deploy so phones fetch fresh data instead of cached copies
 const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } },
                 set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
@@ -530,7 +530,7 @@ function select(p, ml, upc = null) {
   current = p; $("hits").innerHTML = ""; $("q").value = ""; $("productCard").classList.remove("hidden");
   $("pName").textContent = p.name; $("pFam").textContent = p.family; $("priceIn").value = "";
   $("priceIn").classList.add("hidden"); $("priceOk").classList.add("hidden");
-  $("pMeta").textContent = p.tier === "vermouth" ? [p.type, p.origin, p.family].join(" · ") : [p.family, p.grade, p.age ? p.age + " yr" : "No age statement", p.proof ? p.proof + " proof" : null].filter(Boolean).join(" · ");
+  $("pMeta").textContent = p.tier === "vermouth" ? [p.type, p.origin, p.family].join(" · ") : [p.family, p.grade, p.age ? p.age + " yr" : /\b\d{1,2} ?-?(yo|yrs?|years?)\b/i.test(p.name) ? null : "No age statement", p.proof ? p.proof + " proof" : null].filter(Boolean).join(" · ");
   const s = String(Math.round(ml || p.size_ml || 750));
   if (![...$("size").options].some(o => o.value === s)) $("size").add(new Option(sizeName(+s), s));
   $("size").value = s; render();
@@ -581,8 +581,8 @@ function scatter(p, kr) {
     <path d="${pth(top)}" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"/>
     ${picks.map((a, i) => `<g><circle cx="${X(a.typical).toFixed(1)}" cy="${Y(a.q * 100).toFixed(1)}" r="8" fill="#3fa66b"/>
        <text x="${X(a.typical).toFixed(1)}" y="${(Y(a.q * 100) + 3.5).toFixed(1)}" font-size="10" font-weight="700" fill="#0f1a13" text-anchor="middle">${i + 1}</text></g>`).join("")}
-    <circle cx="${tx}" cy="${ty}" r="7" fill="none" stroke="#f3ece4" stroke-width="2.5" ${qd.est ? 'stroke-dasharray="3 2"' : ""}/><circle cx="${tx}" cy="${ty}" r="3" fill="#f3ece4"/>
-    <text x="${right ? tx + 11 : tx - 11}" y="${ty + 4}" font-size="11" font-weight="700" fill="#f3ece4" text-anchor="${right ? "start" : "end"}">This bottle</text></svg>
+    <circle cx="${tx}" cy="${ty}" r="7" fill="none" stroke="var(--ink)" stroke-width="2.5" ${qd.est ? 'stroke-dasharray="3 2"' : ""}/><circle cx="${tx}" cy="${ty}" r="3" fill="var(--ink)"/>
+    <text x="${right ? tx + 11 : tx - 11}" y="${ty + 4}" font-size="11" font-weight="700" fill="var(--ink)" text-anchor="${right ? "start" : "end"}">This bottle</text></svg>
     <div class="mute" style="font-size:11px;display:flex;gap:12px;flex-wrap:wrap"><span><span style="color:var(--amber)">━</span> Best rating at each price</span><span><span style="color:#a89a8c">┅</span> Typical</span>${prof ? `<span>${PROF(p).trim().replace(/^./, c => c.toUpperCase())} bottles are brighter</span>` : ""}</div>`;
   return svg;
 }

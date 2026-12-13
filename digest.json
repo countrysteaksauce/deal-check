@@ -40,7 +40,7 @@
      "price": 75.0,
      "why": "Better-rated than 93%, pricier than only 50%",
      "q": 0.927,
-     "p": 0.5,
+     "p": 0.499,
      "pct": -5,
      "hist": [
       59.99,
@@ -85,7 +85,7 @@
      "price": 65.0,
      "why": "Better-rated than 82%, pricier than only 40%",
      "q": 0.815,
-     "p": 0.4,
+     "p": 0.399,
      "pct": -8,
      "hist": [
       51.99,
@@ -409,9 +409,9 @@
      "key": "macallan rare cask single malt scotch",
      "name": "Macallan Rare Cask Single Malt Scotch",
      "price": 350.0,
-     "why": "Pricier than 93%, better-rated than only 16%",
+     "why": "Pricier than 92%, better-rated than only 16%",
      "q": 0.16,
-     "p": 0.926,
+     "p": 0.925,
      "pct": 122,
      "hist": [
       299.99,
@@ -435,7 +435,7 @@
      "price": 110.0,
      "why": "Pricier than 72%, better-rated than only 14%",
      "q": 0.135,
-     "p": 0.719,
+     "p": 0.718,
      "pct": -27,
      "hist": [
       99.99,
@@ -689,7 +689,7 @@
      "price": 149.99,
      "why": "+33% over inflation since 2017",
      "q": 0.81,
-     "p": 0.794,
+     "p": 0.793,
      "pct": 24,
      "hist": [
       114.99,
@@ -746,7 +746,7 @@
      "price": 70.0,
      "why": "Cut 8% from peak",
      "q": 0.181,
-     "p": 0.448,
+     "p": 0.446,
      "pct": 2,
      "hist": [
       44.99,
@@ -839,7 +839,7 @@
      "price": 50.0,
      "why": "Cut 6% from peak",
      "q": 0.031,
-     "p": 0.263,
+     "p": 0.262,
      "pct": 0,
      "hist": [
       34.99,
@@ -859,7 +859,7 @@
      "price": 130.0,
      "why": "Cut 6% from peak",
      "q": 0.562,
-     "p": 0.758,
+     "p": 0.757,
      "pct": 9,
      "hist": [
       99.99,
