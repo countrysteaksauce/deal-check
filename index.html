@@ -17,6 +17,7 @@
   h1 .sl { color:var(--amber); }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin:12px 0; }
   button { font:inherit; border:0; border-radius:10px; padding:12px 14px; background:var(--amber); color:#1a120a; font-weight:650; width:100%; cursor:pointer; }
+  button:disabled { opacity:.45; cursor:default; }
   button.gold { background:var(--amber); color:#1a120a; }
   button.ghost { background:transparent; color:var(--forest); border:1px solid var(--line); font-weight:550; }
   input, select { font:inherit; width:100%; padding:11px; border-radius:10px; border:1px solid var(--line); background:#110e0c; color:var(--ink); }
@@ -345,6 +346,7 @@
   <div class="lsec"><div class="eyebrow">Price around here <span id="sizeLbl" class="mute" style="letter-spacing:0;text-transform:none;font-weight:500"></span></div>
     <div id="coverage" class="covnote" style="display:none"></div>
     <div id="bands"></div>
+    <div id="tapBox">
     <div class="mute" style="font-size:13px;margin-top:10px">What's it priced at here?</div>
     <div class="taps">
       <button class="ghost" data-b="below">Below <span id="tLo"></span></button>
@@ -356,6 +358,7 @@
       <input id="priceIn" type="number" inputmode="decimal" placeholder="$" class="hidden" style="flex:0 0 100px">
       <button id="priceOk" class="ghost hidden" style="flex:0 0 70px">Save</button>
       <span id="tapMsg" class="mute" style="font-size:13px"></span>
+    </div>
     </div>
     <div class="trust"><span id="basis"></span> <span id="local"></span></div>
   </div>
@@ -371,7 +374,7 @@
     <div class="lsec" id="specSec"><div class="eyebrow">What's in the bottle</div><div id="spec"></div></div>
     <div class="lsec" id="storesSec"><div class="eyebrow">State store prices</div><div id="stores"></div></div>
     <div class="lsec" id="moreSec"><div class="eyebrow" id="moreHead">More bottles</div><div id="more"></div></div>
-    <div class="lsec"><div class="eyebrow">How sure we are</div><div id="sure"></div></div>
+    <div class="lsec" id="sureSec"><div class="eyebrow">How sure we are</div><div id="sure"></div></div>
   </div>
 
   <div class="lsec">
@@ -407,7 +410,7 @@
 // show any script error on screen (phones have no console); tap to dismiss
 window.addEventListener("error", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + e.message + " (line " + e.lineno + ")"; b.classList.remove("hidden"); b.onclick = () => b.classList.add("hidden"); });
 window.addEventListener("unhandledrejection", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + (e.reason && e.reason.message || e.reason); b.classList.remove("hidden"); });
-const BUILD = "2026-12-12k";      // bump on every deploy so phones fetch fresh data instead of cached copies
+const BUILD = "2026-12-13a";      // bump on every deploy so phones fetch fresh data instead of cached copies
 const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } },
                 set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
@@ -418,15 +421,35 @@ const nz = c => String(c).replace(/^0+/, "");
 const fmt = n => "$" + Math.round(n).toLocaleString();
 const sizeName = ml => ml >= 1000 ? (ml / 1000) + " L" : ml + " ml";
 
-Promise.all([fetch("model.json?v=" + BUILD).then(r=>r.json()), fetch("catalog.json?v=" + BUILD).then(r=>r.json())])
-  .then(([m, c]) => { MODEL = m; CATALOG = c;
-    AKA = {};
-    CATALOG.forEach(p => { p._simple = simple(p.name); p._s = (p.name + " " + (p.brand||"") + " " + (p.aka_names || []).join(" ")).toLowerCase();
-      (p.aka || []).forEach(k => AKA[k] = p.key);
-      Object.entries(p.upcs || {}).forEach(([u, ml]) => (SEED[u] ??= []).push([p.key, ml])); });
-    fillRegions();
-    $("scanMsg").textContent = `${c.length.toLocaleString()} bottles · ${Object.keys(SEED).length.toLocaleString()} barcodes`; })
-  .catch(e => $("scanMsg").textContent = "Couldn't load data: " + e);
+// Load the model and bottle list. Until both are in, the scan button is off and a code that still gets through waits (pendingCode):
+// scanning against an empty list would log a known bottle as unknown and ask to link it.
+let pendingCode = null, loading = false;
+const getJson = async f => { const r = await fetch(`${f}?v=${BUILD}`); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
+async function loadData(tries = 3) {
+  if (CATALOG || loading) return;
+  loading = true; $("scanBtn").disabled = true; $("scanMsg").textContent = "Loading bottles…";
+  for (let i = 1; i <= tries && !CATALOG; i++) {
+    try { const [m, c] = await Promise.all([getJson("model.json"), getJson("catalog.json")]); useData(m, c); }
+    catch (e) { if (i < tries) await new Promise(r => setTimeout(r, 1500 * i)); }
+  }
+  loading = false;
+  if (!CATALOG) { $("scanMsg").innerHTML = 'Couldn\'t load the bottle list. <a href="#" id="retryLoad" style="color:var(--amber)">Try again</a>';
+    $("retryLoad").onclick = e => { e.preventDefault(); loadData(); }; return; }
+  $("scanBtn").disabled = false;
+  $("scanMsg").textContent = `${CATALOG.length.toLocaleString()} bottles · ${Object.keys(SEED).length.toLocaleString()} barcodes`;
+  if (pendingCode) { const c = pendingCode; pendingCode = null; onCode(c); }                      // scanned while loading
+  else if ($("q").value.trim().length >= 2) showHits(search($("q").value));                       // typed while loading
+}
+function useData(m, c) {
+  AKA = {};
+  c.forEach(p => { p._simple = simple(p.name); p._s = (p.name + " " + (p.brand||"") + " " + (p.aka_names || []).join(" ")).toLowerCase();
+    (p.aka || []).forEach(k => AKA[k] = p.key);
+    Object.entries(p.upcs || {}).forEach(([u, ml]) => (SEED[u] ??= []).push([p.key, ml])); });
+  MODEL = m; CATALOG = c;                                                                          // last, so "CATALOG is set" means everything is ready
+  fillRegions();
+}
+window.addEventListener("online", () => loadData());
+loadData();
 
 // ---------- search ----------
 const simple = n => n.toLowerCase().replace(/\b(the|year|yr|years|old|single|malt|scotch|whisky|whiskey|irish|cognac|750ml)\b|[^a-z0-9]/g, "");
@@ -488,7 +511,7 @@ function showHits(list) {
 }
 let qTimer = null;   // wait for a 100 ms pause in typing, so fast typists don't search on every letter
 $("q").addEventListener("input", e => { clearTimeout(qTimer); const v = e.target.value;
-  qTimer = setTimeout(() => { if (!CATALOG) return; if (v.trim().length < 2) { $("hits").innerHTML = ""; return; }
+  qTimer = setTimeout(() => { if (!CATALOG) { loadData(); return; } if (v.trim().length < 2) { $("hits").innerHTML = ""; return; }
     showHits(search(v)); }, 100); });
 
 // ---------- the two answers ----------
@@ -686,7 +709,7 @@ function render() {
   } else $("comp").innerHTML = '<div class="mute" style="margin-top:6px">No breakdown yet.</div>';
 
   // 1d. what's in the bottle: label facts only (pipeline/specs_score.py); separate from ratings and from the price verdict
-  const sc = p.spec; $("specSec").style.display = sc ? "" : "none";
+  const sc = p.spec; $("specSec").style.display = sc ? "" : "none"; if (!sc) $("spec").innerHTML = "";
   if (sc) $("spec").innerHTML = `<div class="spc"><b>${sc.s}</b><small>of 100</small><span><i style="width:${sc.s}%"></i></span></div>
       <div class="spw">${sc.why.map(([t, d]) => `<em class="${d > 0 ? "p" : d < 0 ? "m" : ""}">${d > 0 ? "+ " : d < 0 ? "− " : ""}${t}</em>`).join("")}</div>
       <div class="mute" style="font-size:12px;margin-top:8px">Stronger on paper than ${sc.s}% of our whiskies: age, strength and type only, no brand, price or reviews. ${p.quad && !p.quad.est ? "It can't taste: see the ratings too." : "No ratings for this one yet, and the label can't tell you how well it's made."}${sc.gsi ? " Some facts from the Global Spirits Inventory." : ""}</div>`;
@@ -695,7 +718,7 @@ function render() {
   const s = p.shelf;
   // 2b. ten-year state price history (Pennsylvania PLCB regular shelf price)
   const ph = p.pa_hist;
-  $("histWrap").style.display = ph ? "" : "none";
+  $("histWrap").style.display = ph ? "" : "none"; if (!ph) $("hist").innerHTML = "";
   if (ph) {
     // bottle vs two benchmarks: what it would cost had it tracked inflation (fixed basket) or its category
     let pts = ph.series.length >= 2 ? ph.series.slice() : [[new Date().getFullYear(), ph.now]];
@@ -737,7 +760,16 @@ function render() {
   const R = MODEL.regions[REGION] || MODEL.regions.dc, rk = k * rfFor(p.shelf?.typical, p);
   document.querySelectorAll(".taps button").forEach(b => b.classList.remove("on")); $("tapMsg").textContent = "";
   renderSummary(p, s, rk);
-  if (!s) { $("bands").innerHTML = p.last_price ? `<div class="mute">Discontinued: last seen in ${p.last_price.state} state stores in ${p.last_price.year} at ${fmt(p.last_price.p750 * k)}. Old stock: anything near that is fair.</div>` : '<div class="mute">No price data yet.</div>'; $("basis").textContent = ""; $("local").textContent = ""; BANDS = null; return; }
+  // State store prices (public lists only; private stores stay unnamed). Drawn before the no-range exit below, like everything
+  // that must change with the bottle: this page is reused, so whatever isn't redrawn still shows the previous bottle.
+  const STN = { va_abc: "Virginia ABC", moco: "Montgomery Co. MD", nc: "North Carolina", pa: "Pennsylvania", michigan: "Michigan", ut: "Utah", vt: "Vermont", iowa: "Iowa (list)" };
+  const sp = Object.entries(p.ref_p750 || {}).filter(([kk, v]) => STN[kk] && v), priv = s ? Math.max(0, (s.sources || 0) - sp.length) : 0;
+  $("storesSec").style.display = sp.length ? "" : "none";
+  $("stores").innerHTML = `<div class="sgrid">${sp.map(([kk, v]) => `<div><small>${STN[kk]}</small><b>${fmt(v * k)}</b></div>`).join("")}</div>`
+    + (priv ? `<div class="mute" style="font-size:12px;margin-top:6px">Plus ${priv} private store${priv > 1 ? "s" : ""} we don't name.</div>` : "");
+  $("tapBox").style.display = $("sureSec").style.display = s ? "" : "none";      // no range: nothing to tap against, nothing to be sure of
+  if (!s) { $("coverage").style.display = "none"; $("sure").innerHTML = $("tLo").textContent = $("tHi").textContent = "";
+    $("bands").innerHTML = p.last_price ? `<div class="mute">Discontinued: last seen in ${p.last_price.state} state stores in ${p.last_price.year} at ${fmt(p.last_price.p750 * k)}. Old stock: anything near that is fair.</div>` : `<div class="mute">${sp.length ? "Too rare for a fair-price range. State store prices are under Why?" : "No price data yet."}</div>`; $("basis").textContent = ""; $("local").textContent = ""; BANDS = null; return; }
   const lo = s.deal_below * rk, hi = s.over_above * rk; BANDS = { lo, hi, typ: s.typical * rk };
   $("tLo").textContent = fmt(lo); $("tHi").textContent = fmt(hi);
   // local line: state-store price where the state sets it, tax, calibration caveat
@@ -756,13 +788,7 @@ function render() {
       <div class="band r"><span>${s.allocated ? "Hype price" : LOWC(p) ? "High" : "Overpriced"}</span><b>over ${fmt(hi)}</b></div></div>`;
   const src = s.basis === "model estimate" ? "model estimate" : s.basis === "state list price" ? "state list price" : `${s.sources} local price${s.sources > 1 ? "s" : ""}`;
   const seen = p.seen ? ` Prices as of ${new Date(p.seen + "-15").toLocaleString("en-US", { month: "short", year: "numeric" })}.` : "";
-  // Why? state store prices (public lists only; private stores stay unnamed) and how sure we are
-  const STN = { va_abc: "Virginia ABC", moco: "Montgomery Co. MD", nc: "North Carolina", pa: "Pennsylvania", michigan: "Michigan", ut: "Utah", vt: "Vermont", iowa: "Iowa (list)" };
-  const sp = Object.entries(p.ref_p750 || {}).filter(([kk, v]) => STN[kk] && v);
-  $("storesSec").style.display = sp.length ? "" : "none";
-  const priv = Math.max(0, (s.sources || 0) - sp.length);
-  $("stores").innerHTML = `<div class="sgrid">${sp.map(([kk, v]) => `<div><small>${STN[kk]}</small><b>${fmt(v * k)}</b></div>`).join("")}</div>`
-    + (priv ? `<div class="mute" style="font-size:12px;margin-top:6px">Plus ${priv} private store${priv > 1 ? "s" : ""} we don't name.</div>` : "");
+  // Why? how sure we are
   const tiers = MODEL.errors?.by_tier || [], tv = s.typical * rk;
   const tier = tiers.find(t => tv < 50 ? /under/.test(t[0]) : tv < 100 ? /^\$50/.test(t[0]) : tv < 250 ? /^\$100/.test(t[0]) : /\+/.test(t[0]));
   const qline = p.qv ? (Math.abs(p.qv.resid) < 2 ? "Rated right where its price suggests." : p.qv.resid > 0 ? `Rated ${p.qv.resid} points above what its price suggests.` : `Rated ${-p.qv.resid} points below what its price suggests.`) : "";
@@ -808,7 +834,7 @@ function regionFor(lat, lon) {
     if (inside(r.poly, lat, lon)) return k;
   return "other";
 }
-$("locBtn").onclick = () => navigator.geolocation?.getCurrentPosition(pos => {
+$("locBtn").onclick = () => MODEL && navigator.geolocation?.getCurrentPosition(pos => {
   const { latitude: la, longitude: lo } = pos.coords;
   COARSE = [Math.round(la * 100) / 100, Math.round(lo * 100) / 100];
   REGION = regionFor(la, lo); store.set("region", REGION); $("region").value = REGION; if (current) render();
@@ -996,7 +1022,7 @@ function renderDiscover() {
 $("fMax").oninput = () => { discN = 20; renderDiscover(); };
 $("dMore").onclick = () => { discN += 20; renderDiscover(); };
 $("fReset").onclick = e => { e.preventDefault(); ["fCat", "fAge", "fSort", "fSty"].forEach(id => $(id).selectedIndex = 0); $("fMax").value = 300; discN = 20; renderDiscover(); };
-const openDiscover = from => { discFrom = from; show("discover"); renderDiscover(); };
+const openDiscover = from => { if (!CATALOG) { show("app"); loadData(); return; } discFrom = from; show("discover"); renderDiscover(); };
 $("discoverBtn").onclick = () => openDiscover("landing");
 $("discoverLink").onclick = e => { e.preventDefault(); openDiscover("app"); };
 $("discoverBack").onclick = e => { e.preventDefault(); show(discFrom); };
@@ -1027,6 +1053,7 @@ $("stopBtn").onclick = stopScan;
 // Every recognized scan is counted, so we can tell how often scanning works. key null = shared barcode, the app had to ask.
 function logScan(upc, key) { if (okUpc(upc)) enqueue("scans", { upc, key }); }
 function onCode(code) {
+  if (!CATALOG) { pendingCode = code; $("scanMsg").textContent = "Got it. Loading bottles…"; loadData(); return; }
   const upc = nz(code); navigator.vibrate?.(60);
   let key = upcMap[upc], ml = null;
   const on = SEED[upc] || [];
