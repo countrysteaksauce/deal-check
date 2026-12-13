@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deal Check">
+<title>Spirits Deal Check</title>
+<style>
+  :root { --bg:#14110f; --card:#1f1a17; --line:#3a312b; --ink:#f3ece4; --forest:#f3ece4; --mute:#a89a8c; --amber:#d9963b;
+          --gold-soft:#d9963b; --green:#3fa66b; --yellow:#d6b23a; --red:#d0533f; --grey:#7d7268; --tint:#2a2320; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 -apple-system, system-ui, sans-serif;
+         padding:env(safe-area-inset-top) 14px 40px; }
+  h1, h2, .serif { font-weight:700; color:var(--forest); letter-spacing:-.3px; }
+  h1 { font-size:20px; margin:14px 0 10px; color:var(--amber); }
+  h1 .sl { color:var(--amber); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin:12px 0; }
+  button { font:inherit; border:0; border-radius:10px; padding:12px 14px; background:var(--amber); color:#1a120a; font-weight:650; width:100%; cursor:pointer; }
+  button.gold { background:var(--amber); color:#1a120a; }
+  button.ghost { background:transparent; color:var(--forest); border:1px solid var(--line); font-weight:550; }
+  input, select { font:inherit; width:100%; padding:11px; border-radius:10px; border:1px solid var(--line); background:#110e0c; color:var(--ink); }
+  :focus-visible { outline:3px solid var(--amber); outline-offset:2px; }
+  label { display:block; color:var(--mute); font-size:13px; margin:10px 0 4px; }
+  video { width:100%; border-radius:12px; background:#000; display:none; margin-top:10px; }
+  .hit { padding:11px 4px; border-bottom:1px solid var(--line); cursor:pointer; } .hit:last-child { border:0; }
+  .mute, .hit small { color:var(--mute); font-size:13px; }
+  .hidden { display:none !important; }
+  .eyebrow { text-transform:uppercase; letter-spacing:2px; font-size:11px; font-weight:700; color:var(--mute); }
+  .badge { display:inline-block; border-radius:999px; padding:5px 12px; font-weight:650; font-size:14px; margin-top:8px; }
+  .b-green { background:#1f3a2a; color:#8fd3a8 } .b-red { background:#3d1f1a; color:#f2a493 }
+  .b-grey { background:#3a312b; color:var(--ink) } .b-amber { background:#3a2a14; color:#f0c27a }
+  table.alts { width:100%; border-collapse:collapse; margin-top:8px; font-size:13px; }
+  table.alts th { text-align:left; font-weight:600; color:var(--mute); font-size:11px; padding:4px; border-bottom:1px solid var(--line); }
+  table.alts td { padding:8px 4px; border-bottom:1px solid var(--line); vertical-align:top; }
+  table.alts td.n, table.alts th.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  table.alts tr.alt { cursor:pointer; } table.alts tr.me td { font-weight:650; background:var(--tint); }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; }
+  .taps { display:flex; gap:6px; margin-top:8px; } .taps button { flex:1; padding:10px 4px; font-size:14px; }
+  .taps button.on { outline:2px solid var(--amber); background:#3a2a14; }
+  .crow { display:flex; align-items:center; gap:8px; font-size:13px; margin:6px 0; }
+  .crow .lab { flex:0 0 46%; } .crow .bar { flex:1; height:8px; position:relative; background:#2c2521; border-radius:6px; }
+  .crow .bar i { position:absolute; top:0; height:8px; border-radius:6px; }
+  .crow .val { flex:0 0 58px; text-align:right; font-variant-numeric:tabular-nums; }
+  .wf { margin:8px 0; } .wf .crow { margin:0; min-height:30px; } .wf .crow + .crow { border-top:1px dotted color-mix(in srgb, var(--mute) 45%, transparent); } .wf .crow + .crow.tot { border-top:1px solid var(--line); } .wf .lab { flex-basis:36%; line-height:1.2; padding:3px 0; }
+  .wf .bar { align-self:stretch; height:auto; background:none; border-radius:0; }
+  .wf .bar i { top:calc(50% - 6px); height:12px; min-width:2px; border-radius:2px; }
+  .wf .bar u { position:absolute; width:1px; margin-left:-.5px; background:var(--mute); opacity:.55; } .wf u.in { top:-1px; bottom:50%; } .wf u.out { top:50%; bottom:0; }
+  .wf .base { background:var(--grey); } .wf .up { background:var(--green); } .wf .down { background:var(--red); } .wf .total { background:var(--amber); }
+  .wf .unex { background:repeating-linear-gradient(135deg, var(--mute) 0 2px, transparent 2px 5px); box-shadow:inset 0 0 0 1px var(--mute); }
+  .row { display:flex; gap:8px; } .row > * { flex:1; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .tabs { display:flex; gap:14px; flex-wrap:wrap; }
+  .tabs a { font-size:14px; font-weight:650; color:var(--forest); text-decoration:none; padding:6px 0; border-bottom:2px solid transparent; }
+  .tabs a:first-child { border-color:var(--amber); }
+  .pledge { display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 8px; }
+  .pledge span { font-size:11px; padding:3px 9px; border-radius:999px; border:1px solid var(--line); color:var(--mute); }
+  /* landing */
+  #landing { padding:18px 0 8px; }
+  .hero { padding:18px 2px 4px; }
+  .hero .eyebrow { color:var(--amber); font-size:13px; letter-spacing:1.5px; }
+  .hero h2 { color:var(--ink); font-size:34px; line-height:1.1; margin:10px 0 12px; }
+  .hero p { color:var(--mute); font-size:17px; margin:0 0 20px; }
+  .hero .ghost { color:var(--ink); border-color:var(--line); }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0; }
+  .tile { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--amber); border-radius:12px; padding:14px 12px; }
+  .tile b { display:block; font-size:18px; line-height:1.15; margin-bottom:4px; color:var(--ink); }
+  .tile span { color:var(--mute); font-size:13px; line-height:1.35; }
+  .lenses { display:grid; grid-template-columns:1fr; gap:10px; margin-top:6px; }
+  .lens { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .lens .eyebrow { color:var(--amber); } .lens b { display:block; color:var(--forest); font-size:16px; margin:2px 0; }
+  .lens span { color:var(--mute); font-size:13px; }
+  #startBtn { font-size:18px; padding:15px; }
+  #landing .fine { color:var(--mute); font-size:12px; text-align:center; margin-top:12px; }
+  /* product card */
+  .lsec { border-top:1px solid var(--line); margin-top:18px; padding-top:14px; }
+  .lsec > .eyebrow { color:var(--mute); margin-bottom:8px; }
+  .covnote { font-size:12px; color:#f0c27a; background:#3a2a14; border-radius:8px; padding:7px 10px; margin-bottom:8px; }
+  .trust { font-size:12px; color:var(--mute); border-top:1px solid var(--line); margin-top:10px; padding-top:8px; }
+  .whyb { margin-top:16px; display:flex; justify-content:space-between; align-items:center; text-align:left; }
+  .whyb[aria-expanded="true"] { border-color:var(--amber); background:var(--tint); }
+  .whyb[aria-expanded="true"] svg { transform:rotate(180deg); }
+  .tag { display:inline-block; background:var(--tint); border-radius:999px; padding:3px 10px; font-size:12px; font-weight:600; margin:8px 6px 0 0; }
+  table.picks { width:100%; border-collapse:collapse; margin-top:6px; font-size:14px; }
+  table.picks th { font-size:11px; font-weight:600; color:var(--mute); padding:4px; border-bottom:1px solid var(--line); text-align:right; }
+  table.picks th.l, table.picks td.l { text-align:left; }
+  table.picks td { white-space:nowrap; padding:10px 4px; border-bottom:1px solid var(--line); text-align:right; font-weight:700; vertical-align:middle; }
+  table.picks tr:last-child td { border-bottom:0; } table.picks tr.alt { cursor:pointer; }
+  table.picks td.l { white-space:normal; font-weight:600; line-height:1.25; }
+  .pn { width:22px; height:22px; border-radius:999px; background:var(--green); color:#0f1a13; font-size:12px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; }
+  .up { color:#8fd3a8; } .dn { color:#f2a493; } .eq { color:var(--mute); }
+  .sgrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .sgrid div { background:var(--tint); border-radius:10px; padding:10px; } .sgrid small { display:block; font-size:12px; color:var(--mute); } .sgrid b { font-size:17px; }
+  .sure3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; text-align:center; }
+  .sure3 b { display:block; font-size:20px; } .sure3 small { font-size:12px; color:var(--mute); }
+  .lsec > h2 { font-size:22px; margin:2px 0 8px; }
+  .summary { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:12px; }
+  .summary div { background:var(--tint); border-radius:10px; padding:8px; font-size:11px; color:var(--mute); line-height:1.3; }
+  .summary b { display:block; font-size:13px; color:var(--forest); margin-top:2px; }
+  .verdict { font-size:32px; font-weight:800; color:var(--forest); letter-spacing:-1px; line-height:1.1; margin-top:8px; }
+  .range { height:12px; border-radius:8px; position:relative; margin:30px 0 6px; }
+  .marker { position:absolute; top:-9px; width:4px; height:30px; background:var(--ink); border:1px solid #000; border-radius:2px; transition:left .2s; }
+  .rlabels { display:flex; justify-content:space-between; font-size:12px; color:var(--mute); }
+  .shelfrow { display:flex; gap:8px; align-items:center; margin-top:10px; }
+  .shelfrow input { flex:1; font-size:20px; } .shelfrow button { flex:0 0 auto; width:auto; }
+  .bands { display:flex; gap:6px; margin-top:8px; }
+  .band { flex:1; border-radius:10px; padding:10px 8px; text-align:center; }
+  .band b { display:block; font-size:19px; } .band span { font-size:12px; opacity:.9 }
+  .band.g { background:var(--green); color:#fff } .band.y { background:var(--yellow); color:#1a120a } .band.r { background:var(--red); color:#fff }
+  .bands.low .band { background:#3a312b; color:var(--ink); }
+  /* digest */
+  #digest h2, #method h2, #discover h2 { font-size:32px; margin:8px 0 2px; }
+  .dnav { position:sticky; top:0; z-index:5; background:var(--bg); display:flex; gap:6px; overflow-x:auto; padding:10px 0; margin:6px 0 2px; scrollbar-width:none; }
+  .dnav::-webkit-scrollbar { display:none; }
+  .dnav a { flex:0 0 auto; font-size:12px; padding:6px 10px; border-radius:999px; border:1px solid var(--line); color:var(--forest); text-decoration:none; background:var(--card); }
+  .dnav a i { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0 4px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .stat .big { font-size:28px; color:var(--forest); line-height:1.05; letter-spacing:-.5px; }
+  .stat .lbl { font-size:12px; color:var(--ink); margin:3px 0 6px; font-weight:650; }
+  .stat .txt { font-size:12px; color:var(--mute); line-height:1.35; }
+  .dsec { margin-top:24px; scroll-margin-top:52px; }
+  .dsec h4 { margin:0; font-size:20px; display:flex; align-items:center; gap:8px; font-weight:normal; color:var(--forest); }
+  .dsec h4 i { width:10px; height:10px; border-radius:3px; display:inline-block; }
+  .rail { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; padding:10px 0 6px; margin-right:-14px; scrollbar-width:none; }
+  .rail::-webkit-scrollbar { display:none; }
+  .dcard { flex:0 0 68%; scroll-snap-align:start; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; cursor:pointer;
+           display:flex; flex-direction:column; gap:8px; min-height:150px; }
+  .dcard .nm { font-weight:650; font-size:15px; line-height:1.25; min-height:38px; color:var(--forest); }
+  .dcard .pr { font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .dcard .why { font-size:12px; color:var(--mute); margin-top:auto; }
+  .meter { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--mute); }
+  .meter .tr { flex:1; height:7px; background:#2c2521; border-radius:4px; overflow:hidden; }
+  .meter .tr b { display:block; height:100%; border-radius:4px; }
+  .meter span:first-child { width:44px; } .meter span:last-child { width:28px; text-align:right; color:var(--ink); }
+  .bigpct {  font-size:28px; line-height:1; }
+  /* discover */
+  .filters { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0 8px; }
+  .filters label { margin:0; font-weight:650; font-size:12px; }
+  .filters select { padding:9px; font-size:14px; }
+  .dres { display:grid; gap:10px; }
+  .dres .dcard { flex:none; min-height:0; }
+  .dtop { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+  .pill { display:inline-block; border-radius:20px; padding:3px 10px; font-size:12px; font-weight:700; }
+  /* method */
+  .mblock { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin:12px 0; }
+  .mblock h4 { margin:0 0 6px; font-size:18px; display:flex; gap:8px; align-items:center; font-weight:normal; color:var(--forest); }
+  .mblock h4 i { width:10px; height:10px; border-radius:3px; display:inline-block; background:var(--amber); }
+  .mblock p, .mblock li { font-size:14px; color:var(--mute); line-height:1.5; margin:4px 0; }
+  .mblock ul { padding-left:18px; margin:4px 0; } .mblock b { color:var(--ink); }
+  .srcgrid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; }
+  .srcgrid div { border:1px solid var(--line); border-radius:10px; padding:8px; font-size:12px; color:var(--mute); }
+  .srcgrid div b { display:block; font-size:13px; color:var(--forest); }
+  h3 { margin:16px 0 4px; font-size:11px; color:var(--mute); font-weight:700; text-transform:uppercase; letter-spacing:1.5px; }
+  @media (min-width:720px) { body { max-width:760px; margin:0 auto; } .lenses { grid-template-columns:repeat(3,1fr); } .hero h2 { font-size:44px; } }
+
+  /* ---------- plain look (?look=plain): same app, homemade-tool styling ---------- */
+  body.plain { --bg:#ffffff; --card:#ffffff; --line:#d9d9d9; --ink:#111; --forest:#111; --mute:#666; --amber:#2a5db0; --tint:#f4f4f4;
+               --green:#1d7a3a; --red:#b3261e; --grey:#888; font-size:15px; line-height:1.45; }
+  body.plain h1, body.plain h2, body.plain .serif, body.plain .tile b, body.plain .dsec h4, body.plain .mblock h4, body.plain .stat .big,
+  body.plain .verdict, body.plain .bigpct { font-family:-apple-system, system-ui, sans-serif; font-weight:700; letter-spacing:0; }
+  body.plain h1 .sl { color:var(--mute); }
+  body.plain .card, body.plain .lens, body.plain .tile, body.plain .dcard, body.plain .mblock, body.plain .stat { border-radius:6px; box-shadow:none; }
+  body.plain .card { padding:12px; }
+  body.plain button { border-radius:6px; background:#222; font-weight:600; }
+  body.plain button.gold { background:#222; color:#fff; }
+  body.plain button.ghost { background:#fff; color:#111; border-color:#bbb; }
+  body.plain .eyebrow, body.plain .lens .eyebrow, body.plain .lsec > .eyebrow { color:var(--mute); letter-spacing:.5px; font-size:11px; }
+  body.plain .hero { background:none; color:var(--ink); padding:4px 0 0; border-radius:0; }
+  body.plain .hero h2 { color:var(--ink); font-size:26px; line-height:1.2; margin:6px 0 8px; }
+  body.plain .hero p, body.plain .hero .eyebrow { color:var(--mute); opacity:1; }
+  body.plain .hero .ghost { color:#111; border-color:#bbb; }
+  body.plain #lq { background:#fff !important; color:#111 !important; border-color:#bbb !important; }
+  body.plain #lhits { border:1px solid var(--line); }
+  body.plain .lenses { gap:0; } body.plain .lens { border:0; border-bottom:1px solid var(--line); border-radius:0; padding:10px 0; }
+  body.plain .tiles { grid-template-columns:1fr; gap:0; margin:10px 0; }
+  body.plain .tile { border:0; padding:4px 0; } body.plain .tile b { display:inline; font-size:14px; } body.plain .tile b::after { content:" — "; font-weight:400; }
+  body.plain .tile span { font-size:14px; }
+  body.plain .badge, body.plain .pill { border-radius:4px; }
+  body.plain .pledge span { background:none; color:var(--mute); padding:0 6px 0 0; font-weight:500; }
+  body.plain .tabs a:first-child { border-color:transparent; } body.plain .tabs a { text-decoration:underline; font-weight:500; }
+  body.plain .lsec > h2 { font-size:18px; }
+  body.plain .human { display:block; }
+  #lhits:empty { display:none; }
+  .human { display:none; font-size:14px; color:var(--mute); border-left:3px solid var(--line); padding:2px 0 2px 10px; margin:12px 0; }
+</style>
+</head>
+<body>
+<section id="landing" class="hidden">
+  <div class="hero">
+    <div class="eyebrow">Spirits Deal Check</div>
+    <h2>Is this bottle worth the price?</h2>
+    <p>Scan a bottle in the store. See what it's worth for what's in it, what a good price is, and better buys on the same shelf.</p>
+    <button id="startBtn" class="gold">Scan a bottle</button>
+    <input id="lq" placeholder="Or search: lagavulin 16, buffalo trace…" autocomplete="off" aria-label="Search bottles" style="margin-top:10px">
+    <div id="lhits" style="background:var(--card);color:var(--ink);border-radius:10px;margin-top:6px;padding:0 10px"></div>
+    <div class="row" style="margin-top:10px"><button id="discoverBtn" class="ghost">Find better value</button><button id="digestBtn" class="ghost">What we found</button></div>
+  </div>
+  <div class="human">Built by an economist who got tired of overpaying for whisky. Public state price data, 51,000 enthusiast reviews, a few regressions. No ads, no sponsors, no account. It's a side project, so tell me when it's wrong.</div>
+  <div class="eyebrow" style="margin-top:22px">Three ways to measure value</div>
+  <div class="lenses">
+    <div class="lens"><div class="eyebrow">01 / Market</div><b>Is the shelf price fair?</b><span>The usual price for this exact bottle in your area, from state price lists.</span></div>
+    <div class="lens"><div class="eyebrow">02 / Specs</div><b>What are you paying for?</b><span>Age, strength, cask and grade, priced against comparable bottles. Brand left out.</span></div>
+    <div class="lens"><div class="eyebrow">03 / Drinking value</div><b>How good for the money?</b><span>Enthusiast and store ratings, against what similar bottles cost.</span></div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><b>No ads</b><span>Nothing to scroll past. Ever.</span></div>
+    <div class="tile"><b>No sponsored picks</b><span>No brand pays to be recommended.</span></div>
+    <div class="tile"><b>No paid placement</b><span>Verdicts are the same no matter who's selling.</span></div>
+    <div class="tile"><b>No account</b><span>No sign-up, no email, nothing tied to you.</span></div>
+  </div>
+  <div class="mute" style="text-align:center;font-size:14px;margin-top:4px"><a href="#" id="methodLink1" style="color:inherit">How it works</a> · <a href="#" id="privacyLink1" style="color:inherit">Privacy</a></div>
+  <div class="fine">Built on public state price data and tens of thousands of enthusiast reviews.</div>
+</section>
+
+<section id="discover" class="hidden">
+  <a href="#" id="discoverBack" class="mute" style="font-size:14px">← Back</a>
+  <div class="eyebrow" style="margin-top:10px">Explore the benchmark</div>
+  <h2>Find better value.</h2>
+  <div class="mute">Rated bottles only, priced for your area.</div>
+  <label style="margin-top:14px;display:flex;justify-content:space-between"><span>Max price</span><b id="fMaxLbl" style="color:var(--ink)">Any</b></label>
+  <input id="fMax" type="range" min="15" max="300" step="5" value="300" style="padding:0;accent-color:var(--amber)">
+  <div class="filters">
+    <label>Category<select id="fCat"><option value="all">All spirits</option><option value="scotch">Scotch</option><option value="us">Bourbon & rye</option><option value="Irish">Irish</option><option value="Japanese">Japanese</option><option value="Canadian">Canadian</option><option value="brandy">Cognac & brandy</option><option value="aper">Vermouth & aperitif</option></select></label>
+    <label>Style<select id="fSty"><option value="any">Any style</option><option value="peated">Peated</option><option value="sherry">Sherried</option><option value="cs">Cask / barrel strength</option><option value="finish">Cask finish</option><option value="bib">Bottled in bond</option><option value="wheat">Wheated</option></select></label>
+    <label>Min age<select id="fAge"><option value="0">Any</option><option value="10">10 yr</option><option value="12">12 yr</option><option value="15">15 yr</option><option value="18">18 yr</option></select></label>
+    <label>Sort by<select id="fSort"><option value="value">Best value</option><option value="quality">Highest rated</option><option value="price">Lowest price</option><option value="frontier">Value frontier</option><option value="spec">Specs value</option></select></label>
+  </div>
+  <div class="topbar" style="margin-bottom:8px"><span id="dCount" class="mute"></span><a href="#" id="fReset" class="mute" style="font-size:13px">Reset</a></div>
+  <div id="dRes" class="dres"></div>
+  <button id="dMore" class="ghost hidden" style="margin-top:12px">Show more</button>
+</section>
+
+<section id="digest" class="hidden">
+  <a href="#" id="digestBack" class="mute" style="font-size:14px">← Back</a>
+  <h2>What we found</h2>
+  <div class="mute" id="digestDate"></div>
+  <div class="dnav" id="digestNav"></div>
+  <div id="digestBody"></div>
+  <button id="digestScan" style="margin-top:18px">Start scanning</button>
+</section>
+
+<section id="method" class="hidden">
+  <a href="#" id="methodBack" class="mute" style="font-size:14px">← Back</a>
+  <h2>How it works</h2>
+  <div class="mute">Plain-language version. Same rules for every bottle, every brand, every store.</div>
+
+  <div class="mblock"><h4><i></i>Where the numbers come from</h4>
+    <div class="srcgrid">
+      <div><b>State price lists</b>Virginia ABC, Pennsylvania (10 years), North Carolina, Utah, Vermont, Michigan, Iowa, Montgomery County MD</div>
+      <div><b>Store shelf prices</b>Large DC-area and California retailers, used to calibrate (not shown)</div>
+      <div><b>Enthusiast reviews</b>~51,000 scored reviews from Reddit's whisky communities</div>
+      <div><b>Store ratings</b>Customer star ratings, adjusted for popularity</div>
+      <div><b>Barcodes</b>Iowa and North Carolina product lists, Open Food Facts, and bottles users link</div>
+      <div><b>Your taps</b>Anonymous "below / in range / above" price checks</div>
+    </div></div>
+
+  <div class="mblock" style="border-left:4px solid var(--amber)"><h4><i></i>The verdict: overpriced for what it is?</h4>
+    <p>We compare a bottle with others that are <b>alike in what's in the glass</b>: same category, age (or grade, for cognac), type, cask, strength and peat. A <b>regression model</b> learns what each feature is usually worth.</p>
+    <ul><li><b>Scotch, Irish, Japanese:</b> age and type drive price; we compare like with like.</li>
+      <li><b>Cognac:</b> grade (VS, VSOP, XO) and cru.</li>
+      <li><b>Bourbon & rye:</b> priced on brand more than specs, so we judge each bottle against its own usual price.</li>
+      <li><b>Sourced "Japanese" brands</b> (imported whisky bottled in Japan) are compared with scotch.</li></ul>
+    <p>The cutoffs scale with how well the model fits each kind of bottle. Aged scotch, Irish, Japanese and cognac: "good value" 15%+ below comparable bottles, "pricey" 25%+ above, "way overpriced" 75%+ above. No-age-statement scotch, where the model is weaker: 25% below, 50% and 175% above.</p>
+    <p style="font-size:12px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><b>Under the hood:</b> separate hedonic regressions (log price on features) for scotch, cognac, Irish, Japanese, bourbon and Canadian (one model, with a Canada term), and vermouth, with brand effects kept out of the "for what it is" comparison. A machine-learning model (random forest plus a text model on the bottle name) estimates fair price where we have no local prices and flags prices that look wrong. Every model is tested on bottles it hasn't seen.</p></div>
+
+  <div class="mblock"><h4><i style="background:var(--green)"></i>The good-price range</h4>
+    <p>Built from what the bottle typically sells for nearby, adjusted for <b>bottle size</b> (bigger is cheaper per drink) and <b>your area</b>. Below the range is a deal; above it, you're overpaying. Allocated bottles get a wider range around list price. Prices are before tax. When private stores are part of the evidence, we round the price and never show theirs.</p></div>
+
+  <div class="mblock"><h4><i style="background:var(--green)"></i>Price vs. quality</h4>
+    <p>Quality blends enthusiast scores (each reviewer measured against their own habits) with store ratings (discounted for fame, since popular bottles get rated up). Bottles with no ratings get an <b>estimated</b> quality from the brand's other bottles, age, proof and price, shown as a hollow dot and never used in recommendations.</p>
+    <p><b>The value frontier:</b> within a style (single malt scotch, bourbon, cognac…), the bottles that nothing cheaper out-rates. If a cheaper bottle of similar age rates at least as well, the card names it. Only well-documented bottles (two or more price sources and real ratings) can beat another.</p>
+    <p style="font-size:12px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><b>Under the hood:</b> reviewer-normalized z-scores, shrunk toward the average for bottles with few reviews. Estimated quality comes from a random-forest model trained on rated bottles that deliberately ignores price, so expensive bottles aren't assumed to be better.</p></div>
+
+  <div class="mblock"><h4><i style="background:var(--forest)"></i>How accurate is it?</h4>
+    <p>Typical miss of the price model on bottles it never saw (median, out of sample):</p>
+    <div id="errTable"></div>
+    <p style="font-size:12px">Every card shows when its prices were last seen.</p></div>
+
+  <div class="mblock"><h4><i style="background:var(--red)"></i>Hype, price creep, cooling</h4>
+    <ul><li><b>Hype:</b> scarce, allocated bottles whose price runs well ahead of inflation.</li>
+      <li><b>Price creep:</b> widely available bottles the producer keeps repricing upward.</li>
+      <li><b>Cooling:</b> already cut from its peak, or stores carrying it are multiplying. Usually a good time to buy.</li></ul>
+    <p>Based on Pennsylvania's 10-year price history against a basket of 364 bottles listed every quarter. Backtested on 5,600 bottle-quarters: we only claim what held up (hot bottles get price cuts about twice as often).</p></div>
+
+  <div class="mblock" style="border-left:4px solid var(--green)"><h4><i style="background:var(--green)"></i>What we never do</h4>
+    <ul><li>No ads, sponsored picks or paid placement. No brand or store can pay to change a verdict.</li>
+      <li>No affiliate links: we earn nothing when you buy.</li>
+      <li>No account, no email. Price taps are anonymous; location is rounded to about 1 km and only used if you tap 📍.</li></ul></div>
+
+  <div class="mblock" id="privacy"><h4><i style="background:var(--green)"></i>Privacy</h4>
+    <ul><li><b>What we store when you tap a price, link a barcode or scan one we don't know:</b> the bottle, the barcode, the size, your tap (below / in range / above) and any price you type, the area you picked, the price range the card showed, the app version and the time.</li>
+      <li><b>Location</b> only if you tap 📍, rounded to about 1 km. Otherwise none.</li>
+      <li><b>A random ID for this phone</b>, made on the phone, so we can count one vote per phone and spot spam. It isn't tied to a name, email, account or device ID. Clearing this site's data in your browser makes a new one.</li>
+      <li><b>No account, no email, no ad or tracking scripts.</b> We don't sell or share what you send, and use it only to keep prices and barcodes current.</li>
+      <li>Our database host (Supabase) keeps standard server logs, including IP addresses, for a short time. We don't store IP addresses with your taps.</li></ul></div>
+
+  <div class="mblock"><h4><i style="background:#8a7b6d"></i>Limits</h4>
+    <ul><li>Models explain most, not all, of price. Rare, single-cask and very old bottles are hardest.</li>
+      <li>Ratings aren't blind tastings, and estimated quality is a rough guide.</li>
+      <li>Bottles with one price source and no ratings say <b>Limited data</b>: you get a price range, not a strong verdict, and we never suggest them.</li>
+      <li>Prices move; we refresh quarterly. Your taps keep ranges current between refreshes.</li>
+      <li>Information only, not advice. We don't sell alcohol.</li></ul></div>
+
+  <div class="mute" style="font-size:12px;margin:10px 0 4px">Data credits: Iowa Alcoholic Beverages Division (CC BY 4.0), Pennsylvania Liquor Control Board, North Carolina ABC Commission, Utah Department of Alcoholic Beverage Services, Vermont Department of Liquor and Lottery (802Spirits), Montgomery County (MD) Alcohol Beverage Services, Michigan Liquor Control Commission, Virginia ABC, Open Food Facts (ODbL), Reddit Whisk(e)y Network Review Archive.</div>
+  <button id="methodScan" style="margin-top:12px">Start scanning</button>
+</section>
+
+<div id="app" class="hidden">
+<div class="topbar"><h1>Spirits<span class="sl"> / </span>Deal Check</h1>
+  <div class="tabs"><a href="#" id="discoverLink">Discover</a><a href="#" id="digestLink">What we found</a><a href="#" id="aboutLink">About</a></div></div>
+<div class="pledge"><span>No ads</span><span>No sponsored picks</span><span>No paid placement</span><span>No account</span></div>
+
+<div class="card">
+  <div class="row"><button id="scanBtn">Scan barcode</button><button id="stopBtn" class="ghost hidden">Stop</button></div>
+  <video id="video" playsinline muted></video>
+  <div id="scanMsg" class="mute" style="margin-top:8px"></div>
+  <div id="linkBox" class="hidden" style="margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--amber);background:#2a1f12">
+    <b style="color:var(--amber)"><span id="linkHead">New barcode</span> <span id="linkUpc"></span></b><br>
+    <span style="font-size:14px"><span id="linkHelp"></span> <a href="#" id="linkSkip" style="color:var(--amber)">Skip</a></span>
+  </div>
+  <label id="searchLabel">Or search by name</label>
+  <input id="q" placeholder="e.g. lagavulin 16, buffalo trace" autocomplete="off">
+  <div id="hits"></div>
+</div>
+
+<div id="productCard" class="card hidden">
+  <div id="pFam" class="eyebrow"></div>
+  <div id="pName" class="serif" style="font-size:26px;line-height:1.15;color:var(--forest)"></div>
+  <div id="pMeta" class="mute"></div>
+  <div id="pTags"></div>
+  <div class="summary hidden" id="summary"></div>
+
+  <div class="lsec"><div class="eyebrow">Price around here <span id="sizeLbl" class="mute" style="letter-spacing:0;text-transform:none;font-weight:500"></span></div>
+    <div id="coverage" class="covnote" style="display:none"></div>
+    <div id="bands"></div>
+    <div class="mute" style="font-size:13px;margin-top:10px">What's it priced at here?</div>
+    <div class="taps">
+      <button class="ghost" data-b="below">Below <span id="tLo"></span></button>
+      <button class="ghost" data-b="in">In range</button>
+      <button class="ghost" data-b="above">Above <span id="tHi"></span></button>
+    </div>
+    <div class="row" style="margin-top:6px;align-items:center">
+      <a href="#" id="typeLink" style="font-size:13px;flex:0 0 auto;color:var(--amber);text-decoration:none">Enter exact price instead</a>
+      <input id="priceIn" type="number" inputmode="decimal" placeholder="$" class="hidden" style="flex:0 0 100px">
+      <button id="priceOk" class="ghost hidden" style="flex:0 0 70px">Save</button>
+      <span id="tapMsg" class="mute" style="font-size:13px"></span>
+    </div>
+    <div class="trust"><span id="basis"></span> <span id="local"></span></div>
+  </div>
+
+  <div class="lsec"><div class="eyebrow">Better for the money</div>
+    <div id="quad"></div>
+  </div>
+
+  <button id="whyBtn" class="ghost whyb" aria-expanded="false" aria-controls="why"><span>Why? History, specs, more bottles</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <div id="why" class="hidden">
+    <div class="lsec" id="histWrap"><div class="eyebrow">Price over time</div><div id="hist"></div></div>
+    <div class="lsec"><div class="eyebrow">What you're paying for</div><div id="peer"></div><div id="comp"></div></div>
+    <div class="lsec" id="storesSec"><div class="eyebrow">State store prices</div><div id="stores"></div></div>
+    <div class="lsec" id="moreSec"><div class="eyebrow" id="moreHead">More bottles</div><div id="more"></div></div>
+    <div class="lsec"><div class="eyebrow">How sure we are</div><div id="sure"></div></div>
+  </div>
+
+  <div class="lsec">
+    <div class="row" style="align-items:center">
+      <span class="mute" style="font-size:13px;flex:0 0 auto">Area</span>
+      <select id="region" aria-label="Your area" style="flex:1"></select>
+      <button id="locBtn" class="ghost" title="Use my location" style="flex:0 0 48px">📍</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <select id="size" aria-label="Bottle size"><option value="375">375 ml</option><option value="500">500 ml</option><option value="700">700 ml</option><option value="750" selected>750 ml</option><option value="1000">1 L</option><option value="1750">1.75 L</option></select>
+      <button id="wrongBtn" class="ghost">Wrong product</button>
+    </div>
+  </div>
+</div>
+
+<div class="mute" style="text-align:center;font-size:11px;margin-top:14px;line-height:1.5"><b>Independent.</b> No store or brand pays us, and none ever will. Verdicts are the same no matter who's selling.<br>Prices before tax, adjusted to your area. Taps are anonymous. Data: Iowa ABD (CC BY 4.0), Open Food Facts (ODbL), Michigan LCC, North Carolina ABC Commission, Montgomery County MD ABS, Pennsylvania LCB, Virginia ABC. Not advice. · <a href="#" id="methodLink2" style="color:inherit">How it works</a> · <a href="#" id="privacyLink2" style="color:inherit">Privacy</a> · <a href="#" id="exportBtn" style="color:inherit">Copy my scans</a> · <a href="#" id="lookBtn" style="color:inherit">Switch look</a></div>
+
+</div><!-- /app -->
+
+<script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
+<button id="newBar" class="hidden" style="position:fixed;left:8px;right:8px;bottom:8px;z-index:98;width:auto;background:var(--amber);color:#14110f;font-size:14px;font-weight:650;padding:12px;border:0;border-radius:10px">New version ready. Tap to update</button>
+<div id="errBar" class="hidden" style="position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a1f17;color:#fff;font-size:12px;padding:8px 10px;border-radius:10px"></div>
+<script>
+// look: ?look=plain (homemade-tool styling) or ?look=polished; remembered on this phone
+(() => { const q = new URLSearchParams(location.search).get("look"); let lk = null;
+  try { if (q) localStorage.setItem("look", q); lk = q || localStorage.getItem("look"); } catch (e) { lk = q; }
+  if (lk === "plain") { document.body.classList.add("plain");
+    document.addEventListener("DOMContentLoaded", () => {
+      const h = document.querySelector(".hero h2"); if (h) h.textContent = "Is this bottle worth the price?";
+      const e = document.querySelector(".hero .eyebrow"); if (e) e.textContent = "Spirits Deal Check";
+      const p = document.querySelector(".hero p"); if (p) p.textContent = "Scan or search a bottle. You get the usual price, whether it's priced fairly for what's in it, and cheaper bottles that rate as well.";
+      const sb = document.getElementById("startBtn"); if (sb) sb.textContent = "Scan a barcode"; }); } })();
+// show any script error on screen (phones have no console); tap to dismiss
+window.addEventListener("error", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + e.message + " (line " + e.lineno + ")"; b.classList.remove("hidden"); b.onclick = () => b.classList.add("hidden"); });
+window.addEventListener("unhandledrejection", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + (e.reason && e.reason.message || e.reason); b.classList.remove("hidden"); });
+const BUILD = "2026-12-12g";      // bump on every deploy so phones fetch fresh data instead of cached copies
+const $ = id => document.getElementById(id);
+const store = { get:(k,d)=>{ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } },
+                set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
+let AKA = {}, MODEL, CATALOG, current = null, lastUpc = null, linking = null, reader = null, controls = null;
+const SEED = {};                                   // barcode (no leading zeros) -> [[catalog key, size ml], ...]; more than one = ask which bottle
+const upcMap = store.get("upcMap", {});            // barcodes linked on this phone -> catalog key
+const nz = c => String(c).replace(/^0+/, "");
+const fmt = n => "$" + Math.round(n).toLocaleString();
+const sizeName = ml => ml >= 1000 ? (ml / 1000) + " L" : ml + " ml";
+
+Promise.all([fetch("model.json?v=" + BUILD).then(r=>r.json()), fetch("catalog.json?v=" + BUILD).then(r=>r.json())])
+  .then(([m, c]) => { MODEL = m; CATALOG = c;
+    AKA = {};
+    CATALOG.forEach(p => { p._simple = simple(p.name); p._s = (p.name + " " + (p.brand||"") + " " + (p.aka_names || []).join(" ")).toLowerCase();
+      (p.aka || []).forEach(k => AKA[k] = p.key);
+      Object.entries(p.upcs || {}).forEach(([u, ml]) => (SEED[u] ??= []).push([p.key, ml])); });
+    fillRegions();
+    $("scanMsg").textContent = `${c.length.toLocaleString()} bottles · ${Object.keys(SEED).length.toLocaleString()} barcodes`; })
+  .catch(e => $("scanMsg").textContent = "Couldn't load data: " + e);
+
+// ---------- search ----------
+const simple = n => n.toLowerCase().replace(/\b(the|year|yr|years|old|single|malt|scotch|whisky|whiskey|irish|cognac|750ml)\b|[^a-z0-9]/g, "");
+// Forgiving search (Dec 7): accents stripped, house words ignored ("Pierre", "Château", "Maison"), "Ch" = Château,
+// prefix and one-or-two-letter typo tolerance ("Couer" finds "Coeur"), and one unmatched word allowed in longer queries.
+const FOLD = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/\b([dl])['’]/g, "$1 ").replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const SKIP = new Set(["the","pierre","chateau","maison","domaine","de","des","du","la","le","les","d","l","and","of","a","an","in","on","yr","year","years","old","whisky","whiskey","750ml","ml"]);
+const ALIAS = { ch: "chateau", chx: "chateau", st: "saint", ste: "sainte", bbn: "bourbon", sb: "single barrel", ksbw: "bourbon" };
+const words = t => FOLD(t).split(" ").map(w => ALIAS[w] || w).join(" ").split(" ").filter(w => w && !SKIP.has(w));
+function near(a, b) {           // edit distance <= 1 (<= 2 for long words), early exit
+  const lim = a.length >= 8 ? 2 : a.length >= 4 ? 1 : 0; if (!lim || Math.abs(a.length - b.length) > lim) return false;
+  let pp = null, prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { const cur = [i]; let best = i;
+    for (let j = 1; j <= b.length; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (pp && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], pp[j - 2] + 1);   // transposition: couer ~ coeur
+      best = Math.min(best, cur[j]); }
+    if (best > lim) return false; pp = prev; prev = cur; }
+  return prev[b.length] <= lim;
+}
+function tokScore(t, ws, last) {   // 3 exact word, 2 prefix, 1 typo, 0 none. Short prefixes only for the word being typed ("poli" must not find "polish")
+  let s = 0;
+  for (const w of ws) { if (w === t) return 3; if ((w.startsWith(t) && (last || t.length >= 5)) || (t.startsWith(w) && w.length >= 4 && t.length - w.length <= 1)) s = Math.max(s, 2); else if (s < 1 && near(t, w)) s = 1; }
+  return s;
+}
+const CONF_RANK = { high: 2, medium: 1, low: 0 };
+let PARTIAL = new Set(), IDF = null;   // PARTIAL: keys shown as "closest match"; IDF: rare words (brands) count more than common ones ("hors", "age")
+function search(q) {
+  const toks = words(q); PARTIAL = new Set();
+  if (!toks.length) return [];
+  if (!IDF) { const df = {}; CATALOG.forEach(p => { p._w = [...new Set(words(p._s))]; p._w.forEach(w => df[w] = (df[w] || 0) + 1); });
+    IDF = w => Math.log((CATALOG.length + 1) / ((df[w] || 0) + 1)); }
+  const wt = toks.map(t => Math.max(1, IDF(t))), total = wt.reduce((a, b) => a + b, 0);
+  const run = (miss, minShare, needFirst) => { const hits = [];
+    for (const p of CATALOG) {
+      if (needFirst && !tokScore(toks[0], p._w)) continue;   // closest-match fallback must keep the lead word (usually the brand)
+      let sc = 0, got = 0, m = 0;
+      for (let i = 0; i < toks.length; i++) { const x = tokScore(toks[i], p._w, i === toks.length - 1);
+        if (!x && /^\d+$/.test(toks[i])) { m = 99; break; }
+        if (x) { sc += wt[i] * (x === 3 ? 1 : x === 2 ? 0.9 : 0.8); got += wt[i]; } else m++;
+        if (m > miss) break; }
+      if (m <= miss && got >= minShare * total) hits.push([sc - m, m, p]);
+    }
+    return hits; };
+  let hits = run(toks.length >= 3 ? 1 : 0, 0, toks.length >= 3);
+  if (!hits.length && toks.length >= 2) hits = run(toks.length - 1, 0.3, true);   // fallback: closest by the rarest words (usually the brand), labelled as such
+  hits.sort((a, b) => b[0] - a[0] || (b[2].shelf ? 1 : 0) - (a[2].shelf ? 1 : 0) || (CONF_RANK[b[2].confidence] || 0) - (CONF_RANK[a[2].confidence] || 0) || ((a[2].shelf?.typical || 1e9) - (b[2].shelf?.typical || 1e9)) || a[2].name.length - b[2].name.length);
+  const seen = new Set(), out = [];
+  for (const [, m, p] of hits) { if (seen.has(p._simple)) continue; seen.add(p._simple); if (m) PARTIAL.add(p.key); out.push(p); if (out.length === 8) break; }
+  return out;
+}
+function showHits(list) {
+  $("hits").innerHTML = list.length ? "" : '<div class="mute" style="margin-top:8px">No matches. Covers scotch, Irish, Japanese, bourbon, rye, Canadian, cognac, brandy, vermouth, amaro and aperitivo.</div>';
+  list.forEach(p => {
+    const d = document.createElement("div"); d.className = "hit";
+    d.innerHTML = `${p.name}<br><small>${PARTIAL.has(p.key) ? "Closest match · " : ""}${p.family}${p.age ? " · " + p.age + " yr" : ""}</small>`;
+    d.onclick = () => { const u = linking; if (u) saveUpc(u, p); select(p, sizeOn(u, p.key), u); };
+    $("hits").appendChild(d);
+  });
+}
+let qTimer = null;   // wait for a 100 ms pause in typing, so fast typists don't search on every letter
+$("q").addEventListener("input", e => { clearTimeout(qTimer); const v = e.target.value;
+  qTimer = setTimeout(() => { if (!CATALOG) return; if (v.trim().length < 2) { $("hits").innerHTML = ""; return; }
+    showHits(search(v)); }, 100); });
+
+// ---------- the two answers ----------
+// upc: the barcode that led here (scanned, or just linked). Any other way of opening a bottle clears it, so a price tap
+// never carries the barcode of an earlier scan.
+function select(p, ml, upc = null) {
+  lastUpc = upc; endLink();
+  current = p; $("hits").innerHTML = ""; $("q").value = ""; $("productCard").classList.remove("hidden");
+  $("pName").textContent = p.name; $("pFam").textContent = p.family; $("priceIn").value = "";
+  $("priceIn").classList.add("hidden"); $("priceOk").classList.add("hidden");
+  $("pMeta").textContent = p.tier === "vermouth" ? [p.type, p.origin, p.family].join(" · ") : [p.family, p.grade, p.age ? p.age + " yr" : "No age statement", p.proof ? p.proof + " proof" : null].filter(Boolean).join(" · ");
+  const s = String(Math.round(ml || p.size_ml || 750));
+  if (![...$("size").options].some(o => o.value === s)) $("size").add(new Option(sizeName(+s), s));
+  $("size").value = s; render();
+  $("productCard").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+// Confidence: low = one price source and no ratings (softened verdict, wider bands); medium = one of the two.
+const LOWC = p => p.confidence === "low";
+const CBADGE = p => LOWC(p) ? ' <span class="badge b-grey" style="font-size:12px;padding:4px 10px;opacity:.8">Limited data</span>' : "";
+const CNOTE = p => p.confidence === "medium" ? " Based on limited data." : LOWC(p) ? " One price source, no ratings yet: treat as a rough guide." : "";
+function renderStyle(pr, p) {
+  const k = Math.pow(+$("size").value / 750, 1 + MODEL.size_elasticity);
+    const cls = LOWC(p) ? (pr.pct > 25 ? "b-amber" : "b-grey") : pr.pct > 25 ? "b-red" : pr.pct < -15 ? "b-green" : "b-grey";
+    $("peer").innerHTML = `<span class="badge ${cls}">${pr.label}</span>${CBADGE(p)}
+      <div class="mute" style="margin-top:6px">${Math.abs(pr.pct)}% ${pr.pct >= 0 ? "above" : "below"} typical ${pr.family === "Vermouth" ? pr.style.toLowerCase() + " vermouth" : pr.style.toLowerCase()} (~${fmt(pr.style_median * k)}).${pr.family === "Vermouth" || pr.style === "Aperitif wine" ? " Fades weeks after opening: 375 ml often wins." : ""}${CNOTE(p)}</div>`;
+}
+// Efficient frontier: within the bottle's style, the cheapest bottles that nothing cheaper out-rates (step line on the 2x2).
+const STY = s => ({ "Scotch|malt": "single malt scotch", "Scotch|blend": "blended scotch", "Irish|malt": "Irish whiskey", "Irish|blend": "Irish blends",
+  "Japanese|malt": "Japanese whisky", "Japanese|blend": "Japanese blends", "Cognac|malt": "cognac", "Other brandy|malt": "brandy", "Armagnac|malt": "armagnac",
+  "Amaro & aperitif": "amaro & aperitifs", "Canadian": "Canadian whisky" }[s] || String(s || "").toLowerCase());
+const QC = { green: "var(--green)", amber: "var(--amber)", grey: "var(--grey)", red: "var(--red)" };
+const QVCLS = l => /^Better/.test(l) ? "b-green" : /^Rated below/.test(l) ? "b-red" : "b-grey";
+// Better for the money (Dec 9 card): price vs rating for the bottle's style. The green curve is the best rating you can
+// get at each price (the value frontier, unnamed on screen); dashed is typical. Same-profile bottles (peated, sherried,
+// wheated) are brighter; the three picks are numbered green dots; this bottle is a white ring.
+function scatter(p, kr) {
+  const qd = p.quad, cv = MODEL.curves?.[p.fcurve], typ = p.shelf.typical;
+  if (!cv) return `<div class="mute" style="margin-top:6px">Rated better than ${Math.round(qd.q * 100)}% of ${qd.n_group} ${qd.group.toLowerCase()} bottles, pricier than ${Math.round(qd.p * 100)}%.</div>`;
+  const peers = CATALOG.filter(o => o.fcurve === p.fcurve && o.quad && !o.quad.est && o.shelf && o.confidence !== "low" && o !== p);
+  const W = 320, H = 236, L0 = 40, R0 = W - 8, T0 = 10, B0 = H - 30;
+  const lo = Math.min(cv.x[0], typ) * 0.85, hi = Math.max(cv.x[cv.x.length - 1], typ) * 1.15;
+  const X = v => L0 + (Math.log(Math.min(Math.max(v, lo), hi)) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) * (R0 - L0), Y = q => B0 - q / 100 * (B0 - T0);
+  const ext = arr => [[lo, arr[0]]].concat(cv.x.map((x, i) => [x, arr[i]]), [[hi, arr[arr.length - 1]]]);
+  const mean = ext(cv.mean), top = ext(cv.top), pth = a => a.map((r, i) => `${i ? "L" : "M"}${X(r[0]).toFixed(1)},${Y(r[1]).toFixed(1)}`).join("");
+  const ticks = [10, 15, 20, 30, 50, 75, 100, 150, 200, 300, 500, 1000, 2000].filter(t => t / kr >= lo && t / kr <= hi);
+  const tk = ticks.length > 6 ? ticks.filter((_, i) => i % 2 === 0) : ticks;
+  const sty = STY(p.fcurve.replace(/^G:/, "")), prof = p.profile && p.profile !== "other";
+  const picks = (p.alts || []).slice(0, 3).filter(a => a.typical && a.q != null);
+  const dot = o => { const same = prof && o.profile === p.profile;
+    return `<circle cx="${X(o.shelf.typical).toFixed(1)}" cy="${Y(o.quad.q * 100).toFixed(1)}" r="${same ? 2.8 : 2.3}" fill="${same ? "#c9b9a6" : "#7d7268"}" opacity="${same ? .85 : .35}"/>`; };
+  const tx = X(typ), ty = Y(qd.q * 100), right = tx < R0 - 80;
+  const svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:4px" role="img" aria-label="Rating against price for ${sty}">
+    ${[0, 25, 50, 75, 100].map(q => `<line x1="${L0}" x2="${R0}" y1="${Y(q)}" y2="${Y(q)}" stroke="#2c2521"/><text x="${L0 - 4}" y="${Y(q) + 3}" font-size="9" fill="#a89a8c" text-anchor="end">${q}</text>`).join("")}
+    <text transform="translate(10 ${(T0 + B0) / 2}) rotate(-90)" font-size="10" fill="#a89a8c" text-anchor="middle">Rating (0–100)</text>
+    ${tk.map(t => `<text x="${X(t / kr)}" y="${H - 16}" font-size="9" fill="#a89a8c" text-anchor="middle">$${t}</text>`).join("")}
+    <text x="${(L0 + R0) / 2}" y="${H - 3}" font-size="10" fill="#a89a8c" text-anchor="middle">Price (${sty})</text>
+    ${peers.filter(o => !(prof && o.profile === p.profile)).map(dot).join("")}${prof ? peers.filter(o => o.profile === p.profile).map(dot).join("") : ""}
+    <path d="${pth(mean)}" fill="none" stroke="#a89a8c" stroke-width="1.3" stroke-dasharray="3 3"/>
+    <path d="${pth(top)}" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"/>
+    ${picks.map((a, i) => `<g><circle cx="${X(a.typical).toFixed(1)}" cy="${Y(a.q * 100).toFixed(1)}" r="8" fill="#3fa66b"/>
+       <text x="${X(a.typical).toFixed(1)}" y="${(Y(a.q * 100) + 3.5).toFixed(1)}" font-size="10" font-weight="700" fill="#0f1a13" text-anchor="middle">${i + 1}</text></g>`).join("")}
+    <circle cx="${tx}" cy="${ty}" r="7" fill="none" stroke="#f3ece4" stroke-width="2.5" ${qd.est ? 'stroke-dasharray="3 2"' : ""}/><circle cx="${tx}" cy="${ty}" r="3" fill="#f3ece4"/>
+    <text x="${right ? tx + 11 : tx - 11}" y="${ty + 4}" font-size="11" font-weight="700" fill="#f3ece4" text-anchor="${right ? "start" : "end"}">This bottle</text></svg>
+    <div class="mute" style="font-size:11px;display:flex;gap:12px;flex-wrap:wrap"><span><span style="color:var(--amber)">━</span> Best rating at each price</span><span><span style="color:#a89a8c">┅</span> Typical</span>${prof ? `<span>${PROF(p).trim().replace(/^./, c => c.toUpperCase())} bottles are brighter</span>` : ""}</div>`;
+  return svg;
+}
+const clip = (t, n = 24) => t.length <= n ? t : t.slice(0, t.lastIndexOf(" ", n) > 10 ? t.lastIndexOf(" ", n) : n);
+// Picks as a table: price, then rating and cost against this bottle in green (better) or red (worse).
+function pickTable(p, list, k, first) {
+  if (!list.length) return "";
+  const meQ = p.quad?.q, meP = p.shelf ? p.shelf.typical * k * rfFor(p.shelf.typical, p) : null;
+  const rows = list.map((a, i) => {
+    const pr = a.typical ? a.typical * k * rfFor(a.typical) : null;
+    const dq = a.q != null && meQ != null ? Math.round((a.q - meQ) * 100) : null, dc = pr != null && meP != null ? Math.round(pr - meP) : null;
+    const rq = dq == null ? "–" : `<span class="${dq > 0 ? "up" : dq < 0 ? "dn" : "eq"}">${dq > 0 ? "+" : dq < 0 ? "−" : "±"}${Math.abs(dq)}</span>`;
+    const rc = dc == null ? "–" : `<span class="${dc < 0 ? "up" : dc > 0 ? "dn" : "eq"}">${dc < 0 ? "−" : dc > 0 ? "+" : "±"}${fmt(Math.abs(dc))}</span>`;
+    return `<tr class="alt" data-key="${a.key}"><td style="width:26px">${first ? `<span class="pn">${i + 1}</span>` : ""}</td><td class="l">${clip(shortName(a.name))}</td>
+      <td>${pr != null ? fmt(pr) : "–"}</td><td>${rq}</td><td>${rc}</td></tr>`; }).join("");
+  return `<table class="picks"><thead><tr><th></th><th class="l">Bottle</th><th>Price</th><th>Rating</th><th>Cost</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+// flavor profile shown in the wording: suggestions only ever share it (peated with peated, sherried with sherried)
+const PROF = p => p.profile === "peated" ? "peated " : p.profile === "sherried" ? "sherried " : p.profile === "wheated" ? "wheated " : "";
+function frontierPath(p, px, py) {
+  const pts = MODEL.frontier?.[p.fstyle]; if (!pts) return "";
+  let d = `M${px(pts[0][0]).toFixed(1)},${py(pts[0][1]).toFixed(1)}`;
+  for (let i = 1; i < pts.length; i++) d += `H${px(pts[i][0]).toFixed(1)}V${py(pts[i][1]).toFixed(1)}`;
+  d += `H${px(1).toFixed(1)}`;
+  return `<path d="${d}" fill="none" stroke="#173c34" stroke-width="1.5" stroke-dasharray="4 3" opacity=".7"/>`;
+}
+// Moving a DC-area shelf price to the chosen area (Dec 9): excise is dollars per bottle (Illinois adds ~$2.19 per 750 ml
+// of whisky in Cook County), not a percentage, so ((price - DC excise) x area factor + area excise) / price, per bottle.
+function rfFor(t, p) {
+  const R = MODEL.regions[REGION] || MODEL.regions.dc, B = MODEL.regions.dc;
+  if (!t) return R.factor;
+  const low = p ? (p.proof ? p.proof <= 40 : p.tier === "vermouth") : false;
+  return ((t - ((low ? B.excise_low : B.excise) || 0)) * R.factor + ((low ? R.excise_low : R.excise) || 0)) / t;
+}
+// out the door: sales tax plus any percentage liquor tax at the register (none where the shelf price already includes it)
+const OTD = () => { const R = MODEL.regions[REGION] || MODEL.regions.dc; return R.tax_in_price ? 1 : 1 + (R.tax || 0) + (R.pct || 0); };
+function frontierNote(p, k) {
+  const f = p.frontier; if (!f) return "";
+  if (f.on) return `<div style="margin-top:8px"><span class="badge b-green">On the value frontier</span><div class="mute" style="margin-top:4px">No cheaper ${PROF(p)}${STY(p.fstyle)} rates higher. Green line: best buys.</div></div>`;
+  const b = f.beat, save = (p.shelf.typical * rfFor(p.shelf.typical, p) - b.typical * rfFor(b.typical)) * k;
+  return `<div style="margin-top:8px"><span class="badge b-amber">Better for less exists</span>
+    <div class="mute" style="margin-top:4px"><a href="#" class="fbeat" data-key="${b.key}" style="color:var(--forest);font-weight:650">${shortName(b.name)}</a>
+    (also ${PROF(p).trim() || "same style"}) rates at least as well for ${fmt(save)} less (this costs ${f.ratio.toFixed(1)}×).</div></div>`;
+}
+
+// Similar bottles as a compact table: this bottle first, then the alternatives (tap a row to open it).
+const SHORT = { "Sweet spot: buy": "Buy", "Worth it if you want the best": "Splurge", "Everyday / mixing bottle": "Mixing", "Skip: paying for the label": "Skip" };
+const QCOL = { "Sweet spot: buy": "green", "Worth it if you want the best": "amber", "Everyday / mixing bottle": "grey", "Skip: paying for the label": "red" };
+const shortName = n => n.replace(/\b(single malt|scotch|whiske?y|irish|japanese|kentucky|straight|bourbon whiskey|750 ?ml|cognac)\b/gi, "")
+  .replace(/\b(\d+) ?(year old|years?|yrs?|yo)\b/gi, "$1").replace(/\s+/g, " ").trim();
+function altTable(p, k, cols) {
+  if (!(p.alts || []).length) return "";
+  const dot = lab => cols && QCOL[lab] ? `<span class="dot" style="background:${cols[QCOL[lab]]}"></span>` : "";
+  const q = (v, e) => v == null ? "–" : `${e ? "~" : ""}${Math.round(v * 100)}`;
+  const me = p.quad ? [{ key: p.key, name: p.name, age: p.age, typical: p.shelf?.typical, q: p.quad.q, label: p.quad.label, me: true, est: p.quad.est }] : [];
+  const rows = me.concat(p.alts).map((a, i) => `<tr class="${a.me ? "me" : "alt"}" data-key="${a.key}">
+      <td>${a.me ? "This" : i + (me.length ? 0 : 1)}</td><td>${shortName(a.name)}</td><td class="n">${a.age ? a.age : "–"}</td>
+      <td class="n">${a.typical ? fmt(a.typical * k * rfFor(a.typical, a.me ? p : null)) : "–"}</td><td class="n">${q(a.q, a.est)}</td><td style="white-space:nowrap">${dot(a.label)}${SHORT[a.label] || a.label || "–"}</td></tr>`).join("");
+  return `<div style="margin-top:12px;font-size:14px;font-weight:600">Similar ${PROF(p)}bottles to consider</div>
+    <table class="alts"><thead><tr><th>#</th><th>Bottle</th><th class="n">Age</th><th class="n">Price</th><th class="n">Quality</th><th>Call</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="mute" style="font-size:11px;margin-top:4px">Quality: 100 = best rated; ~ = estimated. Tap to open.</div>`;
+}
+
+function render() {
+  const p = current; if (!p) return;
+  const ml = +$("size").value, k = Math.pow(ml / 750, 1 + MODEL.size_elasticity);   // handles cheaper per ml, halves dearer
+  $("sizeLbl").textContent = "(" + sizeName(ml) + ")";
+
+  // 1. vs similar bottles
+  const pr = p.peer;
+  if (pr && pr.kind === "style") {
+    renderStyle(pr, p);
+  } else if (pr && pr.pct != null) {
+    const cu = pr.cut || [-15, 25, 75];
+    const cls = LOWC(p) ? (pr.pct > cu[1] ? "b-amber" : "b-grey") : pr.pct > cu[1] ? "b-red" : pr.pct < cu[0] ? "b-green" : "b-grey";
+    const whisky = ["Scotch", "Irish", "Japanese"].includes(p.family);
+    const what = pr.what ? pr.what.replace(/ of the same age \((\d+) yr\)/, " ($1 yr)").replace(/ \(most whisky.*\)/, " (it's imported whisky)")
+      : p.us ? `similar ${p.family.toLowerCase()}`
+      : whisky ? `${p.age}-yr ${p.x?.blend || /blend/i.test(p.type || "") ? "blends" : "single malts"}` : `similar ${p.family.toLowerCase()}`;
+    $("peer").innerHTML = `<span class="badge ${cls}">${pr.label}</span>${CBADGE(p)}
+      <div class="mute" style="margin-top:6px">${Math.abs(pr.pct)}% ${pr.pct >= 0 ? "above" : "below"} ${what} (~${fmt(pr.similar_p750 * k)}).${pr.vs_scotch ? ` ${pr.vs_scotch.toFixed(1)}× same-age scotch.` : ""}${pr.cult ? " Cult distillery: hype pricing." : ""}${CNOTE(p)}</div>`;
+  } else if (pr && pr.kind === "tier") {
+    $("peer").innerHTML = `<span class="badge b-grey">${pr.label}</span>${CBADGE(p)}
+      <div class="mute" style="margin-top:6px">${p.family === "Canadian" ? "Canadian whisky" : "Bourbon"} prices on brand. Usual price ~${fmt(pr.p750 * k)}.${CNOTE(p)}</div>`;
+  } else if (pr) {
+    const t = p.trend;
+    const tline = !t ? "Allocated. Don't pay peak."
+      : t.state === "cooling" ? `Cooling: Iowa stores ${t.stores_2023}→${t.stores_2025} since 2023. Don't pay hype.`
+      : t.state === "tight" ? `Tight: Iowa stores ${t.stores_2023}→${t.stores_2025}. Expect over list.`
+      : `Steady supply (Iowa stores ${t.stores_2023}→${t.stores_2025}).`;
+    $("peer").innerHTML = `<span class="badge b-amber">${pr.label}</span><div class="mute" style="margin-top:6px">${tline}</div>`;
+  } else {
+    $("peer").innerHTML = `${CBADGE(p)}<div class="mute" style="margin-top:6px">No comparison yet.</div>`;
+  }
+
+  // 1b. price vs quality: scatter of the bottle's style in real dollars, smooth "typical" and "best buys" curves
+  const qd = p.quad, rf0 = p.shelf ? rfFor(p.shelf.typical, p) : 1;
+  const alts = (p.alts || []).filter(a => a.typical);
+  const meP = p.shelf ? p.shelf.typical * k * rf0 : null;
+  const fnote = !qd ? "" : p.frontier?.on ? `Nothing cheaper in ${PROF(p)}${STY(p.fstyle)} rates higher.` : "";
+  $("quad").innerHTML = (qd ? scatter(p, k * rf0) : '<div class="mute" style="margin-top:6px">No ratings yet.</div>')
+    + pickTable(p, alts.slice(0, 3), k, true)
+    + (alts.length && qd && meP ? `<div class="mute" style="font-size:11px;margin-top:4px">Compared with ${shortName(p.name)} at ${fmt(meP)}, rated ${Math.round(qd.q * 100)}${qd.est ? " (estimated)" : ""} of 100. ${fnote}</div>`
+       : fnote ? `<div class="mute" style="font-size:11px;margin-top:4px">${fnote}</div>` : "");
+  $("moreSec").style.display = alts.length > 3 ? "" : "none";
+  $("moreHead").textContent = `More ${PROF(p)}bottles`.replace(/^More (\w)/, (m, c) => "More " + c);
+  $("more").innerHTML = pickTable(p, alts.slice(3), k, false);
+  $("pTags").innerHTML = [p.profile && p.profile !== "other" ? p.profile[0].toUpperCase() + p.profile.slice(1) : null, p.cask_strength ? "Cask strength" : null,
+    p.limited ? "Limited" : null, p.allocated || p.shelf?.allocated ? "Allocated" : null].filter(Boolean).map(t => `<span class="tag">${t}</span>`).join("");
+  document.querySelectorAll("tr.alt, .fbeat").forEach(el => el.onclick = e => { e.preventDefault?.(); const o = CATALOG.find(c => c.key === el.dataset.key); if (o) { lastUpc = null; select(o); } });
+
+  // 1c. price composition
+  const cp = p.comp;
+  if (cp) {
+    // waterfall: base, then what adds to the price, then what takes away (biggest first in each), then the unexplained part, ending on the typical price
+    const rest = cp.rows.slice(1).sort((a, b) => Math.abs(b.usd) - Math.abs(a.usd)), unex = r => /explained/i.test(r.label);
+    const rows = [cp.rows[0], ...rest.filter(r => !unex(r) && r.usd >= 0), ...rest.filter(r => !unex(r) && r.usd < 0), ...rest.filter(unex)];
+    let acc = 0;
+    const steps = rows.map(r => ({ r, from: acc, to: acc += r.usd })), tot = acc, mx = Math.max(...steps.map(s => s.to)) || 1;
+    const x = v => (v / mx * 100).toFixed(2) + "%", join = (v, c) => `<u class="${c}" style="left:${x(v)}"></u>`;
+    const bar = (a, b, cls) => `<i class="${cls}" style="left:${x(Math.min(a, b))};width:${x(Math.abs(b - a))}"></i>`;
+    $("comp").innerHTML = '<div class="wf">' + steps.map(({ r, from, to }, i) => {
+        const v = Math.round(to * k) - Math.round(from * k);      // step between rounded totals, so the dollars shown always add up
+        const cls = i === 0 ? "base" : unex(r) ? "unex" : r.usd < 0 ? "down" : "up";
+        const lab = i === 0 ? "Base" : r.label.replace(/^Not explained.*/, "Unexplained").replace(/^Age statement/, "Age")
+          .replace(/^Peat, alcohol strength, cask type$/, "Peat / proof / cask").replace(/^Cask finish \/ cask strength \/ limited$/, "Finish / strength / limited")
+          .replace(/^No grade on label.*/, "No grade (VS–VSOP)");
+        return `<div class="crow"><span class="lab">${lab}</span><span class="bar">${i ? join(from, "in") : ""}${bar(from, to, cls)}${join(to, "out")}</span>
+          <span class="val">${i === 0 || !v ? fmt(v) : (v < 0 ? "−" : "+") + fmt(Math.abs(v))}</span></div>`; }).join("")
+      + `<div class="crow tot"><span class="lab"><b>Typical price</b></span><span class="bar">${join(tot, "in")}${bar(0, tot, "total")}</span><span class="val"><b>${fmt(tot * k)}</b></span></div></div>
+         <div class="mute">Model: ${fmt(cp.model * k)} · actual ${Math.abs(cp.resid_pct)}% ${cp.resid_pct >= 0 ? "higher" : "lower"}.</div>`;
+  } else $("comp").innerHTML = '<div class="mute" style="margin-top:6px">No breakdown yet.</div>';
+
+  // 2. price bands
+  const s = p.shelf;
+  // 2b. ten-year state price history (Pennsylvania PLCB regular shelf price)
+  const ph = p.pa_hist;
+  $("histWrap").style.display = ph ? "" : "none";
+  if (ph) {
+    // bottle vs two benchmarks: what it would cost had it tracked inflation (fixed basket) or its category
+    let pts = ph.series.length >= 2 ? ph.series.slice() : [[new Date().getFullYear(), ph.now]];
+    if (pts[0][0] !== ph.from_year) pts.unshift([ph.from_year, ph.first]);
+    pts[pts.length - 1] = [pts[pts.length - 1][0], ph.now];      // end on the current list price, not the year's median
+    const IX = MODEL.pa_index || {}, bench = ix => ix && ix[ph.from_year] ? pts.map(q => [q[0], ix[q[0]] ? ph.first * ix[q[0]] / ix[ph.from_year] : null]).filter(q => q[1]) : null;
+    const infl = bench(IX.all), catg = bench(IX[p.family]);
+    const W = 320, H = 130, all = pts.concat(infl || [], catg || []), xs = all.map(q => q[0]), ys = all.map(q => q[1] * k);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys) * 0.93, y1 = Math.max(...ys) * 1.05;
+    const X = v => 34 + (v - x0) / Math.max(1, x1 - x0) * (W - 44), Y = v => H - 18 - (v * k - y0) / Math.max(0.01, y1 - y0) * (H - 30);
+    const line = (q, col, dash, w) => !q || q.length < 2 ? "" : `<path d="${q.map((r, i) => `${i ? "L" : "M"}${X(r[0]).toFixed(1)},${Y(r[1]).toFixed(1)}`).join("")}" fill="none" stroke="${col}" stroke-width="${w}" ${dash ? 'stroke-dasharray="4 3"' : ""}/>`;
+    const path = null;
+    const yt = [y0 / 0.93, (y0 / 0.93 + y1 / 1.05) / 2, y1 / 1.05];
+    const realChg = IX.all?.[ph.from_year] && IX.all?.[x1] ? Math.round(100 * ((ph.now / ph.first) / (IX.all[x1] / IX.all[ph.from_year]) - 1)) : null;
+    const offPeak = ph.peak > ph.now * 1.02 ? Math.round(100 * (1 - ph.now / ph.peak)) : 0;
+    const histSvg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:6px" role="img" aria-label="Price history with benchmarks">
+        ${yt.map(v => `<line x1="34" x2="${W - 10}" y1="${Y(v / k).toFixed(1)}" y2="${Y(v / k).toFixed(1)}" stroke="#2c2521"/><text x="30" y="${(Y(v / k) + 3).toFixed(1)}" font-size="9" fill="#a89a8c" text-anchor="end">${fmt(v)}</text>`).join("")}
+        ${line(infl, "#7d7268", true, 1.5)}${line(catg, "#3fa66b", true, 1.5)}${line(pts, "var(--amber)", false, 2.5)}
+        <g font-size="9" fill="#a89a8c"><text x="34" y="${H - 4}">${x0}</text><text x="${W - 10}" y="${H - 4}" text-anchor="end">${Math.floor(x1)}</text></g></svg>
+      <div class="mute" style="font-size:11px"><span style="color:var(--amber)">━</span> this bottle · <span style="color:#7d7268">┅</span> if it tracked inflation${catg ? ` · <span style="color:#3fa66b">┅</span> ${p.family.toLowerCase()} prices` : ""}</div>
+      <div class="stats" style="margin-top:8px"><div class="stat"><div class="big">${ph.chg_pct > 0 ? "+" : ""}${ph.chg_pct}%</div><div class="lbl">since ${ph.from_year}${realChg != null ? ` (${realChg > 0 ? "+" : ""}${realChg}% after inflation)` : ""}</div></div>
+        <div class="stat"><div class="big" style="color:${offPeak ? "var(--green)" : "var(--ink)"}">${offPeak ? offPeak + "%" : "At peak"}</div><div class="lbl">${offPeak ? "below its peak of " + fmt(ph.peak * k) : "highest price in the record"}</div></div></div>`;
+    const ch = ph.chg_pct, word = Math.abs(ch) < 8 ? "Roughly flat" : ch > 0 ? `Up ${ch}%` : `Down ${-ch}%`;
+    const hy = p.hype, risk = r => Math.round(100 * r);
+    const HY = !hy ? null : {
+      hot: ["b-red", "Hype: hot", `+${hy.hype_pct}% over inflation since ${hy.since}, still rising. ${risk(hy.cut_risk)}% of these get cut within 2 yrs (typical ${risk(hy.base_risk)}%). Don't stock up.`],
+      climbing: ["b-amber", "Hype: climbing", `+${hy.hype_pct}% over inflation since ${hy.since}.`],
+      plateau: ["b-grey", "Hype: plateau", `+${hy.hype_pct}% over inflation since ${hy.since}; stalled.`],
+      cooling: ["b-green", "Hype: cooling", hy.reach_override ? `Iowa stores ×${hy.iowa_reach} since 2023. Don't pay hype.`
+                : `Cut ${-hy.off_peak_pct}% from peak; second cuts are rare. Good time to buy.`],
+      creep: ["b-amber", "Price creep", `+${hy.hype_pct}% over inflation since ${hy.since}. Not scarce: the producer keeps raising it. Check the alternatives.`],
+      none: ["b-grey", "No hype", `Tracks inflation since ${hy.since}.`] }[hy.phase];
+    const sale = (hy && hy.sale_qtrs >= 2 ? ` Often on sale (${hy.sale_qtrs} of 4 qtrs): wait.` : "")
+      + (hy && hy.nc_confirms && hy.phase !== "none" ? " Same pattern in North Carolina." : "");
+    const note = HY ? `<div style="margin-top:8px"><span class="badge ${HY[0]}">${HY[1]}</span><div class="mute" style="margin-top:6px">${HY[2]}${sale}</div></div>` : "";
+    $("hist").innerHTML = histSvg + `<div class="mute" style="margin-top:6px">${word}: ${fmt(ph.first * k)} → ${fmt(ph.now * k)} · ${ph.state === "NC" ? "NC" : "PA"} state store prices.</div>${note}`;
+  }
+
+  const R = MODEL.regions[REGION] || MODEL.regions.dc, rk = k * rfFor(p.shelf?.typical, p);
+  document.querySelectorAll(".taps button").forEach(b => b.classList.remove("on")); $("tapMsg").textContent = "";
+  renderSummary(p, s, rk);
+  if (!s) { $("bands").innerHTML = p.last_price ? `<div class="mute">Discontinued: last seen in ${p.last_price.state} state stores in ${p.last_price.year} at ${fmt(p.last_price.p750 * k)}. Old stock: anything near that is fair.</div>` : '<div class="mute">No price data yet.</div>'; $("basis").textContent = ""; $("local").textContent = ""; BANDS = null; return; }
+  const lo = s.deal_below * rk, hi = s.over_above * rk; BANDS = { lo, hi, typ: s.typical * rk };
+  $("tLo").textContent = fmt(lo); $("tHi").textContent = fmt(hi);
+  // local line: state-store price where the state sets it, tax, calibration caveat
+  const st = R.control && p.ref_p750?.[R.control], mi = R.ref && p.ref_p750?.[R.ref];
+  const loc = [];
+  if (st) loc.push(`${REGION === "moco" ? "County" : "State"} store price: ${fmt(st * k)}.`);
+  if (mi) loc.push(`Michigan minimum: ${fmt(mi * k)}.`);
+  if (R.tax_in_price) loc.push("State store prices include tax.");
+  else if (R.tax || R.pct) loc.push(`~${fmt(s.typical * rk * OTD())} out the door with ${+(((R.tax || 0) + (R.pct || 0)) * 100).toFixed(2)}% tax${R.pct ? " (incl. city liquor tax)" : ""}.`);
+  $("local").textContent = loc.join(" ");
+  $("coverage").textContent = R.note || ""; $("coverage").style.display = R.note ? "" : "none";
+  // big price boxes: what's a deal, fair, overpriced here (greyed for limited data)
+  $("bands").innerHTML = `<div class="bands${LOWC(p) ? " low" : ""}">
+      <div class="band g"><span>${s.allocated ? "Grab it" : LOWC(p) ? "Low" : "Deal"}</span><b>under ${fmt(lo)}</b></div>
+      <div class="band y"><span>${LOWC(p) ? "Typical" : "Fair"}</span><b>${fmt(lo)}–${fmt(hi)}</b></div>
+      <div class="band r"><span>${s.allocated ? "Hype price" : LOWC(p) ? "High" : "Overpriced"}</span><b>over ${fmt(hi)}</b></div></div>`;
+  const src = s.basis === "model estimate" ? "model estimate" : s.basis === "state list price" ? "state list price" : `${s.sources} local price${s.sources > 1 ? "s" : ""}`;
+  const seen = p.seen ? ` Prices as of ${new Date(p.seen + "-15").toLocaleString("en-US", { month: "short", year: "numeric" })}.` : "";
+  // Why? state store prices (public lists only; private stores stay unnamed) and how sure we are
+  const STN = { va_abc: "Virginia ABC", moco: "Montgomery Co. MD", nc: "North Carolina", pa: "Pennsylvania", michigan: "Michigan", ut: "Utah", vt: "Vermont", iowa: "Iowa (list)" };
+  const sp = Object.entries(p.ref_p750 || {}).filter(([kk, v]) => STN[kk] && v);
+  $("storesSec").style.display = sp.length ? "" : "none";
+  const priv = Math.max(0, (s.sources || 0) - sp.length);
+  $("stores").innerHTML = `<div class="sgrid">${sp.map(([kk, v]) => `<div><small>${STN[kk]}</small><b>${fmt(v * k)}</b></div>`).join("")}</div>`
+    + (priv ? `<div class="mute" style="font-size:12px;margin-top:6px">Plus ${priv} private store${priv > 1 ? "s" : ""} we don't name.</div>` : "");
+  const tiers = MODEL.errors?.by_tier || [], tv = s.typical * rk;
+  const tier = tiers.find(t => tv < 50 ? /under/.test(t[0]) : tv < 100 ? /^\$50/.test(t[0]) : tv < 250 ? /^\$100/.test(t[0]) : /\+/.test(t[0]));
+  const qline = p.qv ? (Math.abs(p.qv.resid) < 2 ? "Rated right where its price suggests." : p.qv.resid > 0 ? `Rated ${p.qv.resid} points above what its price suggests.` : `Rated ${-p.qv.resid} points below what its price suggests.`) : "";
+  $("sure").innerHTML = `<div class="sure3"><div><b>${s.sources || 1}</b><small>store${(s.sources || 1) > 1 ? "s" : ""}</small></div>
+      <div><b>${tier ? "±" + tier[2] + "%" : "–"}</b><small>usual miss${tier ? " at " + tier[0] : ""}</small></div>
+      <div><b>${p.seen ? new Date(p.seen + "-15").toLocaleString("en-US", { month: "short", year: "numeric" }) : "–"}</b><small>last seen</small></div></div>
+    <div class="mute" style="font-size:12px;margin-top:8px">${qline} ${CNOTE(p) || ""} Ratings combine store reviews and Reddit reviewers, adjusted for generous raters. Prices exclude sales tax.</div>`;
+  const about = s.range ? `${fmt(s.range[0] * rk)}–${fmt(s.range[1] * rk)}` : `about ${fmt(s.typical * rk)}`;   // private stores only: rounded range
+  $("basis").textContent = (LOWC(p) ? `Seen at ${about} · ${src}. Limited data.` : `Based on ${s.sources || 1} store${(s.sources || 1) > 1 ? "s" : ""}${R.uncalibrated ? " in other areas" : ""} · typically ${about}.`) + (s.allocated ? " Allocated: near list is a find." : "") + seen;
+}
+$("size").addEventListener("change", render);
+$("whyBtn").onclick = () => { const open = $("why").classList.toggle("hidden") === false; $("whyBtn").setAttribute("aria-expanded", open); };
+
+// ---------- three-lens summary + typed-price verdict ----------
+function renderSummary(p, s, rk) {
+  const pr = p.peer, qd = p.quad;
+  const spec = pr ? (pr.kind === "tier" ? pr.label : pr.pct != null ? (pr.pct > 0 ? "+" : "") + pr.pct + "% vs similar" : pr.label.split(":")[0]) : "No comparison";
+  const QV = { "Better than its price suggests": "Better than its price", "Rated below its price": "Below its price", "About what you'd expect for the price": "As expected" };
+  const drink = qd ? (p.frontier?.on ? "Best-buy frontier" : QV[p.qv?.label] || SHORT[qd.label] || qd.label) + (qd.est ? " (est.)" : "") : "No ratings";
+  $("summary").innerHTML = `<div>Market<b>${s ? "~" + fmt(s.typical * rk) : p.last_price ? "Discontinued" : "No price"}</b></div>
+    <div>Specs<b>${spec}</b></div><div>Drinking value<b>${drink}</b></div>`;
+}
+
+
+// ---------- region (location-aware bands) ----------
+// Only the region code is kept on the phone; coordinates are rounded to ~1 km and only sent with a price tap.
+let REGION = store.get("region", "dc"), COARSE = null;
+function fillRegions() {
+  $("region").innerHTML = Object.entries(MODEL.regions).map(([k, r]) => `<option value="${k}">${r.label}</option>`).join("");
+  $("region").value = MODEL.regions[REGION] ? REGION : "dc";
+}
+$("region").onchange = () => { REGION = $("region").value; store.set("region", REGION); if (current) render(); };
+// Real state and county borders (US Census, simplified to ~500 m): inside = crosses an odd number of edges
+function inside(poly, lat, lon) {
+  let odd = false;
+  for (const ring of poly || []) { const p = ring.split(" ").map(s => s.split(",").map(Number));
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++)
+      if ((p[i][0] > lat) !== (p[j][0] > lat) && lon < (p[j][1] - p[i][1]) * (lat - p[i][0]) / (p[j][0] - p[i][0]) + p[i][1]) odd = !odd; }
+  return odd;
+}
+function regionFor(lat, lon) {
+  for (const [k, r] of Object.entries(MODEL.regions))
+    if (inside(r.poly, lat, lon)) return k;
+  return "other";
+}
+$("locBtn").onclick = () => navigator.geolocation?.getCurrentPosition(pos => {
+  const { latitude: la, longitude: lo } = pos.coords;
+  COARSE = [Math.round(la * 100) / 100, Math.round(lo * 100) / 100];
+  REGION = regionFor(la, lo); store.set("region", REGION); $("region").value = REGION; if (current) render();
+}, () => { $("tapMsg").textContent = "No location. Pick an area."; }, { maximumAge: 600000, timeout: 8000 });
+
+// ---------- price feedback: one tap (below / in range / above), optional exact price ----------
+// Each tap is an interval observation (price < lo, lo..hi, > hi) for this bottle, size and area; pooled later
+// with interval regression to estimate real shelf prices by chain and region. No account, no exact location.
+// Sync (Supabase, supabase/schema.sql): the page may only add rows to price_taps, upc_links and missed_scans; it can't
+// read or change anything. The publishable key is meant to be public. Each row gets a random client_id, so a resent
+// queue is skipped server-side, not doubled. Rows wait on the phone (max 500 per table) until the server takes them.
+const SUPABASE_URL = "https://tglnqpoudwachbctjwqe.supabase.co", SUPABASE_KEY = "sb_publishable_yTSciJXVKcDkQw6I2HHsRw_zYsF3Pn9";
+const uuid = () => crypto.randomUUID ? crypto.randomUUID()
+  : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+const INSTALL = store.get("installId", null) || (() => { const id = uuid(); store.set("installId", id); return id; })();   // random per phone, no account
+const QUEUES = { price_taps: "tapQueue", upc_links: "linkQueue", missed_scans: "missQueue" };
+const okUpc = u => /^\d{6,14}$/.test(u || "") ? u : null;
+const syncing = {};
+function enqueue(table, row) {
+  const q = store.get(QUEUES[table], []);
+  q.push({ client_id: uuid(), install_id: INSTALL, build: BUILD, client_ts: new Date().toISOString(), ...row });
+  store.set(QUEUES[table], q.slice(-500)); flush(table);
+}
+const post = (table, rows) => fetch(SUPABASE_URL + "/rest/v1/" + table, { method: "POST",
+  headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(rows) });
+async function flush(table) {
+  if (!SUPABASE_URL || syncing[table] || !navigator.onLine) return;
+  const k = QUEUES[table], batch = store.get(k, []).slice(0, 100); if (!batch.length) return;
+  syncing[table] = true; let more = false;
+  try {
+    const r = await post(table, batch), done = new Set();
+    if (r.ok) batch.forEach(x => done.add(x.client_id));
+    else if (r.status === 400 || r.status === 409) {      // one bad row sinks a batch: resend one by one, drop only rows the server rejects
+      for (const row of batch) { const r1 = await post(table, [row]);
+        if (r1.ok || r1.status === 400 || r1.status === 409) done.add(row.client_id); else break; }
+    }                                                     // 401/403/429/5xx: keep everything, try again later
+    store.set(k, store.get(k, []).filter(x => !done.has(x.client_id)));
+    more = done.size === batch.length && store.get(k, []).length > 0;
+  } catch (e) {}                                          // offline or blocked: stays queued
+  finally { syncing[table] = false; }
+  if (more) flush(table);
+}
+const flushAll = () => Object.keys(QUEUES).forEach(flush);
+{ // taps queued before sync existed (Dec 2026 field tests): give them ids and the server's field names
+  const q = store.get("tapQueue", []);
+  if (q.some(t => !t.client_id)) store.set("tapQueue", q.map(t => t.client_id ? t : { client_id: uuid(), install_id: INSTALL, build: null,
+    client_ts: t.ts || null, key: t.key, upc: null, size_ml: t.size_ml, bucket: t.bucket, lo: t.lo, hi: t.hi, typical: null,
+    price: t.price ?? null, on_sale: null, region: t.region ?? null, lat: t.lat ?? null, lon: t.lon ?? null, model_version: t.model_version ?? null }));
+}
+window.addEventListener("online", flushAll);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { flushAll(); checkBuild(); } });
+// New version? Phones keep a tab open for days, so look when the page comes back on screen (at most every 10 minutes).
+// cache:"reload" also replaces the browser's stored copy, so the reload after it really gets the new page.
+let checkedAt = Date.now();
+async function checkBuild() {
+  if (!navigator.onLine || Date.now() - checkedAt < 600000) return;
+  checkedAt = Date.now();
+  try {
+    const r = await fetch(location.href.split("#")[0], { cache: "reload" }), v = r.ok && (await r.text()).match(/const BUILD = "([^"]+)"/)?.[1];
+    if (!v || v === BUILD) return;
+    const busy = current || linking || controls || $("q").value;      // never reload under someone mid-scan; ask instead
+    if (!busy && store.get("triedBuild", null) !== v) { store.set("triedBuild", v); location.reload(); }      // once per version, so it can't loop
+    else $("newBar").classList.remove("hidden");
+  } catch (e) {}                                          // offline: try again next time
+}
+$("newBar").onclick = () => location.reload();
+setTimeout(flushAll, 3000);
+let BANDS = null;
+const r2 = v => v == null ? null : Math.round(v * 100) / 100;
+function tap(bucket, price = null) {
+  if (!current || !BANDS) return;
+  enqueue("price_taps", { key: current.key, upc: okUpc(lastUpc), size_ml: +$("size").value, bucket, lo: r2(BANDS.lo), hi: r2(BANDS.hi),
+    typical: r2(BANDS.typ), price, on_sale: null, region: REGION, lat: COARSE?.[0] ?? null, lon: COARSE?.[1] ?? null, model_version: MODEL.version ?? null });
+  document.querySelectorAll(".taps button").forEach(b => b.classList.toggle("on", b.dataset.b === bucket));
+  $("tapMsg").textContent = "Thanks ✓";
+}
+document.querySelectorAll(".taps button").forEach(b => b.onclick = () => tap(b.dataset.b));
+$("typeLink").onclick = e => { e.preventDefault(); $("priceIn").classList.remove("hidden"); $("priceOk").classList.remove("hidden"); $("priceIn").focus(); };
+$("priceOk").onclick = () => { const v = +$("priceIn").value; if (!(v > 0 && v < 20000) || !BANDS) return;
+  tap(v < BANDS.lo ? "below" : v > BANDS.hi ? "above" : "in", v); $("priceIn").value = ""; };
+$("wrongBtn").onclick = () => { if (lastUpc) { delete upcMap[lastUpc]; store.set("upcMap", upcMap);
+    if (okUpc(lastUpc)) enqueue("upc_links", { upc: lastUpc, key: current?.key ?? null, action: "wrong" }); }
+  $("productCard").classList.add("hidden"); $("q").focus();
+  if (lastUpc) startLink(lastUpc); };
+
+// ---------- views: landing (first visit), digest, app ----------
+function show(view) { ["landing", "digest", "app", "method", "discover"].forEach(v => $(v).classList.toggle("hidden", v !== view)); window.scrollTo(0, 0); }
+show(store.get("seenLanding", false) ? "app" : "landing");
+$("startBtn").onclick = $("digestScan").onclick = () => { store.set("seenLanding", true); show("app"); };
+$("aboutLink").onclick = e => { e.preventDefault(); show("landing"); };
+let DIGEST = null, digestFrom = "app";
+async function openDigest(from) {
+  digestFrom = from; show("digest");
+  if (!DIGEST) try { DIGEST = await (await fetch("digest.json?v=" + BUILD)).json(); } catch (e) { $("digestBody").textContent = "Couldn't load the digest."; return; }
+  $("digestDate").textContent = "Updated " + DIGEST.updated + " · swipe the rows, tap a bottle to open it";
+
+  const TONE = { green: "var(--green)", red: "var(--red)", amber: "var(--amber)" };
+  const meter = (lab, v, col) => `<div class="meter"><span>${lab}</span><span class="tr"><b style="width:${Math.max(3, v * 100)}%;background:${col}"></b></span><span>${Math.round(v * 100)}</span></div>`;
+  const spark = (h, col) => { if (!h || h.length < 2) return ""; const W = 160, H = 40, lo = Math.min(...h) * .97, hi = Math.max(...h) * 1.03;
+    const pts = h.map((v, i) => `${(i / (h.length - 1) * (W - 4) + 2).toFixed(1)},${(H - 3 - (v - lo) / ((hi - lo) || 1) * (H - 6)).toFixed(1)}`);
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:40px"><polyline points="${pts.join(" ")}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="${pts[pts.length - 1].split(",")[0]}" cy="${pts[pts.length - 1].split(",")[1]}" r="3.5" fill="${col}"/></svg>`; };
+  const viz = (s, r) => {
+    const col = TONE[s.tone];
+    if (s.kind === "qp" && r.q != null) return meter("Quality", r.q, "var(--green)") + meter("Price", r.p, "var(--grey)");
+    if (s.kind === "pct" && r.pct != null) return `<div><span class="bigpct" style="color:${col}">+${r.pct}%</span></div>`;
+    if (s.kind === "hist") return spark(r.hist, col) + `<div style="font-size:13px;font-weight:700;color:${col}">${(s.id === "hot" || s.id === "creep") ? "+" + r.hype_pct + "% over inflation" : (r.off ? r.off + "% from peak" : "supply rising")}</div>`;
+    return "";
+  };
+  const whyTxt = (s, r) => s.kind === "qp" ? r.why : s.kind === "pct" ? r.why.replace(/^\d+% /, "") : r.why.replace(/^[+−-]?\d+% over inflation /, "").replace(/^Cut \d+% from peak$/, "");
+  $("digestNav").innerHTML = `<a href="#dg-stats"><i style="background:var(--amber)"></i>Big picture</a>` +
+    DIGEST.sections.map(s => `<a href="#dg-${s.id}"><i style="background:${TONE[s.tone]}"></i>${s.title.replace(/:.*/, "")}</a>`).join("");
+  $("digestBody").innerHTML =
+    `<div class="dsec" id="dg-stats"><h4><i style="background:var(--amber)"></i>The big picture</h4><div class="stats">` +
+      DIGEST.findings.map(([big, lbl, txt]) => `<div class="stat"><div class="big">${big}</div><div class="lbl">${lbl}</div><div class="txt">${txt}</div></div>`).join("") + `</div></div>` +
+    DIGEST.sections.map(s => `<div class="dsec" id="dg-${s.id}"><h4><i style="background:${TONE[s.tone]}"></i>${s.title}</h4><div class="mute">${s.sub}</div>
+      <div class="rail">${s.rows.map(r => `<div class="dcard dg" data-key="${r.key}" style="border-top:3px solid ${TONE[s.tone]}">
+          <div class="nm">${shortName(r.name)}${r.age ? ` <span class="mute" style="font-weight:400">· ${r.age} yr</span>` : ""}</div>
+          <div class="pr">${fmt(r.price * rfFor(r.price))}</div>${viz(s, r)}<div class="why">${whyTxt(s, r)}</div></div>`).join("")}</div></div>`).join("");
+  document.querySelectorAll("#digestNav a").forEach(a => a.onclick = e => { e.preventDefault(); document.querySelector(a.getAttribute("href")).scrollIntoView({ behavior: "smooth" }); });
+  document.querySelectorAll(".dg").forEach(el => el.onclick = () => { const o = CATALOG?.find(c => c.key === el.dataset.key);
+    if (o) { store.set("seenLanding", true); show("app"); lastUpc = null; select(o); } });
+}
+$("digestBtn").onclick = () => openDigest("landing");
+$("digestLink").onclick = e => { e.preventDefault(); openDigest("app"); };
+$("digestBack").onclick = e => { e.preventDefault(); show(digestFrom); };
+let methodFrom = "app";
+function renderErrors() {
+  const e = MODEL?.errors; if (!e) return;
+  const tbl = rows => `<table class="alts"><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]} bottles</td><td class="n"><b>±${r[2]}%</b></td></tr>`).join("")}</tbody></table>`;
+  $("errTable").innerHTML = tbl(e.by_category) + `<div style="height:8px"></div>` + tbl(e.by_tier);
+}
+const openMethod = from => e => { e.preventDefault(); methodFrom = from; show("method"); renderErrors(); };
+$("methodLink1").onclick = openMethod("landing"); $("methodLink2").onclick = openMethod("app");
+const openPrivacy = from => e => { openMethod(from)(e); $("privacy").scrollIntoView(); };
+$("privacyLink1").onclick = openPrivacy("landing"); $("privacyLink2").onclick = openPrivacy("app");
+$("methodBack").onclick = e => { e.preventDefault(); show(methodFrom); };
+$("methodScan").onclick = () => { store.set("seenLanding", true); show("app"); };
+
+// ---------- landing search: same search as the app; picking a bottle opens the app on it ----------
+let lqTimer = null;
+$("lq").addEventListener("input", e => { clearTimeout(lqTimer); const v = e.target.value;
+  lqTimer = setTimeout(() => { if (!CATALOG || v.trim().length < 2) { $("lhits").innerHTML = ""; return; }
+    const list = search(v);
+    $("lhits").innerHTML = list.length ? list.map(p => `<div class="hit lhit" data-key="${p.key}">${p.name}<br><small>${PARTIAL.has(p.key) ? "Closest match · " : ""}${p.family}${p.age ? " · " + p.age + " yr" : ""}</small></div>`).join("")
+      : '<div class="hit mute">No matches.</div>';
+    document.querySelectorAll(".lhit").forEach(el => el.onclick = () => { const o = CATALOG.find(c => c.key === el.dataset.key);
+      if (o) { store.set("seenLanding", true); $("lq").value = ""; $("lhits").innerHTML = ""; show("app"); lastUpc = null; select(o); } }); }, 100); });
+
+// ---------- Discover: filter and sort rated bottles (same verdicts as the card; never limited-data or estimated) ----------
+const CATS = { scotch: p => p.family === "Scotch", us: p => ["Bourbon", "Rye", "Tennessee", "Corn whiskey"].includes(p.family),
+  Irish: p => p.family === "Irish", Japanese: p => p.family === "Japanese", Canadian: p => p.family === "Canadian",
+  brandy: p => ["Cognac", "Armagnac", "Other brandy"].includes(p.family), aper: p => ["Vermouth", "Amaro & aperitif"].includes(p.family) };
+let discFrom = "app", discN = 20;
+function renderDiscover() {
+  if (!CATALOG) return;
+  const cat = $("fCat").value, mxv = +$("fMax").value, mx = mxv >= 300 ? 1e9 : mxv, ag = +$("fAge").value, so = $("fSort").value, sty = $("fSty").value;
+  $("fMaxLbl").textContent = mxv >= 300 ? "Any" : "$" + mxv;
+  const STYF = { any: () => true, peated: p => p.x?.peated && !/unpeated/i.test(p.name), sherry: p => /sherry|oloroso|pedro|\bpx\b|sherried/i.test(p.name), cs: p => p.cask_strength || p.us?.barrel_proof,
+    finish: p => p.cask_finish, bib: p => p.us?.bib || /bottled.in.bond|\bbib\b|\bbond\b/i.test(p.name), wheat: p => p.us?.wheated };
+  let a = CATALOG.filter(p => p.quad && !p.quad.est && p.shelf && p.confidence !== "low" && !p.allocated
+    && (cat === "all" || CATS[cat](p)) && p.shelf.typical * rfFor(p.shelf.typical, p) <= mx && (ag === 0 || (p.age || 0) >= ag) && STYF[sty](p));
+  const seen = new Set(); a = a.filter(p => !seen.has(p._simple) && seen.add(p._simple));
+  const val = p => p.quad.q - p.quad.p, spec = p => p.peer?.pct ?? 999;
+  const fr = p => p.frontier ? (p.frontier.on ? 1 : p.frontier.ratio) : 99;
+  if (so === "frontier") a = a.filter(p => p.frontier);
+  a.sort((x, y) => so === "frontier" ? fr(x) - fr(y) || y.quad.q - x.quad.q : so === "price" ? x.shelf.typical - y.shelf.typical : so === "quality" ? y.quad.q - x.quad.q
+    : so === "spec" ? spec(x) - spec(y) : val(y) - val(x));
+  if (so === "spec") a = a.filter(p => p.peer?.pct != null);
+  $("dCount").textContent = `${a.length.toLocaleString()} bottles`;
+  const tone = { green: "b-green", amber: "b-amber", grey: "b-grey", red: "b-red" };
+  const meter = (lab, v, col) => `<div class="meter"><span>${lab}</span><span class="tr"><b style="width:${Math.max(3, v * 100)}%;background:${col}"></b></span><span>${Math.round(v * 100)}</span></div>`;
+  $("dRes").innerHTML = a.slice(0, discN).map(p => `<div class="dcard dsel" data-key="${p.key}">
+      <div class="dtop"><div><div class="eyebrow">${p.family}${p.age ? " · " + p.age + " yr" : ""}</div><div class="nm">${shortName(p.name)}</div></div>
+        <div class="pr">${fmt(p.shelf.typical * rfFor(p.shelf.typical, p))}</div></div>
+      ${meter("Quality", p.quad.q, "var(--green)")}${meter("Price", p.quad.p, "var(--grey)")}
+      <div><span class="pill ${tone[p.quad.color]}">${SHORT[p.quad.label] || p.quad.label}</span>
+        ${p.frontier?.on ? `<span class="pill b-green" style="margin-left:4px">Frontier</span>` : p.peer?.pct != null ? `<span class="mute" style="margin-left:6px">Specs: ${p.peer.pct > 0 ? "+" : ""}${p.peer.pct}% vs similar</span>` : ""}</div></div>`).join("")
+    || '<div class="mute">No matches. Try a wider budget or age.</div>';
+  $("dMore").classList.toggle("hidden", a.length <= discN);
+  document.querySelectorAll(".dsel").forEach(el => el.onclick = () => { const o = CATALOG.find(c => c.key === el.dataset.key);
+    if (o) { store.set("seenLanding", true); show("app"); lastUpc = null; select(o); } });
+}
+["fCat", "fAge", "fSort", "fSty"].forEach(id => $(id).onchange = () => { discN = 20; renderDiscover(); });
+$("fMax").oninput = () => { discN = 20; renderDiscover(); };
+$("dMore").onclick = () => { discN += 20; renderDiscover(); };
+$("fReset").onclick = e => { e.preventDefault(); ["fCat", "fAge", "fSort", "fSty"].forEach(id => $(id).selectedIndex = 0); $("fMax").value = 300; discN = 20; renderDiscover(); };
+const openDiscover = from => { discFrom = from; show("discover"); renderDiscover(); };
+$("discoverBtn").onclick = () => openDiscover("landing");
+$("discoverLink").onclick = e => { e.preventDefault(); openDiscover("app"); };
+$("discoverBack").onclick = e => { e.preventDefault(); show(discFrom); };
+
+$("lookBtn").onclick = e => { e.preventDefault(); const pl = document.body.classList.contains("plain");
+  try { localStorage.setItem("look", pl ? "polished" : "plain"); } catch (err) {} location.search = "?look=" + (pl ? "polished" : "plain"); };
+
+// ---------- export (until scans sync to the server): links, missed barcodes, price taps ----------
+$("exportBtn").onclick = async e => { e.preventDefault();
+  const links = Object.entries(upcMap).map(([upc, key]) => ({ upc, key, name: CATALOG.find(c => c.key === key)?.name }));
+  const linked = new Set(Object.keys(upcMap));
+  const data = { install: INSTALL, links, missed: store.get("missed", []).filter(m => !linked.has(m.upc)), taps: store.get("tapQueue", []) };
+  const txt = JSON.stringify(data);
+  try { await navigator.clipboard.writeText(txt); alert(`Copied ${links.length} links, ${data.missed.length} unmatched barcodes, ${data.taps.length} price taps. Paste them to Claude.`); }
+  catch (err) { prompt("Copy this:", txt); } };
+
+// ---------- barcode ----------
+$("scanBtn").onclick = async () => {
+  try {
+    if (!reader) reader = new ZXingBrowser.BrowserMultiFormatReader();
+    $("video").style.display = "block"; $("stopBtn").classList.remove("hidden"); $("scanMsg").textContent = "Point at the barcode…";
+    controls = await reader.decodeFromConstraints({ video:{ facingMode:"environment" } }, $("video"), res => { if (res) { stopScan(); onCode(res.getText()); } });
+  } catch (e) { $("scanMsg").textContent = "No camera access. Search by name."; stopScan(); }
+};
+function stopScan() { controls?.stop(); controls = null; $("video").style.display = "none"; $("stopBtn").classList.add("hidden"); }
+$("stopBtn").onclick = stopScan;
+
+function onCode(code) {
+  const upc = nz(code); navigator.vibrate?.(60);
+  let key = upcMap[upc], ml = null;
+  const on = SEED[upc] || [];
+  if (!key && on.length > 1) return askWhich(upc, on.map(([k]) => CATALOG.find(c => c.key === k)));
+  if (!key && on.length) key = on[0][0];
+  if (key && AKA[key]) key = AKA[key];             // merged duplicate: old key now points at the surviving entry
+  const p = key && CATALOG.find(c => c.key === key);
+  if (p) { $("scanMsg").textContent = ""; return select(p, sizeOn(upc, p.key), upc); }
+  const missed = store.get("missed", []); if (!missed.some(m => m.upc === upc)) { missed.push({ upc, ts: new Date().toISOString() }); store.set("missed", missed.slice(-500));
+    if (okUpc(upc)) enqueue("missed_scans", { upc }); }
+  $("productCard").classList.add("hidden"); $("scanMsg").textContent = "";
+  startLink(upc); $("q").focus();
+}
+// Link mode: the next bottle picked from the search list is saved for this barcode (also over a wrong built-in one).
+function startLink(upc, n = 0) { $("linkHead").textContent = n ? "Which bottle is it?" : "New barcode";
+  $("linkHelp").textContent = n ? `${n} bottles share this barcode. Tap yours below, or search. Remembered after that.` : "Search the name, tap the match. Remembered after that.";
+  lastUpc = null; linking = upc; $("linkUpc").textContent = upc; $("linkBox").classList.remove("hidden");
+  $("searchLabel").textContent = "Search to link this barcode"; }
+function askWhich(upc, list) { $("productCard").classList.add("hidden"); $("scanMsg").textContent = ""; startLink(upc, list.length); showHits(list); }
+const sizeOn = (upc, key) => (SEED[upc] || []).find(([k]) => k === key)?.[1] ?? null;      // size the barcode is for, when known
+function endLink() { linking = null; $("linkBox").classList.add("hidden"); $("searchLabel").textContent = "Or search by name"; }
+$("linkSkip").onclick = e => { e.preventDefault(); endLink(); $("hits").innerHTML = ""; };
+function saveUpc(upc, p) { upcMap[upc] = p.key; store.set("upcMap", upcMap); if (okUpc(upc)) enqueue("upc_links", { upc, key: p.key, action: "link" }); $("scanMsg").textContent = `Linked ✓`; }
+</script>
+</body>
+</html>
