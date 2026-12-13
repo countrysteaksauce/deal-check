@@ -297,7 +297,10 @@
   <div class="mblock" style="border-left:4px solid var(--green)"><h4><i style="background:var(--green)"></i>What we never do</h4>
     <ul><li>No ads, sponsored picks or paid placement. No brand or store can pay to change a verdict.</li>
       <li>No affiliate links: we earn nothing when you buy.</li>
-      <li>No account, no email. Price taps are anonymous; location is rounded to about 1 km and only used if you tap 📍.</li></ul></div>
+      <li>No account, no email. Price taps are anonymous; location is rounded to about 1 km and only used if you tap 📍.</li>
+      <li>We never sell your data.</li>
+      <li>We never make the free app worse to sell you something. No scan limits, no waiting, no features taken away.</li>
+      <li>No streaks, badges or nagging to come back.</li></ul></div>
 
   <div class="mblock" id="privacy"><h4><i style="background:var(--green)"></i>Privacy</h4>
     <ul><li><b>When you scan a barcode</b> we store the barcode, the bottle it matched, the app version and the time, to see how often scanning works. No location.</li>
@@ -410,7 +413,7 @@
 // show any script error on screen (phones have no console); tap to dismiss
 window.addEventListener("error", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + e.message + " (line " + e.lineno + ")"; b.classList.remove("hidden"); b.onclick = () => b.classList.add("hidden"); });
 window.addEventListener("unhandledrejection", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + (e.reason && e.reason.message || e.reason); b.classList.remove("hidden"); });
-const BUILD = "2026-12-13b";      // bump on every deploy so phones fetch fresh data instead of cached copies
+const BUILD = "2026-12-13c";      // bump on every deploy so phones fetch fresh data instead of cached copies
 const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } },
                 set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
