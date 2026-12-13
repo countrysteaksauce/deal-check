@@ -42,6 +42,10 @@
   .crow .lab { flex:0 0 46%; } .crow .bar { flex:1; height:8px; position:relative; background:#2c2521; border-radius:6px; }
   .crow .bar i { position:absolute; top:0; height:8px; border-radius:6px; }
   .crow .val { flex:0 0 58px; text-align:right; font-variant-numeric:tabular-nums; }
+  .spc { display:flex; align-items:center; gap:8px; margin-top:6px; } .spc b { font-size:28px; line-height:1; } .spc small { color:var(--mute); font-size:12px; white-space:nowrap; }
+  .spc span { flex:1; height:10px; border-radius:5px; background:var(--tint); border:1px solid var(--line); overflow:hidden; } .spc i { display:block; height:100%; background:var(--amber); }
+  .spw { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; } .spw em { font-style:normal; font-size:13px; padding:4px 9px; border-radius:999px; border:1px solid var(--line); color:var(--ink); }
+  .spw em.p { border-color:var(--green); } .spw em.m { border-color:var(--red); }
   .wf { margin:8px 0; } .wf .crow { margin:0; min-height:30px; } .wf .crow + .crow { border-top:1px dotted color-mix(in srgb, var(--mute) 45%, transparent); } .wf .crow + .crow.tot { border-top:1px solid var(--line); } .wf .lab { flex-basis:36%; line-height:1.2; padding:3px 0; }
   .wf .bar { align-self:stretch; height:auto; background:none; border-radius:0; }
   .wf .bar i { top:calc(50% - 6px); height:12px; min-width:2px; border-radius:2px; }
@@ -272,6 +276,11 @@
     <p><b>The value frontier:</b> within a style (single malt scotch, bourbon, cognac…), the bottles that nothing cheaper out-rates. If a cheaper bottle of similar age rates at least as well, the card names it. Only well-documented bottles (two or more price sources and real ratings) can beat another.</p>
     <p style="font-size:12px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><b>Under the hood:</b> reviewer-normalized z-scores, shrunk toward the average for bottles with few reviews. Estimated quality comes from a random-forest model trained on rated bottles that deliberately ignores price, so expensive bottles aren't assumed to be better.</p></div>
 
+  <div class="mblock"><h4><i style="background:var(--amber)"></i>What's in the bottle</h4>
+    <p>A 0–100 score for whisky from the <b>label alone</b>: age, strength, peat, single barrel, cask finish, and whether it's a blend. Brand, price and that bottle's own reviews are left out. 70 means stronger on paper than 70% of the whiskies we can score.</p>
+    <p>How much each fact counts is learned from enthusiast scores. On brands it had never seen, it explained about 45% of the differences in those scores. It can't tell a well-made bottle from a dull one with the same label, and a blend's label says little, so treat it as a starting point.</p>
+    <p>We don't score cognac or other brandy: when we tested it, grade and region didn't track how people rated them.</p></div>
+
   <div class="mblock"><h4><i style="background:var(--forest)"></i>How accurate is it?</h4>
     <p>Typical miss of the price model on bottles it never saw (median, out of sample):</p>
     <div id="errTable"></div>
@@ -303,7 +312,7 @@
       <li>Prices move; we refresh quarterly. Your taps keep ranges current between refreshes.</li>
       <li>Information only, not advice. We don't sell alcohol.</li></ul></div>
 
-  <div class="mute" style="font-size:12px;margin:10px 0 4px">Data credits: Iowa Alcoholic Beverages Division (CC BY 4.0), Pennsylvania Liquor Control Board, North Carolina ABC Commission, Utah Department of Alcoholic Beverage Services, Vermont Department of Liquor and Lottery (802Spirits), Montgomery County (MD) Alcohol Beverage Services, Michigan Liquor Control Commission, Virginia ABC, Open Food Facts (ODbL), Reddit Whisk(e)y Network Review Archive.</div>
+  <div class="mute" style="font-size:12px;margin:10px 0 4px">Data credits: Iowa Alcoholic Beverages Division (CC BY 4.0), Pennsylvania Liquor Control Board, North Carolina ABC Commission, Utah Department of Alcoholic Beverage Services, Vermont Department of Liquor and Lottery (802Spirits), Montgomery County (MD) Alcohol Beverage Services, Michigan Liquor Control Commission, Virginia ABC, Open Food Facts (ODbL), <a href="https://github.com/the-remade-agency/global-spirits-inventory" target="_blank" rel="noopener" style="color:inherit">Global Spirits Inventory</a> (E. Pace, The Remade Agency, CC BY 4.0; matched to our bottles), Reddit Whisk(e)y Network Review Archive.</div>
   <button id="methodScan" style="margin-top:12px">Start scanning</button>
 </section>
 
@@ -358,6 +367,7 @@
   <div id="why" class="hidden">
     <div class="lsec" id="histWrap"><div class="eyebrow">Price over time</div><div id="hist"></div></div>
     <div class="lsec"><div class="eyebrow">What you're paying for</div><div id="peer"></div><div id="comp"></div></div>
+    <div class="lsec" id="specSec"><div class="eyebrow">What's in the bottle</div><div id="spec"></div></div>
     <div class="lsec" id="storesSec"><div class="eyebrow">State store prices</div><div id="stores"></div></div>
     <div class="lsec" id="moreSec"><div class="eyebrow" id="moreHead">More bottles</div><div id="more"></div></div>
     <div class="lsec"><div class="eyebrow">How sure we are</div><div id="sure"></div></div>
@@ -376,7 +386,7 @@
   </div>
 </div>
 
-<div class="mute" style="text-align:center;font-size:11px;margin-top:14px;line-height:1.5"><b>Independent.</b> No store or brand pays us, and none ever will. Verdicts are the same no matter who's selling.<br>Prices before tax, adjusted to your area. Taps are anonymous. Data: Iowa ABD (CC BY 4.0), Open Food Facts (ODbL), Michigan LCC, North Carolina ABC Commission, Montgomery County MD ABS, Pennsylvania LCB, Virginia ABC. Not advice. · <a href="#" id="methodLink2" style="color:inherit">How it works</a> · <a href="#" id="privacyLink2" style="color:inherit">Privacy</a> · <a href="#" id="exportBtn" style="color:inherit">Copy my scans</a> · <a href="#" id="lookBtn" style="color:inherit">Switch look</a></div>
+<div class="mute" style="text-align:center;font-size:11px;margin-top:14px;line-height:1.5"><b>Independent.</b> No store or brand pays us, and none ever will. Verdicts are the same no matter who's selling.<br>Prices before tax, adjusted to your area. Taps are anonymous. Data: Iowa ABD (CC BY 4.0), Open Food Facts (ODbL), <a href="https://github.com/the-remade-agency/global-spirits-inventory" target="_blank" rel="noopener" style="color:inherit">Global Spirits Inventory</a> (E. Pace, The Remade Agency, CC BY 4.0; matched to our bottles), Michigan LCC, North Carolina ABC Commission, Montgomery County MD ABS, Pennsylvania LCB, Virginia ABC. Not advice. · <a href="#" id="methodLink2" style="color:inherit">How it works</a> · <a href="#" id="privacyLink2" style="color:inherit">Privacy</a> · <a href="#" id="exportBtn" style="color:inherit">Copy my scans</a> · <a href="#" id="lookBtn" style="color:inherit">Switch look</a></div>
 
 </div><!-- /app -->
 
@@ -396,7 +406,7 @@
 // show any script error on screen (phones have no console); tap to dismiss
 window.addEventListener("error", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + e.message + " (line " + e.lineno + ")"; b.classList.remove("hidden"); b.onclick = () => b.classList.add("hidden"); });
 window.addEventListener("unhandledrejection", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + (e.reason && e.reason.message || e.reason); b.classList.remove("hidden"); });
-const BUILD = "2026-12-12h";      // bump on every deploy so phones fetch fresh data instead of cached copies
+const BUILD = "2026-12-12j";      // bump on every deploy so phones fetch fresh data instead of cached copies
 const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } },
                 set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
@@ -673,6 +683,12 @@ function render() {
       + `<div class="crow tot"><span class="lab"><b>Typical price</b></span><span class="bar">${join(tot, "in")}${bar(0, tot, "total")}</span><span class="val"><b>${fmt(tot * k)}</b></span></div></div>
          <div class="mute">Model: ${fmt(cp.model * k)} · actual ${Math.abs(cp.resid_pct)}% ${cp.resid_pct >= 0 ? "higher" : "lower"}.</div>`;
   } else $("comp").innerHTML = '<div class="mute" style="margin-top:6px">No breakdown yet.</div>';
+
+  // 1d. what's in the bottle: label facts only (pipeline/specs_score.py); separate from ratings and from the price verdict
+  const sc = p.spec; $("specSec").style.display = sc ? "" : "none";
+  if (sc) $("spec").innerHTML = `<div class="spc"><b>${sc.s}</b><small>of 100</small><span><i style="width:${sc.s}%"></i></span></div>
+      <div class="spw">${sc.why.map(([t, d]) => `<em class="${d > 0 ? "p" : d < 0 ? "m" : ""}">${d > 0 ? "+ " : d < 0 ? "− " : ""}${t}</em>`).join("")}</div>
+      <div class="mute" style="font-size:12px;margin-top:8px">Stronger on paper than ${sc.s}% of our whiskies: age, strength and type only, no brand, price or reviews. ${p.quad && !p.quad.est ? "It can't taste: see the ratings too." : "No ratings for this one yet, and the label can't tell you how well it's made."}${sc.gsi ? " Some facts from the Global Spirits Inventory." : ""}</div>`;
 
   // 2. price bands
   const s = p.shelf;
