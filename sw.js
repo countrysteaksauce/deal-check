@@ -1,7 +1,7 @@
 // Offline support. Keeps one complete copy of the app on the phone: page, bottle list, model, digest and the barcode reader.
 // BUILD must equal BUILD in index.html (tests/check_release.py checks). A new version is stored only when every file has arrived
 // and the page really is that version, so a phone never mixes versions. It takes over when the page says so (message "go").
-const BUILD = "2026-12-13k", CACHE = "deal-" + BUILD;
+const BUILD = "2026-12-13l", CACHE = "deal-" + BUILD;
 const LIB = "https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js";
 const FILES = ["index.html", ...["model.json", "catalog.json", "digest.json"].map(f => `${f}?v=${BUILD}`), LIB];
 
