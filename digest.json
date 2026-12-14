@@ -30,7 +30,7 @@
      "name": "Four Roses Single Barrel OESQ",
      "price": 50.0,
      "why": "Better-rated than 94%, pricier than only 42%",
-     "q": 0.938,
+     "q": 0.94,
      "p": 0.422,
      "age": 7.0
     },
@@ -545,7 +545,7 @@
      "name": "William Larue Weller Kentucky Straight Bourbon Whiskey",
      "price": 154.98,
      "why": "+41% over inflation since 2023",
-     "q": 0.418,
+     "q": 0.417,
      "p": 0.922,
      "hist": [
       109.99,
@@ -812,7 +812,7 @@
      "name": "The Glenlivet Caribbean Reserve",
      "price": 50.0,
      "why": "Cut 6% from peak",
-     "q": 0.03,
+     "q": 0.031,
      "p": 0.256,
      "pct": 0,
      "hist": [

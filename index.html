@@ -261,7 +261,7 @@
       <div><b>Enthusiast reviews</b>~51,000 scored reviews from Reddit's whisky communities</div>
       <div><b>Store ratings</b>Customer star ratings, adjusted for popularity</div>
       <div><b>Barcodes</b>Iowa and North Carolina product lists, Open Food Facts, and bottles users link</div>
-      <div><b>Your taps</b>Anonymous "below / in range / above" price checks</div>
+      <div><b>Your taps</b>"Below / in range / above" price checks, no name or account</div>
     </div></div>
 
   <div class="mblock" style="border-left:4px solid var(--amber)"><h4><i></i>The verdict: overpriced for what it is?</h4>
@@ -301,7 +301,7 @@
   <div class="mblock" style="border-left:4px solid var(--green)"><h4><i style="background:var(--green)"></i>What we never do</h4>
     <ul><li>No ads, sponsored picks or paid placement. No brand or store can pay to change a verdict.</li>
       <li>No affiliate links: we earn nothing when you buy.</li>
-      <li>No account, no email. Price taps are anonymous; location is rounded to about 1 km and only used if you tap 📍.</li>
+      <li>No account, no email. Price taps carry a random phone ID, not your name; you can turn sending off. Location is rounded to about 1 km and only used if you tap 📍.</li>
       <li>We never sell your data.</li>
       <li>We never make the free app worse to sell you something. No scan limits, no waiting, no features taken away.</li>
       <li>No streaks, badges or nagging to come back.</li></ul></div>
@@ -310,9 +310,13 @@
     <ul><li><b>When you scan a barcode</b> we store the barcode, the bottle it matched, the app version and the time, to see how often scanning works. No location.</li>
       <li><b>What we store when you tap a price, link a barcode or scan one we don't know:</b> the bottle, the barcode, the size, your tap (below / in range / above) and any price you type, the area you picked, the price range the card showed, the app version and the time.</li>
       <li><b>Location</b> only if you tap 📍, rounded to about 1 km. Otherwise none.</li>
-      <li><b>A random ID for this phone</b>, made on the phone, so we can count one vote per phone and spot spam. It isn't tied to a name, email, account or device ID. Clearing this site's data in your browser makes a new one.</li>
+      <li><b>A random ID for this phone</b>, made on the phone, so we can count one vote per phone and spot spam. It isn't tied to a name, email, account or device ID. It does let us see that two taps came from the same phone. You can get a new one below.</li>
+      <li><b>How long we keep it:</b> there is no automatic deletion yet. We keep what you send while it helps keep prices and barcodes current.</li>
       <li><b>No account, no email, no ad or tracking scripts.</b> We don't sell or share what you send, and use it only to keep prices and barcodes current.</li>
-      <li>Our database host (Supabase) keeps standard server logs, including IP addresses, for a short time. We don't store IP addresses with your taps.</li></ul></div>
+      <li>Our database host (Supabase) keeps standard server logs, including IP addresses, for a short time. We don't store IP addresses with your taps.</li></ul>
+    <p style="margin-top:10px"><b id="shareState"></b> <span id="shareNote"></span></p>
+    <div style="display:flex;gap:8px;margin-top:8px"><button id="shareBtn" class="ghost"></button><button id="resetIdBtn" class="ghost">New phone ID</button></div>
+    <div class="mute" id="resetMsg" role="status" style="margin-top:6px"></div></div>
 
   <div class="mblock"><h4><i style="background:#8a7b6d"></i>Limits</h4>
     <ul><li>Models explain most, not all, of price. Rare, single-cask and very old bottles are hardest.</li>
@@ -398,7 +402,7 @@
   </div>
 </div>
 
-<div class="mute" style="text-align:center;font-size:11px;margin-top:14px;line-height:1.5"><b>Independent.</b> No store or brand pays us, and none ever will. Verdicts are the same no matter who's selling.<br>Prices before tax, adjusted to your area. Taps are anonymous. Data: Iowa ABD (CC BY 4.0), Open Food Facts (ODbL), <a href="https://github.com/the-remade-agency/global-spirits-inventory" target="_blank" rel="noopener" style="color:inherit">Global Spirits Inventory</a> (E. Pace, The Remade Agency, CC BY 4.0; matched to our bottles), Michigan LCC, North Carolina ABC Commission, Montgomery County MD ABS, Pennsylvania LCB, Virginia ABC. Not advice. · <a href="#" id="methodLink2" style="color:inherit">How it works</a> · <a href="#" id="privacyLink2" style="color:inherit">Privacy</a> · <a href="#" id="exportBtn" style="color:inherit">Copy my scans</a> · <a href="#" id="lookBtn" style="color:inherit">Switch look</a></div>
+<div class="mute" style="text-align:center;font-size:11px;margin-top:14px;line-height:1.5"><b>Independent.</b> No store or brand pays us, and none ever will. Verdicts are the same no matter who's selling.<br>Prices before tax, adjusted to your area. Taps carry no name or account. Data: Iowa ABD (CC BY 4.0), Open Food Facts (ODbL), <a href="https://github.com/the-remade-agency/global-spirits-inventory" target="_blank" rel="noopener" style="color:inherit">Global Spirits Inventory</a> (E. Pace, The Remade Agency, CC BY 4.0; matched to our bottles), Michigan LCC, North Carolina ABC Commission, Montgomery County MD ABS, Pennsylvania LCB, Virginia ABC. Not advice. · <a href="#" id="methodLink2" style="color:inherit">How it works</a> · <a href="#" id="privacyLink2" style="color:inherit">Privacy</a> · <a href="#" id="exportBtn" style="color:inherit">Copy my scans</a> · <a href="#" id="lookBtn" style="color:inherit">Switch look</a></div>
 
 </div><!-- /app -->
 
@@ -418,7 +422,7 @@
 // show any script error on screen (phones have no console); tap to dismiss
 window.addEventListener("error", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + e.message + " (line " + e.lineno + ")"; b.classList.remove("hidden"); b.onclick = () => b.classList.add("hidden"); });
 window.addEventListener("unhandledrejection", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + (e.reason && e.reason.message || e.reason); b.classList.remove("hidden"); });
-const BUILD = "2026-12-13j";      // bump on every deploy so phones fetch fresh data instead of cached copies
+const BUILD = "2026-12-13k";      // bump on every deploy so phones fetch fresh data instead of cached copies
 const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } },
                 set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
@@ -828,7 +832,8 @@ function fillRegions() {
   $("region").innerHTML = Object.entries(MODEL.regions).map(([k, r]) => `<option value="${k}">${r.label}</option>`).join("");
   $("region").value = MODEL.regions[REGION] ? REGION : "dc";
 }
-$("region").onchange = () => { REGION = $("region").value; store.set("region", REGION); if (current) render(); };
+let areaPicks = 0;      // an area picked by hand wins: forget the 📍 spot, and ignore a 📍 answer still on its way
+$("region").onchange = () => { areaPicks++; COARSE = null; REGION = $("region").value; store.set("region", REGION); if (current) render(); };
 // Real state and county borders (US Census, simplified to ~500 m): inside = crosses an odd number of edges
 function inside(poly, lat, lon) {
   let odd = false;
@@ -842,11 +847,12 @@ function regionFor(lat, lon) {
     if (inside(r.poly, lat, lon)) return k;
   return "other";
 }
-$("locBtn").onclick = () => MODEL && navigator.geolocation?.getCurrentPosition(pos => {
+$("locBtn").onclick = () => { const picks = areaPicks; MODEL && navigator.geolocation?.getCurrentPosition(pos => {
+  if (picks !== areaPicks) return;
   const { latitude: la, longitude: lo } = pos.coords;
   COARSE = [Math.round(la * 100) / 100, Math.round(lo * 100) / 100];
   REGION = regionFor(la, lo); store.set("region", REGION); $("region").value = REGION; if (current) render();
-}, () => { $("tapMsg").textContent = "No location. Pick an area."; }, { maximumAge: 600000, timeout: 8000 });
+}, () => { $("tapMsg").textContent = "No location. Pick an area."; }, { maximumAge: 600000, timeout: 8000 }); };
 
 // ---------- price feedback: one tap (below / in range / above), optional exact price ----------
 // Each tap is an interval observation (price < lo, lo..hi, > hi) for this bottle, size and area; pooled later
@@ -857,26 +863,29 @@ $("locBtn").onclick = () => MODEL && navigator.geolocation?.getCurrentPosition(p
 const SUPABASE_URL = "https://tglnqpoudwachbctjwqe.supabase.co", SUPABASE_KEY = "sb_publishable_yTSciJXVKcDkQw6I2HHsRw_zYsF3Pn9";
 const uuid = () => crypto.randomUUID ? crypto.randomUUID()
   : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
-const INSTALL = store.get("installId", null) || (() => { const id = uuid(); store.set("installId", id); return id; })();   // random per phone, no account
+let INSTALL = store.get("installId", null) || (() => { const id = uuid(); store.set("installId", id); return id; })();   // random per phone, no account
 const QUEUES = { price_taps: "tapQueue", upc_links: "linkQueue", missed_scans: "missQueue", scans: "scanQueue" };
 const okUpc = u => /^\d{6,14}$/.test(u || "") ? u : null;
 const syncing = {};
+let SHARE = store.get("share", true);                     // Privacy: "Turn sending off"
+const sharing = () => SHARE && store.get("share", true);
 function enqueue(table, row) {
+  if (!sharing()) return;
   const q = store.get(QUEUES[table], []);
-  q.push({ client_id: uuid(), install_id: INSTALL, build: BUILD, client_ts: new Date().toISOString(), ...row });
+  q.push({ client_id: uuid(), install_id: store.get("installId", INSTALL), build: BUILD, client_ts: new Date().toISOString(), ...row });
   store.set(QUEUES[table], q.slice(-500)); flush(table);
 }
 const post = (table, rows) => fetch(SUPABASE_URL + "/rest/v1/" + table, { method: "POST",
   headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(rows) });
 async function flush(table) {
-  if (!SUPABASE_URL || syncing[table] || !navigator.onLine) return;
+  if (!SUPABASE_URL || !sharing() || syncing[table] || !navigator.onLine) return;
   const k = QUEUES[table], batch = store.get(k, []).slice(0, 100); if (!batch.length) return;
   syncing[table] = true; let more = false;
   try {
     const r = await post(table, batch), done = new Set();
     if (r.ok) batch.forEach(x => done.add(x.client_id));
     else if (r.status === 400 || r.status === 409) {      // one bad row sinks a batch: resend one by one, drop only rows the server rejects
-      for (const row of batch) { const r1 = await post(table, [row]);
+      for (const row of batch) { if (!sharing()) break; const r1 = await post(table, [row]);
         if (r1.ok || r1.status === 400 || r1.status === 409) done.add(row.client_id); else break; }
     }                                                     // 401/403/429/5xx: keep everything, try again later
     store.set(k, store.get(k, []).filter(x => !done.has(x.client_id)));
@@ -892,6 +901,19 @@ const flushAll = () => Object.keys(QUEUES).forEach(flush);
     client_ts: t.ts || null, key: t.key, upc: null, size_ml: t.size_ml, bucket: t.bucket, lo: t.lo, hi: t.hi, typical: null,
     price: t.price ?? null, on_sale: null, region: t.region ?? null, lat: t.lat ?? null, lon: t.lon ?? null, model_version: t.model_version ?? null }));
 }
+// Privacy controls. Off: nothing new is saved for sending and whatever was waiting is dropped. New ID: waiting rows get it too.
+// Neither can delete what was already sent: the page can only add rows.
+function showShare() { const on = sharing();
+  $("shareState").textContent = on ? "Sending is on." : "Sending is off.";
+  $("shareNote").textContent = on ? "Your scans and taps help keep barcodes and prices right." : "Nothing you scan or tap leaves this phone. Everything else works the same.";
+  $("shareBtn").textContent = on ? "Turn sending off" : "Turn sending on"; }
+$("shareBtn").onclick = () => { SHARE = !sharing(); store.set("share", SHARE);
+  if (!SHARE) Object.values(QUEUES).forEach(k => store.set(k, []));
+  $("resetMsg").textContent = SHARE ? "" : "Anything still waiting to be sent was dropped. What was already sent stays."; showShare(); showOffline(); };
+$("resetIdBtn").onclick = () => { INSTALL = uuid(); store.set("installId", INSTALL);
+  Object.values(QUEUES).forEach(k => store.set(k, store.get(k, []).map(x => ({ ...x, install_id: INSTALL }))));
+  $("resetMsg").textContent = "Done. New scans and taps will carry a new ID. What was already sent keeps the old one."; };
+showShare();
 window.addEventListener("online", flushAll);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { flushAll(); checkBuild(); } });
 // New version? Phones keep a tab open for days, so look when the page comes back on screen (at most every 10 minutes).
@@ -909,7 +931,7 @@ if (navigator.serviceWorker) {
 }
 // Offline note: the age of the prices matters more when they can't refresh
 const showOffline = () => { const off = !navigator.onLine; $("offMsg").classList.toggle("hidden", !off);
-  if (off) $("offMsg").textContent = `Offline${MODEL?.version ? `, using prices from ${new Date(MODEL.version + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}. What you scan and tap is saved here and sent later.`; };
+  if (off) $("offMsg").textContent = `Offline${MODEL?.version ? `, using prices from ${new Date(MODEL.version + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}. ${sharing() ? "What you scan and tap is saved here and sent later." : ""}`; };
 window.addEventListener("offline", showOffline); window.addEventListener("online", showOffline);
 async function checkBuild() {
   if (!navigator.onLine || Date.now() - checkedAt < 600000) return;
@@ -931,7 +953,7 @@ function tap(bucket, price = null) {
   enqueue("price_taps", { key: current.key, upc: okUpc(lastUpc), size_ml: +$("size").value, bucket, lo: r2(BANDS.lo), hi: r2(BANDS.hi),
     typical: r2(BANDS.typ), price, on_sale: null, region: REGION, lat: COARSE?.[0] ?? null, lon: COARSE?.[1] ?? null, model_version: MODEL.version ?? null });
   document.querySelectorAll(".taps button").forEach(b => b.classList.toggle("on", b.dataset.b === bucket));
-  $("tapMsg").textContent = "Thanks ✓";
+  $("tapMsg").textContent = sharing() ? "Thanks ✓" : "Not sent: sending is off (About, Privacy)";
 }
 document.querySelectorAll(".taps button").forEach(b => b.onclick = () => tap(b.dataset.b));
 $("typeLink").onclick = e => { e.preventDefault(); $("priceIn").classList.remove("hidden"); $("priceOk").classList.remove("hidden"); $("priceIn").focus(); };
