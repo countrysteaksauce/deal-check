@@ -309,7 +309,8 @@
       <li>No streaks, badges or nagging to come back.</li></ul></div>
 
   <div class="mblock" id="privacy"><h4><i style="background:var(--green)"></i>Privacy</h4>
-    <ul><li><b>When you scan a barcode</b> we store the barcode, the bottle it matched, the app version and the time, to see how often scanning works. No location.</li>
+    <ul><li><b>The first time you open the app each day</b> we count one visit: the date, the app version, and whether this phone has opened it before. It carries no phone ID, time or location, so it can't be tied to your scans.</li>
+      <li><b>When you scan a barcode</b> we store the barcode, the bottle it matched, the app version and the time, to see how often scanning works. No location.</li>
       <li><b>What we store when you tap a price, link a barcode or scan one we don't know:</b> the bottle, the barcode, the size, your tap (below / in range / above) and any price you type, the area you picked, the price range the card showed, the app version and the time.</li>
       <li><b>If you type a bottle's name</b> for a barcode we don't know and send it, we store that text with the barcode. Just the label, please: nothing personal.</li>
       <li><b>Location</b> only if you tap 📍, rounded to about 1 km. Otherwise none.</li>
@@ -430,7 +431,7 @@
 // show any script error on screen (phones have no console); tap to dismiss
 window.addEventListener("error", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + e.message + " (line " + e.lineno + ")"; b.classList.remove("hidden"); b.onclick = () => b.classList.add("hidden"); });
 window.addEventListener("unhandledrejection", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + (e.reason && e.reason.message || e.reason); b.classList.remove("hidden"); });
-const BUILD = "2026-12-15c";      // bump on every deploy so phones fetch fresh data instead of cached copies
+const BUILD = "2026-12-16a";      // bump on every deploy so phones fetch fresh data instead of cached copies
 const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } },
                 set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
@@ -873,14 +874,15 @@ $("locBtn").onclick = () => { const picks = areaPicks; MODEL && navigator.geoloc
 // ---------- price feedback: one tap (below / in range / above), optional exact price ----------
 // Each tap is an interval observation (price < lo, lo..hi, > hi) for this bottle, size and area; pooled later
 // with interval regression to estimate real shelf prices by chain and region. No account, no exact location.
-// Sync (Supabase, supabase/schema.sql): the page may only add rows to price_taps, upc_links, missed_scans, scans and bottle_names; it can't
+// Sync (Supabase, supabase/schema.sql): the page may only add rows to price_taps, upc_links, missed_scans, scans, bottle_names and app_opens; it can't
 // read or change anything. The publishable key is meant to be public. Each row gets a random client_id, so a resent
 // queue is skipped server-side, not doubled. Rows wait on the phone (max 500 per table) until the server takes them.
 const SUPABASE_URL = "https://tglnqpoudwachbctjwqe.supabase.co", SUPABASE_KEY = "sb_publishable_yTSciJXVKcDkQw6I2HHsRw_zYsF3Pn9";
 const uuid = () => crypto.randomUUID ? crypto.randomUUID()
   : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+const SEEN_BEFORE = store.get("installId", null) !== null;                 // was this phone here before this visit?
 let INSTALL = store.get("installId", null) || (() => { const id = uuid(); store.set("installId", id); return id; })();   // random per phone, no account
-const QUEUES = { price_taps: "tapQueue", upc_links: "linkQueue", missed_scans: "missQueue", scans: "scanQueue", bottle_names: "nameQueue" };
+const QUEUES = { price_taps: "tapQueue", upc_links: "linkQueue", missed_scans: "missQueue", scans: "scanQueue", bottle_names: "nameQueue", app_opens: "openQueue" };
 const okUpc = u => /^\d{6,14}$/.test(u || "") ? u : null;
 const syncing = {};
 let SHARE = store.get("share", true);                     // Privacy: "Turn sending off"
@@ -910,6 +912,13 @@ async function flush(table) {
   finally { syncing[table] = false; }
   if (more) flush(table);
 }
+// Once a day per phone: "opened", the app version, and new or not. No phone ID, no time, so it can't be tied to anyone's scans.
+function countOpen() {
+  const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, last = store.get("openDay", null);
+  if (!sharing() || document.visibilityState !== "visible" || last === day) return;
+  store.set("openDay", day);
+  store.set("openQueue", [...store.get("openQueue", []), { client_id: uuid(), day, seen_before: SEEN_BEFORE || last !== null, build: BUILD }].slice(-60)); flush("app_opens");
+}
 const flushAll = () => Object.keys(QUEUES).forEach(flush);
 { // taps queued before sync existed (Dec 2026 field tests): give them ids and the server's field names
   const q = store.get("tapQueue", []);
@@ -921,17 +930,17 @@ const flushAll = () => Object.keys(QUEUES).forEach(flush);
 // Neither can delete what was already sent: the page can only add rows.
 function showShare() { const on = sharing();
   $("shareState").textContent = on ? "Sending is on." : "Sending is off.";
-  $("shareNote").textContent = on ? "Your scans and taps help keep barcodes and prices right." : "Nothing you scan or tap leaves this phone. Everything else works the same.";
+  $("shareNote").textContent = on ? "Your scans and taps help keep barcodes and prices right." : "Nothing you do here is sent or counted. Everything else works the same.";
   $("shareBtn").textContent = on ? "Turn sending off" : "Turn sending on"; }
 $("shareBtn").onclick = () => { SHARE = !sharing(); store.set("share", SHARE);
   if (!SHARE) Object.values(QUEUES).forEach(k => store.set(k, []));
   $("resetMsg").textContent = SHARE ? "" : "Anything still waiting to be sent was dropped. What was already sent stays."; showShare(); showOffline(); };
 $("resetIdBtn").onclick = () => { INSTALL = uuid(); store.set("installId", INSTALL);
-  Object.values(QUEUES).forEach(k => store.set(k, store.get(k, []).map(x => ({ ...x, install_id: INSTALL }))));
+  Object.values(QUEUES).forEach(k => store.set(k, store.get(k, []).map(x => "install_id" in x ? { ...x, install_id: INSTALL } : x)));
   $("resetMsg").textContent = "Done. New scans and taps will carry a new ID. What was already sent keeps the old one."; };
 showShare();
 window.addEventListener("online", flushAll);
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { flushAll(); checkBuild(); } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { countOpen(); flushAll(); checkBuild(); } });
 // New version? Phones keep a tab open for days, so look when the page comes back on screen (at most every 10 minutes).
 // cache:"reload" also replaces the browser's stored copy, so the reload after it really gets the new page.
 // With offline support on (sw.js), the new version downloads in full first and waits; then the same rule applies: switch if idle, else ask.
@@ -961,7 +970,7 @@ async function checkBuild() {
   } catch (e) {}                                          // offline: try again next time
 }
 $("newBar").onclick = switchNow;
-setTimeout(flushAll, 3000);
+countOpen(); setTimeout(flushAll, 3000);
 let BANDS = null;
 const r2 = v => v == null ? null : Math.round(v * 100) / 100;
 function tap(bucket, price = null) {
