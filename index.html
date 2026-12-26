@@ -353,6 +353,7 @@
   </div>
   <label id="searchLabel">Or search by name</label>
   <input id="q" placeholder="e.g. lagavulin 16, buffalo trace" autocomplete="off">
+  <div id="tagTip" class="mute hidden" style="font-size:12px;margin-top:6px">In a store, read the shelf tag instead: tap the box, tap it again, pick Scan Text (it may be under AutoFill) and point at the tag. Name, size and price in one go.</div>
   <div id="hits"></div>
 </div>
 
@@ -365,6 +366,7 @@
 
   <div class="lsec"><div class="eyebrow">Price around here <span id="sizeLbl" class="mute" style="letter-spacing:0;text-transform:none;font-weight:500"></span></div>
     <div id="coverage" class="covnote" style="display:none"></div>
+    <div id="tagMsg" class="hidden"></div>
     <div id="bands"></div>
     <div id="tapBox">
     <div class="mute" style="font-size:13px;margin-top:10px">What's it priced at here?</div>
@@ -431,7 +433,7 @@
 // show any script error on screen (phones have no console); tap to dismiss
 window.addEventListener("error", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + e.message + " (line " + e.lineno + ")"; b.classList.remove("hidden"); b.onclick = () => b.classList.add("hidden"); });
 window.addEventListener("unhandledrejection", e => { const b = document.getElementById("errBar"); b.textContent = "Error: " + (e.reason && e.reason.message || e.reason); b.classList.remove("hidden"); });
-const BUILD = "2026-12-26b";      // bump on every deploy so phones fetch fresh data instead of cached copies
+const BUILD = "2026-12-26c";      // bump on every deploy so phones fetch fresh data instead of cached copies
 const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } },
                 set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
@@ -459,7 +461,7 @@ async function loadData(tries = 3) {
   $("scanBtn").disabled = false; showOffline();
   $("scanMsg").textContent = `${CATALOG.length.toLocaleString()} bottles · ${Object.keys(SEED).length.toLocaleString()} barcodes`;
   if (pendingCode) { const c = pendingCode; pendingCode = null; onCode(c); }                      // scanned while loading
-  else if ($("q").value.trim().length >= 2) showHits(search($("q").value));                       // typed while loading
+  else if ($("q").value.trim().length >= 2) showHits(find($("q").value));                         // typed while loading
 }
 function useData(m, c) {
   AKA = {};
@@ -479,7 +481,7 @@ const simple = n => n.toLowerCase().replace(/\b(the|year|yr|years|old|single|mal
 const FOLD = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/\b([dl])['’]/g, "$1 ").replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const SKIP = new Set(["the","pierre","chateau","maison","domaine","de","des","du","la","le","les","d","l","and","of","a","an","in","on","yr","year","years","old","whisky","whiskey","750ml","ml"]);
 const ALIAS = { ch: "chateau", chx: "chateau", st: "saint", ste: "sainte", bbn: "bourbon", sb: "single barrel", ksbw: "bourbon" };
-const words = t => FOLD(t).split(" ").map(w => ALIAS[w] || w).join(" ").split(" ").filter(w => w && !SKIP.has(w));
+const words = t => FOLD(t).replace(/\b(\d{1,2}) ?(?:yrs?|years?|yo|y)\b/g, "$1 ").replace(/\b(\d{2,3}) ?(?:prf|pf)\b/g, "$1 proof").split(" ").map(w => ALIAS[w] || w).join(" ").split(" ").filter(w => w && !SKIP.has(w));
 function near(a, b) {           // edit distance <= 1 (<= 2 for long words), early exit
   const lim = a.length >= 8 ? 2 : a.length >= 4 ? 1 : 0; if (!lim || Math.abs(a.length - b.length) > lim) return false;
   let pp = null, prev = Array.from({ length: b.length + 1 }, (_, j) => j);
@@ -507,11 +509,13 @@ function search(q) {
   if (!IDF) { const df = {}; CATALOG.forEach(p => { p._w = [...new Set(words(p._s))]; p._w.forEach(w => df[w] = (df[w] || 0) + 1); });
     IDF = w => Math.log((CATALOG.length + 1) / ((df[w] || 0) + 1)); }
   const wt = toks.map(t => Math.max(1, IDF(t))), total = wt.reduce((a, b) => a + b, 0);
+  const memo = (t, last) => { const m = new Map(); return ws => { let s = 0; for (const w of ws) { let v = m.get(w); if (v === undefined) m.set(w, v = tokScore(t, [w], last)); if (v === 3) return 3; if (v > s) s = v; } return s; }; };
+  const score = toks.map((t, i) => memo(t, i === toks.length - 1)), lead = memo(toks[0]);      // each word of the catalog is compared once, not once per bottle
   const run = (miss, minShare, needFirst) => { const hits = [];
     for (const p of CATALOG) {
-      if (needFirst && !tokScore(toks[0], p._w)) continue;   // closest-match fallback must keep the lead word (usually the brand)
+      if (needFirst && !lead(p._w)) continue;   // closest-match fallback must keep the lead word (usually the brand)
       let sc = 0, got = 0, m = 0;
-      for (let i = 0; i < toks.length; i++) { const x = tokScore(toks[i], p._w, i === toks.length - 1);
+      for (let i = 0; i < toks.length; i++) { const x = score[i](p._w);
         if (!x && /^\d+$/.test(toks[i])) { m = 99; break; }
         if (x) { sc += wt[i] * (x === 3 ? 1 : x === 2 ? 0.9 : 0.8) * (typeOnly(p, toks[i]) ? 0.7 : 1); got += wt[i]; } else m++;
         if (m > miss) break; }
@@ -525,19 +529,82 @@ function search(q) {
   for (const [, m, p] of hits) { if (seen.has(p._simple)) continue; seen.add(p._simple); if (m) PARTIAL.add(p.key); out.push(p); if (out.length === 8) break; }
   return out;
 }
+// Shelf tags (Dec 26). An iPhone can put text from the camera into the search box (Scan Text), and a tag says more than the name:
+// "LAGAVULIN 16YR 750ML $94.99 $3.74/OZ". Size and price are taken out and go with the bottle, the clutter is dropped. Nothing leaves the phone.
+const ML = [375, 500, 700, 750, 1000, 1750], UNIT = "(?:fl\\.? ?)?(?:oz|ounces?|100 ?ml|ml|l|lit(?:er|re)|ltr|qt|quart|gal(?:lon)?|each|unit)";
+const PROOF = /\b(\d{2,3}(?:\.\d+)?) ?(?:proof|prf|pf)\b/i;
+const KINDS = /\b(?:single malt|single pot still|scotch|whisk(?:e)?y|kentucky|straight|bourbon|irish|tennessee|canadian|japanese|blended|cognac|brandy|liqueurs?|cordial|vodka|gin|rum|tequila|mezcal|imported|aged|product of \w+)\b/gi;
+const CLUTTER = /\b(?:regular|reg|sale|now|was|only|(?:club|member|card|final|new|our|your|everyday|low|unit) price|price|retail|each|ea|btls?|bottles?|sku|item|upc|aisle|bin|savings?|save|with card|compare at|plus tax|deposit|crv)\b\.?:?|\(\s*\d*\s*\)|#/gi;
+let TAG = null;       // what the last search text said besides the name: { ml, price, cents, many }
+function readTag(raw) {
+  let t = ` ${raw} `.replace(/\s+/g, " ");
+  if (!/\$ ?\d|\d ?(?:ml|cl|ltr|lit(?:er|re)s?|l)\b|\d\.\d\d\b/i.test(t)) return { text: raw.trim(), tag: false };
+  const r = { tag: true, ml: null, price: null, cents: false, many: false }, cut = (re, f) => { t = t.replace(re, (...m) => { f?.(...m); return " "; }); };
+  t = t.replace(/((?:\d ?|\b)(?:yrs?|years?|yo|ml|l))(?=[\d$])/gi, "$1 ").replace(/([a-z])(\d+(?:\.\d+)? ?(?:yrs?|years?|yo|ml|l)\b)/gi, "$1 $2").replace(/(\S)\$/g, "$1 $$");      // lines run together: LAGAVULIN16YR750ML$94.99
+  cut(new RegExp("\\$? ?\\d+(?:\\.\\d+)? ?¢? ?(?:\\/|\\bper\\b) ?" + UNIT + "\\b", "gi")); cut(/\bunit price:? ?\$? ?\d+(?:\.\d+)?(?: ?¢)?/gi);      // unit price, savings, strength, limits: not the price
+  cut(/\blimit:? ?\d+(?: ?(?:per|\/) ?\w+)?|\b(?:mix|any|buy)(?: ?(?:&|and|n) ?match)? ?\d+(?: ?(?:or more|\+))?/gi);
+  cut(/\b(?:you )?sav(?:e|ings):? ?\$? ?\d+(?:\.\d+)?%?|\$ ?\d+(?:\.\d+)? off\b/gi); cut(/\d+(?:\.\d+)? ?%(?: ?(?:abv|off|alc(?:ohol)?\.?(?: ?[\/ ]? ?(?:by )?vol(?:ume)?\.?)?))?/gi);
+  cut(/\b\d+ ?(?:pk|pack|ct)\b/gi);
+  cut(/(\d+(?:\.\d+)?) ?(ml|cl|ltr|lit(?:er|re)s?|l)\b/gi, (_, n, u) => r.ml ??= Math.round(n * (/^m/i.test(u) ? 1 : /^c/i.test(u) ? 10 : 1000)));
+  if (!r.ml) t = t.replace(/(^|[^$\d.,])(?:(750|375|1750)|1\.75)(?![\d.,])/, (_, z, a) => { r.ml = a ? +a : 1750; return z + " "; });      // "750" with no unit
+  const sale = t.match(/\b(?:sale|now|final)(?: price)?:? ?\$ ?(\d{1,5}(?:\.\d{2})?)(?!\d)/i);
+  const seen = new Map(), money = (a, c) => { const v = +a.replace(/,/g, "") + (c ? c / 100 : 0); if (v > 0) seen.set(v, !!c); };
+  cut(/\$ ?(\d{1,3}(?:,\d{3})+|\d{1,5})(?: ?[.,] ?(\d{2})| (9\d|[0-8]9|00|50)(?! ?(?:yrs?|years?|yo|proof|\d)))?(?!\d)/gi, (_, a, b, c) => money(a, b || c));      // tags print small cents: "$94 99"
+  if (!seen.size) cut(/\b(\d{1,4})\.(\d{2})\b/g, (_, a, b) => money(a, b));
+  if (seen.size === 1) [[r.price, r.cents]] = seen; else if (seen.size > 1 && seen.has(+sale?.[1])) { r.price = +sale[1]; r.cents = seen.get(r.price); } else r.many = seen.size > 1;
+  r.sale = !!sale && r.price === +sale[1];
+  cut(/\b\d{5,}\b/g); cut(CLUTTER); r.text = t.replace(/\s+/g, " ").trim(); r.proof = +t.match(PROOF)?.[1] || null;
+  return r;
+}
+// "lagavulin sixteen", "seventeen ninety two": said out loud, not always typed as digits
+const ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" "), TENS = "- - twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+function digits(s) {
+  const w = s.toLowerCase().split(/[\s-]+/), out = [], one = x => ONES.indexOf(x), ten = x => TENS.indexOf(x);
+  for (let i = 0; i < w.length; i++) { const a = one(w[i]), b = ten(w[i]);
+    if (a >= 1 && w[i + 1] === "hundred") { out.push(a * 100); i++; }
+    else if ((a >= 10 || a < 0 && b === 2) && ten(w[i + 1]) > 1) { let n = (a > 0 ? a : 20) * 100 + ten(w[++i]) * 10; if (one(w[i + 1]) >= 1 && one(w[i + 1]) < 10) n += one(w[++i]); out.push(n); }
+    else if (b > 1) { let n = b * 10; if (one(w[i + 1]) >= 1 && one(w[i + 1]) < 10) n += one(w[++i]); out.push(n); }
+    else out.push(a >= 1 ? a : w[i]); }
+  return out.join(" ");
+}
+let ASKED = "";       // the version of the text that found the bottles
+// Every word of the bottle's name is in the text: "Don Julio 1942" before its Year of the Goat edition
+const saysAll = p => { const n = words(p.name.replace(KINDS, " ")), q = words(ASKED + (TAG?.proof ? " " + TAG.proof : "")); return n.length > 0 && n.every(w => q.some(t => tokScore(t, [w]) > 1)); };
+const proofFit = p => !TAG?.proof || !p.proof ? 1 : Math.abs(TAG.proof - p.proof) <= 3 ? 2 : 0;
+const tidy = list => { const k = new Map(list.map(p => [p, PARTIAL.has(p.key) ? -1 : proofFit(p) * 2 + saysAll(p)])); return list.sort((a, b) => k.get(b) - k.get(a)); };
+function find(raw) {
+  const r = readTag(raw); TAG = r.tag ? r : null; ASKED = "";
+  const tries = [r.text], add = s => { s = s.replace(/\s+/g, " ").trim(); if (s.length > 1 && !tries.includes(s)) tries.push(s); };
+  if (r.tag) { add(r.text.replace(PROOF, " ")); add(r.text.replace(KINDS, " ")); add(r.text.replace(PROOF, " ").replace(KINDS, " ")); }
+  add(digits(r.text));
+  const w = r.text.split(" "); if (w.length <= 5) for (let i = 0; i < w.length - 1; i++) if (/^[a-z]{2,}$/i.test(w[i]) && /^[a-z]{2,}$/i.test(w[i + 1])) add([...w.slice(0, i), w[i] + w[i + 1], ...w.slice(i + 2)].join(" "));      // "glen livet"
+  let first = null;
+  for (const t of tries) { const out = search(t); if (out.length && !PARTIAL.has(out[0].key)) { ASKED = t; return tidy(out); } if (out.length && !first) first = [out, PARTIAL, t]; }      // every word found: done
+  if (first) [, PARTIAL, ASKED] = first; if (first || !TAG) return first ? first[0] : [];
+  const out = search(r.text.replace(/\b\d+\b/g, " ")); out.forEach(p => PARTIAL.add(p.key)); return out;      // a stray number on the tag hides everything: show the name's bottles as closest matches
+}
+// One bottle that says exactly what the tag says: open it. Otherwise the list, best match first.
+function certain(list) {
+  if (!TAG || linking || !list.length || PARTIAL.has(list[0].key)) return null;
+  const on = list.filter(p => !PARTIAL.has(p.key) && proofFit(p) && saysAll(p));
+  return on.length === 1 && on[0] === list[0] ? on[0] : null;
+}
+const tagMl = () => TAG && ML.includes(TAG.ml) ? TAG.ml : null;
 function showHits(list) {
-  $("hits").innerHTML = list.length ? "" : '<div class="mute" style="margin-top:8px">No matches. Covers whiskey, cognac, brandy, vermouth, amaro, tequila, mezcal, vodka, gin, rum and liqueurs.</div>';
+  const read = TAG && [TAG.ml && sizeName(TAG.ml), TAG.price && "$" + TAG.price.toFixed(2)].filter(Boolean).join(", ");
+  $("hits").innerHTML = list.length ? (read ? `<div class="mute" style="margin-top:8px">Read: ${read}. Which bottle is it?</div>` : "") : '<div class="mute" style="margin-top:8px">No matches. Covers whiskey, cognac, brandy, vermouth, amaro, tequila, mezcal, vodka, gin, rum and liqueurs.</div>';
   list.forEach(p => {
     const d = document.createElement("div"); d.className = "hit";
     d.innerHTML = `${p.name}<br><small>${PARTIAL.has(p.key) ? "Closest match · " : ""}${p.family}${p.age ? " · " + p.age + " yr" : ""}</small>`;
-    d.onclick = () => { const u = linking; if (u) saveUpc(u, p); select(p, sizeOn(u, p.key), u); };
+    d.onclick = () => { const u = linking; if (u) saveUpc(u, p); select(p, sizeOn(u, p.key) ?? tagMl(), u, TAG); };
     $("hits").appendChild(d);
   });
 }
-let qTimer = null;   // wait for a 100 ms pause in typing, so fast typists don't search on every letter
-$("q").addEventListener("input", e => { clearTimeout(qTimer); const v = e.target.value;
+let qTimer = null, qLen = 0, qBlock = false;   // wait for a 100 ms pause in typing, so fast typists don't search on every letter. qBlock: the text came in one go (camera, paste), not typed
+$("q").addEventListener("input", e => { clearTimeout(qTimer); const v = e.target.value; qBlock = v.length - qLen > 5 || qBlock && v.length >= qLen; qLen = v.length;
   qTimer = setTimeout(() => { if (!CATALOG) { loadData(); return; } if (v.trim().length < 2) { $("hits").innerHTML = ""; return; }
-    showHits(search(v)); }, 100); });
+    const list = find(v), one = qBlock && certain(list); qBlock = false; one ? select(one, tagMl(), null, TAG) : showHits(list); }, 100); });
+$("tagTip").classList.toggle("hidden", !/iPhone|iPad/.test(navigator.userAgent || ""));
 
 // ---------- prices only, no rating: tequila and mezcal (pipeline/agave_build.py), vodka, gin, rum, liqueurs ... (pipeline/spirits_build.py) ----------
 const PLAIN = p => p?.tier === "agave" || p?.tier === "spirit";
@@ -556,16 +623,32 @@ const sizeK = (p, ml) => (p?.tier === "agave" ? AGAVE_SIZE[ml] : p?.tier === "sp
 // ---------- the two answers ----------
 // upc: the barcode that led here (scanned, or just linked). Any other way of opening a bottle clears it, so a price tap
 // never carries the barcode of an earlier scan.
-function select(p, ml, upc = null) {
-  lastUpc = upc; endLink();
+// tag: size and price read off the shelf tag that led here.
+function select(p, ml, upc = null, tag = null) {
+  lastUpc = upc; endLink(); TAGGED = tag; TAG = null; qLen = 0;
   current = p; $("hits").innerHTML = ""; $("q").value = ""; $("productCard").classList.remove("hidden");
   $("pName").textContent = p.name; $("pFam").textContent = p.family; $("priceIn").value = "";
-  $("priceIn").classList.add("hidden"); $("priceOk").classList.add("hidden");
+  priceField(false);
   $("pMeta").textContent = PLAIN(p) ? [p.family === "Other spirits" && p.type ? null : p.family, p.type, p.proof ? p.proof + " proof" : null].filter(Boolean).join(" · ") : p.tier === "vermouth" ? [p.type, p.origin, p.family].join(" · ") : [p.family, p.grade, p.age ? p.age + " yr" : /\b\d{1,2} ?-?(yo|yrs?|years?)\b/i.test(p.name) ? null : "No age statement", p.proof ? p.proof + " proof" : null].filter(Boolean).join(" · ");
   const s = String(Math.round(ml || p.size_ml || 750));
   if (![...$("size").options].some(o => o.value === s)) $("size").add(new Option(sizeName(+s), s));
   $("size").value = s; render();
   $("productCard").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+// The tag's price against the same limits as the boxes. It goes to the database only when Save is tapped, like a typed price.
+let TAGGED = null;
+function priceField(on) { $("priceIn").classList.toggle("hidden", !on); $("priceOk").classList.toggle("hidden", !on); $("typeLink").classList.toggle("hidden", on); }
+function showTag() {
+  const t = TAGGED, s = current?.shelf, box = $("tagMsg"), show = h => { box.innerHTML = h; box.classList.toggle("hidden", !h); }, field = v => { priceField(true); $("priceIn").value = v; };
+  if (!t || !(t.price || t.many)) return show("");
+  if (t.ml && !ML.includes(t.ml)) return show(`<div class="mute">The tag says ${sizeName(t.ml)}. We don't have prices for that size yet.</div>`);
+  if (!BANDS) return show("");
+  if (t.many) { field(""); return show('<div class="mute">The tag shows more than one price. Enter the one you\'d pay below.</div>'); }
+  const far = v => Math.abs(Math.log(v / BANDS.typ)), v = !t.cents && t.price >= 500 && far(t.price / 100) < far(t.price) ? t.price / 100 : t.price;      // "$9499" is $94.99, unless the bottle costs that
+  const i = v < BANDS.lo ? 0 : v > BANDS.hi ? 2 : 1, low = LOWC(current);
+  field(v.toFixed(2));
+  show(`<span class="badge ${["b-green", "b-amber", "b-red"][i]}">${[s.allocated ? "Grab it" : low ? "Low" : "Deal", low ? "Typical" : "Fair", s.allocated ? "Hype price" : low ? "High" : "Overpriced"][i]}</span>
+    <div class="mute" style="margin-top:6px">The tag says $${v.toFixed(2)} for ${sizeName(+$("size").value)}.${sharing() ? " Tap Save below to help us check our prices." : ""}</div>`);
 }
 // Confidence: low = one price source and no ratings (softened verdict, wider bands); medium = one of the two.
 const LOWC = p => p.confidence === "low";
@@ -811,7 +894,7 @@ function render() {
     + (priv ? `<div class="mute" style="font-size:12px;margin-top:6px">Plus ${priv} private store${priv > 1 ? "s" : ""} we don't name.</div>` : "");
   $("tapBox").style.display = $("sureSec").style.display = s ? "" : "none";      // no range: nothing to tap against, nothing to be sure of
   if (!s) { $("coverage").style.display = "none"; $("sure").innerHTML = $("tLo").textContent = $("tHi").textContent = "";
-    $("bands").innerHTML = p.last_price ? `<div class="mute">Discontinued: last seen in ${p.last_price.state} state stores in ${p.last_price.year} at ${fmt(p.last_price.p750 * k)}. Old stock: anything near that is fair.</div>` : `<div class="mute">${sp.length ? "Too rare for a fair-price range. State store prices are under Why?" : "No price data yet."}</div>`; $("basis").textContent = ""; $("local").textContent = ""; BANDS = null; return; }
+    $("bands").innerHTML = p.last_price ? `<div class="mute">Discontinued: last seen in ${p.last_price.state} state stores in ${p.last_price.year} at ${fmt(p.last_price.p750 * k)}. Old stock: anything near that is fair.</div>` : `<div class="mute">${sp.length ? "Too rare for a fair-price range. State store prices are under Why?" : "No price data yet."}</div>`; $("basis").textContent = ""; $("local").textContent = ""; BANDS = null; showTag(); return; }
   const lo = s.deal_below * rk, hi = s.over_above * rk; BANDS = { lo, hi, typ: s.typical * rk };
   $("tLo").textContent = fmt(lo); $("tHi").textContent = fmt(hi);
   // local line: state-store price where the state sets it, tax, calibration caveat
@@ -840,6 +923,7 @@ function render() {
     <div class="mute" style="font-size:12px;margin-top:8px">${qline} ${CNOTE(p) || ""} ${p.quad?.basis ? (p.quad.basis === "label" ? "Quality is an estimate from the label and maker: few or no reviews yet." : `Quality is based on ${p.quad.basis === "reviews" ? "10 or more" : "a few"} enthusiast reviews, plus the label and maker.`) : p.quad ? (p.quad.est ? "Quality is a rough estimate: no ratings yet." : "Ratings come from store reviews.") : ""} Prices exclude sales tax.</div>`;
   const about = s.range ? `${fmt(s.range[0] * rk)}–${fmt(s.range[1] * rk)}` : `about ${fmt(s.typical * rk)}`;   // private stores only: rounded range
   $("basis").textContent = (LOWC(p) ? `Seen at ${about} · ${src}. Limited data.` : `Based on ${s.sources || 1} store${(s.sources || 1) > 1 ? "s" : ""}${R.uncalibrated ? " in other areas" : ""} · typically ${about}.`) + (s.allocated ? " Allocated: near list is a find." : "") + seen;
+  showTag();
 }
 $("size").addEventListener("change", render);
 $("whyBtn").onclick = () => { const open = $("why").classList.toggle("hidden") === false; $("whyBtn").setAttribute("aria-expanded", open); };
@@ -989,12 +1073,12 @@ const r2 = v => v == null ? null : Math.round(v * 100) / 100;
 function tap(bucket, price = null) {
   if (!current || !BANDS) return;
   enqueue("price_taps", { key: current.key, upc: okUpc(lastUpc), size_ml: +$("size").value, bucket, lo: r2(BANDS.lo), hi: r2(BANDS.hi),
-    typical: r2(BANDS.typ), price, on_sale: null, region: REGION, lat: COARSE?.[0] ?? null, lon: COARSE?.[1] ?? null, model_version: MODEL.version ?? null });
+    typical: r2(BANDS.typ), price, on_sale: TAGGED?.sale && price === TAGGED.price ? true : null, region: REGION, lat: COARSE?.[0] ?? null, lon: COARSE?.[1] ?? null, model_version: MODEL.version ?? null });
   document.querySelectorAll(".taps button").forEach(b => b.classList.toggle("on", b.dataset.b === bucket));
   $("tapMsg").textContent = sharing() ? "Thanks ✓" : "Not sent: sending is off (About, Privacy)";
 }
 document.querySelectorAll(".taps button").forEach(b => b.onclick = () => tap(b.dataset.b));
-$("typeLink").onclick = e => { e.preventDefault(); $("priceIn").classList.remove("hidden"); $("priceOk").classList.remove("hidden"); $("priceIn").focus(); };
+$("typeLink").onclick = e => { e.preventDefault(); priceField(true); $("priceIn").focus(); };
 $("priceOk").onclick = () => { const v = +$("priceIn").value; if (!(v > 0 && v < 20000) || !BANDS) return;
   tap(v < BANDS.lo ? "below" : v > BANDS.hi ? "above" : "in", v); $("priceIn").value = ""; };
 $("wrongBtn").onclick = () => { if (lastUpc) { delete upcMap[lastUpc]; store.set("upcMap", upcMap);
@@ -1060,11 +1144,11 @@ $("methodScan").onclick = () => { store.set("seenLanding", true); show("app"); }
 let lqTimer = null;
 $("lq").addEventListener("input", e => { clearTimeout(lqTimer); const v = e.target.value;
   lqTimer = setTimeout(() => { if (!CATALOG || v.trim().length < 2) { $("lhits").innerHTML = ""; return; }
-    const list = search(v);
+    const list = find(v);
     $("lhits").innerHTML = list.length ? list.map(p => `<div class="hit lhit" data-key="${p.key}">${p.name}<br><small>${PARTIAL.has(p.key) ? "Closest match · " : ""}${p.family}${p.age ? " · " + p.age + " yr" : ""}</small></div>`).join("")
       : '<div class="hit mute">No matches.</div>';
     document.querySelectorAll(".lhit").forEach(el => el.onclick = () => { const o = CATALOG.find(c => c.key === el.dataset.key);
-      if (o) { store.set("seenLanding", true); $("lq").value = ""; $("lhits").innerHTML = ""; show("app"); lastUpc = null; select(o); } }); }, 100); });
+      if (o) { store.set("seenLanding", true); $("lq").value = ""; $("lhits").innerHTML = ""; show("app"); select(o, tagMl(), null, TAG); } }); }, 100); });
 
 // ---------- Discover: filter and sort rated bottles (same verdicts as the card; never limited-data or estimated) ----------
 const CATS = { scotch: p => p.family === "Scotch", us: p => ["Bourbon", "Rye", "Tennessee", "Corn whiskey", "American whiskey"].includes(p.family),
@@ -1154,7 +1238,7 @@ function onCode(code) {
 function startLink(upc, n = 0) { $("linkHead").textContent = n ? "Which bottle is it?" : "New barcode";
   $("linkHelp").textContent = n ? `${n} bottles share this barcode. Tap yours below, or search. Remembered after that.` : "Search the name, tap the match. Remembered after that.";
   $("nameBox").classList.add("hidden"); $("linkSkip").textContent = n ? "None of these" : "Not listed";
-  lastUpc = null; linking = upc; $("linkUpc").textContent = upc; $("linkBox").classList.remove("hidden");
+  lastUpc = null; TAG = null; linking = upc; $("linkUpc").textContent = upc; $("linkBox").classList.remove("hidden");
   $("searchLabel").textContent = "Search to link this barcode"; }
 function askWhich(upc, list) { $("productCard").classList.add("hidden"); $("scanMsg").textContent = ""; startLink(upc, list.length); showHits(list); }
 const sizeOn = (upc, key) => (SEED[upc] || []).find(([k]) => k === key)?.[1] ?? null;      // size the barcode is for, when known
