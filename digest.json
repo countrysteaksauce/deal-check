@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23",
+ "updated": "2026-12-26",
  "sections": [
   {
    "id": "under",
@@ -13,8 +13,8 @@
      "name": "Benchmark Full Proof",
      "price": 24.0,
      "why": "Better-rated than 72%, pricier than only 9%",
-     "q": 0.72,
-     "p": 0.089
+     "q": 0.724,
+     "p": 0.087
     },
     {
      "key": "vermouth noilly prat extra dry vermouth",
@@ -31,7 +31,7 @@
      "price": 50.0,
      "why": "Better-rated than 94%, pricier than only 42%",
      "q": 0.935,
-     "p": 0.42,
+     "p": 0.422,
      "age": 7.0
     },
     {
@@ -41,7 +41,7 @@
      "why": "Better-rated than 94%, pricier than only 50%",
      "q": 0.935,
      "p": 0.505,
-     "pct": -5,
+     "pct": -4,
      "hist": [
       59.99,
       59.99,
@@ -63,7 +63,7 @@
      "name": "Ardbeg 10 Year Islay Single Malt",
      "price": 65.0,
      "why": "Better-rated than 82%, pricier than only 40%",
-     "q": 0.825,
+     "q": 0.824,
      "p": 0.404,
      "pct": -8,
      "hist": [
@@ -89,7 +89,7 @@
      "price": 50.0,
      "why": "Better-rated than 84%, pricier than only 42%",
      "q": 0.839,
-     "p": 0.42,
+     "p": 0.422,
      "hist": [
       46.99,
       46.99,
@@ -117,20 +117,20 @@
      "key": "dalmore 18 year single malt scotch",
      "name": "Dalmore 18 Year Single Malt Scotch",
      "price": 375.0,
-     "why": "159% above 18-yr single malts",
+     "why": "158% above 18-yr single malts",
      "q": 0.592,
      "p": 0.938,
-     "pct": 159,
+     "pct": 158,
      "age": 18.0
     },
     {
      "key": "macallan 18 year double cask",
      "name": "Macallan 18 Year Double Cask",
      "price": 375.0,
-     "why": "150% above 18-yr single malts",
-     "q": 0.792,
+     "why": "149% above 18-yr single malts",
+     "q": 0.795,
      "p": 0.938,
-     "pct": 150,
+     "pct": 149,
      "hist": [
       329.99,
       379.99,
@@ -166,7 +166,7 @@
      "name": "Chivas Royal Salute 21 Yr Scotch Whisky",
      "price": 250.0,
      "why": "142% above 21-yr blends",
-     "q": 0.441,
+     "q": 0.439,
      "p": 0.892,
      "pct": 142,
      "age": 21.0
@@ -177,7 +177,7 @@
      "price": 300.0,
      "why": "118% above 18-yr single malts",
      "q": 0.921,
-     "p": 0.911,
+     "p": 0.91,
      "pct": 118,
      "age": 18.0
     },
@@ -259,8 +259,8 @@
      "name": "Benchmark Full Proof",
      "price": 24.0,
      "why": "Better-rated than 72% of american whiskey",
-     "q": 0.72,
-     "p": 0.089
+     "q": 0.724,
+     "p": 0.087
     },
     {
      "key": "aperitif cocchi americano",
@@ -276,7 +276,7 @@
      "name": "Four Roses Small Batch",
      "price": 38.02,
      "why": "Better-rated than 66% of american whiskey",
-     "q": 0.657,
+     "q": 0.656,
      "p": 0.256,
      "hist": [
       29.99,
@@ -377,7 +377,7 @@
      "price": 66.79,
      "why": "Top 3% rated in american whiskey",
      "q": 0.972,
-     "p": 0.644
+     "p": 0.641
     }
    ]
   },
@@ -416,8 +416,8 @@
      "key": "cragganmore distillers edition single malt scotch",
      "name": "Cragganmore Distillers Edition Single Malt Scotch",
      "price": 110.0,
-     "why": "Pricier than 72%, better-rated than only 15%",
-     "q": 0.153,
+     "why": "Pricier than 72%, better-rated than only 16%",
+     "q": 0.157,
      "p": 0.725,
      "pct": -27,
      "hist": [
@@ -445,7 +445,7 @@
      "why": "Pricier than 84%, better-rated than only 33%",
      "q": 0.33,
      "p": 0.835,
-     "pct": 166,
+     "pct": 165,
      "hist": [
       149.99,
       149.99,
@@ -462,7 +462,7 @@
      "name": "Chivas Royal Salute 21 Yr Scotch Whisky",
      "price": 250.0,
      "why": "Pricier than 89%, better-rated than only 44%",
-     "q": 0.441,
+     "q": 0.439,
      "p": 0.892,
      "pct": 142,
      "age": 21.0
@@ -543,7 +543,7 @@
      "name": "George T Stagg",
      "price": 154.12,
      "why": "+41% over inflation since 2023",
-     "q": 0.952,
+     "q": 0.959,
      "p": 0.915,
      "hist": [
       109.99,
@@ -559,7 +559,7 @@
      "name": "William Larue Weller Kentucky Straight Bourbon Whiskey",
      "price": 154.98,
      "why": "+41% over inflation since 2023",
-     "q": 0.445,
+     "q": 0.448,
      "p": 0.922,
      "hist": [
       109.99,
@@ -585,7 +585,7 @@
      "price": 65.0,
      "why": "+78% over inflation since 2016",
      "q": 0.635,
-     "p": 0.626,
+     "p": 0.625,
      "hist": [
       34.99,
       29.99,
@@ -631,7 +631,7 @@
      "name": "Glenfiddich 18 Year Old Single Malt Scotch Whisky",
      "price": 160.0,
      "why": "+54% over inflation since 2016",
-     "q": 0.676,
+     "q": 0.673,
      "p": 0.816,
      "pct": 10,
      "hist": [
@@ -674,10 +674,10 @@
     {
      "key": "glenmorangie 18 yr",
      "name": "Glenmorangie 18 Yr",
-     "price": 149.99,
+     "price": 150.0,
      "why": "+33% over inflation since 2017",
      "q": 0.82,
-     "p": 0.796,
+     "p": 0.802,
      "pct": 24,
      "hist": [
       114.99,
@@ -755,8 +755,8 @@
      "name": "Ezra Brooks 99pr Bourbon",
      "price": 24.0,
      "why": "Cut 8% from peak",
-     "q": 0.368,
-     "p": 0.078,
+     "q": 0.376,
+     "p": 0.076,
      "hist": [
       12.52,
       13.03,
@@ -803,7 +803,7 @@
      "why": "Cut 6% from peak",
      "q": 0.045,
      "p": 0.263,
-     "pct": 0,
+     "pct": -1,
      "hist": [
       34.99,
       34.99,
@@ -821,9 +821,9 @@
      "name": "Yellow Spot 12yr Single Pot Still Whiskey 750ml",
      "price": 120.0,
      "why": "Cut 6% from peak",
-     "q": 0.604,
+     "q": 0.605,
      "p": 0.743,
-     "pct": 0,
+     "pct": 1,
      "hist": [
       99.99,
       99.99,
