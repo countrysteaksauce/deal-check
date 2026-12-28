@@ -12,8 +12,8 @@
      "key": "us benchmark full proof",
      "name": "Benchmark Full Proof",
      "price": 24.0,
-     "why": "Better-rated than 73%, pricier than only 9%",
-     "q": 0.726,
+     "why": "Better-rated than 74%, pricier than only 9%",
+     "q": 0.74,
      "p": 0.087
     },
     {
@@ -39,7 +39,7 @@
      "name": "Laphroaig Quarter Cask",
      "price": 75.0,
      "why": "Better-rated than 93%, pricier than only 50%",
-     "q": 0.93,
+     "q": 0.931,
      "p": 0.505,
      "pct": -4,
      "hist": [
@@ -63,7 +63,7 @@
      "name": "Ardbeg 10 Year Islay Single Malt",
      "price": 65.0,
      "why": "Better-rated than 83%, pricier than only 40%",
-     "q": 0.826,
+     "q": 0.828,
      "p": 0.404,
      "pct": -8,
      "hist": [
@@ -88,7 +88,7 @@
      "name": "Wild Turkey Rare Breed",
      "price": 50.0,
      "why": "Better-rated than 84%, pricier than only 42%",
-     "q": 0.839,
+     "q": 0.836,
      "p": 0.422,
      "hist": [
       46.99,
@@ -118,7 +118,7 @@
      "name": "Chivas Regal 25 Year",
      "price": 350.0,
      "why": "185% above 25-yr blends",
-     "q": 0.491,
+     "q": 0.544,
      "p": 0.919,
      "pct": 185,
      "age": 25.0
@@ -128,7 +128,7 @@
      "name": "Dalmore 18 Year Single Malt Scotch",
      "price": 375.0,
      "why": "158% above 18-yr single malts",
-     "q": 0.603,
+     "q": 0.605,
      "p": 0.938,
      "pct": 158,
      "age": 18.0
@@ -138,7 +138,7 @@
      "name": "Macallan 18 Year Double Cask",
      "price": 375.0,
      "why": "147% above 18-yr single malts",
-     "q": 0.82,
+     "q": 0.773,
      "p": 0.938,
      "pct": 147,
      "hist": [
@@ -176,7 +176,7 @@
      "name": "Glendronach 18 Year Single Malt Scotch Whisky",
      "price": 300.0,
      "why": "118% above 18-yr single malts",
-     "q": 0.922,
+     "q": 0.915,
      "p": 0.91,
      "pct": 118,
      "age": 18.0
@@ -258,8 +258,8 @@
      "key": "us benchmark full proof",
      "name": "Benchmark Full Proof",
      "price": 24.0,
-     "why": "Better-rated than 73% of american whiskey",
-     "q": 0.726,
+     "why": "Better-rated than 74% of american whiskey",
+     "q": 0.74,
      "p": 0.087
     },
     {
@@ -276,7 +276,7 @@
      "name": "Four Roses Small Batch",
      "price": 38.02,
      "why": "Better-rated than 66% of american whiskey",
-     "q": 0.658,
+     "q": 0.661,
      "p": 0.254,
      "hist": [
       29.99,
@@ -337,11 +337,21 @@
      "age": 12.0
     },
     {
+     "key": "laphroaig 10 year cask strength",
+     "name": "Laphroaig 10 Year Cask Strength",
+     "price": 100.0,
+     "why": "Top 1% rated in whisky",
+     "q": 0.986,
+     "p": 0.686,
+     "pct": -27,
+     "age": 10.0
+    },
+    {
      "key": "us russells reserve 13yr barrel proof",
      "name": "Russells Reserve 13YR Barrel Proof",
      "price": 205.5,
      "why": "Top 1% rated in american whiskey",
-     "q": 0.988,
+     "q": 0.986,
      "p": 0.961,
      "hist": [
       149.99,
@@ -352,16 +362,6 @@
      "hype_pct": 0,
      "off": 0,
      "age": 13.0
-    },
-    {
-     "key": "laphroaig 10 year cask strength",
-     "name": "Laphroaig 10 Year Cask Strength",
-     "price": 100.0,
-     "why": "Top 2% rated in whisky",
-     "q": 0.984,
-     "p": 0.686,
-     "pct": -27,
-     "age": 10.0
     },
     {
      "key": "us blantons straight from the barrel bourbon",
@@ -392,8 +392,8 @@
      "key": "macallan rare cask single malt scotch",
      "name": "Macallan Rare Cask Single Malt Scotch",
      "price": 350.0,
-     "why": "Pricier than 93%, better-rated than only 18%",
-     "q": 0.175,
+     "why": "Pricier than 93%, better-rated than only 15%",
+     "q": 0.154,
      "p": 0.926,
      "pct": 121,
      "hist": [
@@ -416,8 +416,8 @@
      "key": "cragganmore distillers edition single malt scotch",
      "name": "Cragganmore Distillers Edition Single Malt Scotch",
      "price": 110.0,
-     "why": "Pricier than 73%, better-rated than only 15%",
-     "q": 0.148,
+     "why": "Pricier than 73%, better-rated than only 14%",
+     "q": 0.141,
      "p": 0.726,
      "pct": -27,
      "hist": [
@@ -461,8 +461,8 @@
      "key": "chivas royal salute 21 yr scotch whisky",
      "name": "Chivas Royal Salute 21 Yr Scotch Whisky",
      "price": 250.0,
-     "why": "Pricier than 89%, better-rated than only 43%",
-     "q": 0.429,
+     "why": "Pricier than 89%, better-rated than only 45%",
+     "q": 0.452,
      "p": 0.892,
      "pct": 139,
      "age": 21.0
@@ -491,7 +491,7 @@
      "name": "Elmer T Lee Bourbon",
      "price": 97.61,
      "why": "+125% over inflation since 2023",
-     "q": 0.686,
+     "q": 0.688,
      "p": 0.821,
      "hist": [
       39.99,
@@ -526,7 +526,7 @@
      "name": "Eagle Rare 17 Year Kentucky Straight Bourbon Whiskey",
      "price": 154.99,
      "why": "+41% over inflation since 2023",
-     "q": 0.924,
+     "q": 0.929,
      "p": 0.922,
      "hist": [
       109.99,
@@ -543,7 +543,7 @@
      "name": "George T Stagg",
      "price": 154.12,
      "why": "+41% over inflation since 2023",
-     "q": 0.953,
+     "q": 0.958,
      "p": 0.915,
      "hist": [
       109.99,
@@ -559,7 +559,7 @@
      "name": "William Larue Weller Kentucky Straight Bourbon Whiskey",
      "price": 154.98,
      "why": "+41% over inflation since 2023",
-     "q": 0.45,
+     "q": 0.408,
      "p": 0.922,
      "hist": [
       109.99,
@@ -606,7 +606,7 @@
      "name": "Macallan 12 Year Sherry Oak",
      "price": 100.0,
      "why": "+63% over inflation since 2016",
-     "q": 0.549,
+     "q": 0.554,
      "p": 0.686,
      "pct": 28,
      "hist": [
@@ -631,7 +631,7 @@
      "name": "Glenfiddich 18 Year Old Single Malt Scotch Whisky",
      "price": 160.0,
      "why": "+54% over inflation since 2016",
-     "q": 0.681,
+     "q": 0.683,
      "p": 0.816,
      "pct": 10,
      "hist": [
@@ -676,7 +676,7 @@
      "name": "Glenmorangie 18 Yr",
      "price": 150.0,
      "why": "+33% over inflation since 2017",
-     "q": 0.821,
+     "q": 0.824,
      "p": 0.802,
      "pct": 24,
      "hist": [
@@ -755,7 +755,7 @@
      "name": "Ezra Brooks 99pr Bourbon",
      "price": 24.0,
      "why": "Cut 8% from peak",
-     "q": 0.374,
+     "q": 0.382,
      "p": 0.076,
      "hist": [
       12.52,
@@ -846,7 +846,7 @@
      "name": "Yellow Spot 12yr Single Pot Still Whiskey 750ml",
      "price": 105.0,
      "why": "Cut 6% from peak",
-     "q": 0.591,
+     "q": 0.607,
      "p": 0.705,
      "pct": -12,
      "hist": [
